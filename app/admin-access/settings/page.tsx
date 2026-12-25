@@ -8,6 +8,7 @@ import { useChangePasswordMutation } from "@/src/redux/features/auth/authApi";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import ClinicSettingsForm from "@/src/components/admin/ClinicSettingsForm";
+import { ROLE_LABELS } from "@/src/lib/staffAccess";
 import { toast } from "sonner";
 
 export default function AdminSettings() {
@@ -57,8 +58,10 @@ export default function AdminSettings() {
         {/* Top Tab Section */}
         <div className="flex border-b border-slate-100 p-2 bg-slate-50/50">
           {[
-            { id: "Profile", icon: UserIcon, label: "Admin Profile" },
-            { id: "Clinic", icon: Building2, label: "Clinic Details" },
+            { id: "Profile", icon: UserIcon, label: "Profile" },
+            ...(currentUser?.role === "admin"
+              ? [{ id: "Clinic", icon: Building2, label: "Clinic Details" }]
+              : []),
             { id: "Security", icon: ShieldCheck, label: "Login & Security" },
           ].map((tab) => (
             <button
@@ -88,7 +91,7 @@ export default function AdminSettings() {
                   <h2 className="text-2xl font-black text-slate-800 tracking-tight">{currentUser?.name || "System Admin"}</h2>
                   <p className="text-xs text-slate-400 font-black uppercase tracking-widest mt-1.5 flex items-center justify-center sm:justify-start gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Platform Administrator
+                    {ROLE_LABELS[currentUser?.role ?? "admin"]}
                   </p>
                 </div>
               </div>

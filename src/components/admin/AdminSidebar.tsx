@@ -3,30 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  LayoutDashboard,
-  CalendarCheck,
-  MessageSquare,
-  FileText,
-  Briefcase,
-  Star,
-  Settings,
-  LogOut,
-  User,
-} from "lucide-react";
-import { logout } from "@/src/redux/features/auth/authSlice";
-import { useAppDispatch } from "@/src/redux/hooks";
-
-const navItems = [
-  { label: "Dashboard", href: "/admin-access", icon: LayoutDashboard },
-  { label: "Bookings", href: "/admin-access/booking", icon: CalendarCheck },
-  { label: "Contacts", href: "/admin-access/contact", icon: MessageSquare },
-  { label: "Blogs", href: "/admin-access/blog", icon: FileText },
-  { label: "Services", href: "/admin-access/services", icon: Briefcase },
-  { label: "Doctors", href: "/admin-access/doctors", icon: User },
-  { label: "Testimonials", href: "/admin-access/testimonials", icon: Star },
-  { label: "Settings", href: "/admin-access/settings", icon: Settings },
-];
+import { LogOut } from "lucide-react";
+import { logout, selectCurrentUser } from "@/src/redux/features/auth/authSlice";
+import { useAppDispatch, useAppSelector } from "@/src/redux/hooks";
+import { getHomePage, getPages } from "@/src/lib/staffAccess";
 
 export default function AdminSidebar({
   isOpen,
@@ -38,6 +18,8 @@ export default function AdminSidebar({
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const role = useAppSelector(selectCurrentUser)?.role ?? "admin";
+  const navItems = getPages(role).filter((page) => !page.hiddenInMenu);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -60,7 +42,7 @@ export default function AdminSidebar({
         }`}
       >
       <div className="h-16 flex items-center px-6 border-b border-slate-200">
-        <Link href="/admin-access" className="flex items-center gap-2">
+        <Link href={getHomePage(role)} className="flex items-center gap-2">
           <Image
             src="/logo-bg.png"
             alt="BrightSmile Admin"

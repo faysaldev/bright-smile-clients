@@ -52,6 +52,8 @@ export const baseApi = createApi({
     "Asset",
     "Dashboard",
     "ActivityLog",
+    "Queue",
+    "Staff",
   ],
   endpoints: () => ({}),
 });

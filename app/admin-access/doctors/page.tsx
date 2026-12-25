@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import {
+  CalendarClock,
   Search,
   Plus,
   Edit,
@@ -17,6 +18,7 @@ import {
   Loader2,
 } from "lucide-react";
 import AdminModal from "@/src/components/admin/AdminModal";
+import ScheduleForm from "@/src/components/admin/ScheduleForm";
 import { toast } from "sonner";
 import {
   useGetAllDoctorsQuery,
@@ -32,6 +34,7 @@ import { cn } from "@/src/lib/utils";
 export default function AdminDoctors() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [schedulingDoctor, setSchedulingDoctor] = useState<any>(null);
   const [editingDoctor, setEditingDoctor] = useState<any>(null);
 
   const { data: doctors, isLoading } = useGetAllDoctorsQuery(undefined);
@@ -268,6 +271,14 @@ export default function AdminDoctors() {
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <button
+                          onClick={() => setSchedulingDoctor(doc)}
+                          aria-label={`Edit schedule for ${doc.name}`}
+                          title="Schedule"
+                          className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                        </button>
+                        <button
                           onClick={() => handleOpenEditModal(doc)}
                           className="p-2 text-slate-400 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
                         >
@@ -493,6 +504,20 @@ export default function AdminDoctors() {
             </Button>
           </div>
         </form>
+      </AdminModal>
+
+      <AdminModal
+        isOpen={!!schedulingDoctor}
+        onClose={() => setSchedulingDoctor(null)}
+        title={`Schedule: ${schedulingDoctor?.name ?? ""}`}
+      >
+        {schedulingDoctor && (
+          <ScheduleForm
+            doctorId={schedulingDoctor._id}
+            schedule={schedulingDoctor.schedule}
+            onSaved={() => setSchedulingDoctor(null)}
+          />
+        )}
       </AdminModal>
     </div>
   );

@@ -6,6 +6,7 @@ import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import { useAppSelector } from "@/src/redux/hooks";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
+import { canOpenPage, getHomePage } from "@/src/lib/staffAccess";
 
 export default function AdminLayoutWrapper({
   children,
@@ -17,14 +18,15 @@ export default function AdminLayoutWrapper({
   const pathname = usePathname();
   const router = useRouter();
   const isLoginPage = pathname === "/admin-access/login";
+  const isAllowed = !!user && canOpenPage(user.role, pathname);
 
   useEffect(() => {
     if (!user && !isLoginPage) {
       router.replace("/admin-access/login");
-    } else if (user && isLoginPage) {
-      router.replace("/admin-access");
+    } else if (user && (isLoginPage || !isAllowed)) {
+      router.replace(getHomePage(user.role));
     }
-  }, [user, isLoginPage, router]);
+  }, [user, isLoginPage, isAllowed, router]);
 
   if (isLoginPage) {
     return (
@@ -32,7 +34,7 @@ export default function AdminLayoutWrapper({
     );
   }
 
-  if (!user) {
+  if (!user || !isAllowed) {
     return null; // Or a loading spinner
   }
 

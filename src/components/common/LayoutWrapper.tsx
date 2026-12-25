@@ -6,9 +6,10 @@ import Footer from "./Footer";
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdminRoute = pathname?.startsWith("/admin-access");
+  const hasOwnLayout =
+    pathname?.startsWith("/admin-access") || pathname === "/waiting-room";
 
-  if (isAdminRoute) {
+  if (hasOwnLayout) {
     return <main className="flex-1">{children}</main>;
   }
 

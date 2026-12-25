@@ -18,7 +18,7 @@ const appointmentsApi = baseApi.injectEndpoints({
         body: data,
       }),
       transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment"],
+      invalidatesTags: ["Appointment", "Queue"],
     }),
     getAllAppointments: builder.query({
       query: (params) => ({
@@ -36,7 +36,7 @@ const appointmentsApi = baseApi.injectEndpoints({
         body: data,
       }),
       transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment"],
+      invalidatesTags: ["Appointment", "Queue"],
     }),
     deleteAppointment: builder.mutation({
       query: ({ id }) => ({
@@ -44,7 +44,7 @@ const appointmentsApi = baseApi.injectEndpoints({
         method: "DELETE",
       }),
       transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment"],
+      invalidatesTags: ["Appointment", "Queue"],
     }),
   }),
 });

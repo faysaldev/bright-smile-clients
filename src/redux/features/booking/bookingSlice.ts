@@ -44,6 +44,11 @@ const bookingSlice = createSlice({
       state.serviceId = action.payload;
     },
     setDoctor: (state, action: PayloadAction<string>) => {
+      // Each doctor has their own times
+      if (state.doctorId !== action.payload) {
+        state.date = null;
+        state.timeSlot = null;
+      }
       state.doctorId = action.payload;
     },
     setDateTime: (state, action: PayloadAction<{ date: string; timeSlot: string }>) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useEffect } from "react";
+import Link from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/src/redux/store/store";
 import { setNextStep, setPrevStep, setService, setDoctor, setDateTime, setPatientInfo, resetBooking } from "@/src/redux/features/booking/bookingSlice";
@@ -9,6 +10,7 @@ import { Input } from "@/src/components/ui/input";
 import { Calendar } from "@/src/components/ui/calendar";
 import { cn } from "@/src/lib/utils";
 import { formatAppointmentDay, toCalendarDate, toDayString } from "@/src/lib/appointmentDate";
+import { isDayUnavailable } from "@/src/lib/doctorSchedule";
 import { CalendarCheck, User, Clock, CheckCircle, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { gsap } from "@/src/hooks/useGsap";
 import { useGetAllServicesQuery } from "@/src/redux/features/services/servicesApi";
@@ -33,7 +35,7 @@ export default function BookingPage() {
   const { data: services, isLoading: loadingServices } = useGetAllServicesQuery(undefined);
   const { data: doctors, isLoading: loadingDoctors } = useGetAllDoctorsQuery(undefined);
   const { data: availableSlots, isFetching: loadingSlots, refetch: refetchSlots } = useCheckAvailabilityQuery({ doctorId: doctorId!, date: date! }, { skip: !doctorId || !date });
-  const [createAppointment, { isLoading: isSubmitting }] = useCreateAppointmentMutation();
+  const [createAppointment, { isLoading: isSubmitting, data: booked }] = useCreateAppointmentMutation();
 
   const canNext = () => {
     if (step === 1) return !!serviceId;
@@ -153,7 +155,7 @@ export default function BookingPage() {
                 <div>
                   <h3 className="font-heading font-bold text-xl mb-6">Pick Date & Time</h3>
                   <div className="flex justify-center mb-6">
-                    <Calendar mode="single" selected={date ? toCalendarDate(date) : undefined} onSelect={(newDate) => dispatch(setDateTime({ date: newDate ? toDayString(newDate) : "", timeSlot: "" }))} disabled={(d) => d < new Date() || d.getDay() === 0} className="pointer-events-auto rounded-xl border" />
+                    <Calendar mode="single" selected={date ? toCalendarDate(date) : undefined} onSelect={(newDate) => dispatch(setDateTime({ date: newDate ? toDayString(newDate) : "", timeSlot: "" }))} disabled={(d) => isDayUnavailable(d, selectedDoctor?.schedule)} className="pointer-events-auto rounded-xl border" />
                   </div>
                   {date && (
                     <div>
@@ -205,6 +207,14 @@ export default function BookingPage() {
                     <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? formatAppointmentDay(date) : ""}</span></p>
                     <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{timeSlot}</span></p>
                   </div>
+                  {booked?.trackingToken && (
+                    <div className="mt-6 max-w-sm mx-auto rounded-2xl border border-border p-6">
+                      <p className="text-sm text-muted-foreground">Your serial number</p>
+                      <p className="text-5xl font-bold text-primary tabular-nums my-2">{booked.serial}</p>
+                      <Link href={`/track/${booked.trackingToken}`} target="_blank" className="font-semibold text-primary underline underline-offset-4">Follow the live queue</Link>
+                      <p className="text-xs text-muted-foreground mt-2">Save this link and open it on the day to see your turn.</p>
+                    </div>
+                  )}
                   <Button className="mt-8 rounded-xl" onClick={() => { dispatch(resetBooking()); window.location.href = "/"; }}>Return Home</Button>
                   <div className="mt-4">
                     <BookingDownloadButton data={{ patientName: patientInfo?.name || "", patientEmail: patientInfo?.email || "", patientPhone: patientInfo?.phone || "", service: selectedService?.title || "", doctor: selectedDoctor?.name || "", date: date ? formatAppointmentDay(date) : "", time: timeSlot || "" }} />

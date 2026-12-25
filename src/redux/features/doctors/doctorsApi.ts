@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { DoctorSchedule } from "@/src/lib/doctorSchedule";
 
 const doctorsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -36,6 +37,17 @@ const doctorsApi = baseApi.injectEndpoints({
       transformResponse: (response: any) => response.data,
       invalidatesTags: ["Doctor"],
     }),
+    updateSchedule: builder.mutation<
+      unknown,
+      { doctorId: string; schedule: DoctorSchedule }
+    >({
+      query: ({ doctorId, schedule }) => ({
+        url: `/doctors/${doctorId}/schedule`,
+        method: "PUT",
+        body: schedule,
+      }),
+      invalidatesTags: ["Doctor", "Appointment", "Queue"],
+    }),
     deleteDoctor: builder.mutation({
       query: (id) => ({
         url: `/doctors/${id}`,
@@ -52,5 +64,6 @@ export const {
   useGetDoctorByIdQuery,
   useCreateDoctorMutation,
   useUpdateDoctorMutation,
+  useUpdateScheduleMutation,
   useDeleteDoctorMutation,
 } = doctorsApi;

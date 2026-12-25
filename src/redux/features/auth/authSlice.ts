@@ -1,11 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "@/src/redux/store/store";
+import type { StaffRole } from "@/src/lib/staffAccess";
 
 interface User {
   name: string;
   email: string;
   id: string;
-  role: "admin" | "user";
+  role: StaffRole;
+  doctorId?: string | null;
 }
 
 type TAuthState = {

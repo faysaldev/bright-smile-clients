@@ -8,6 +8,8 @@ import { Lock, Mail, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
 import { useLoginMutation } from "@/src/redux/features/auth/authApi";
 import { useAppDispatch } from "@/src/redux/hooks";
 import { setUser } from "@/src/redux/features/auth/authSlice";
+import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getHomePage, isStaffRole } from "@/src/lib/staffAccess";
 import { toast } from "sonner";
 import Link from "next/link";
 
@@ -29,23 +31,27 @@ export default function AdminLogin() {
 
     try {
       const response = await login({ email, password }).unwrap();
-      if (response?.role && response.role !== "admin") {
-        return toast.error("This account does not have admin access.");
+      const role = response?.role;
+      if (!isStaffRole(role)) {
+        return toast.error("This account does not have staff access.");
       }
       if (response?.token) {
+        // Never show data loaded for the person logged in before
+        dispatch(baseApi.util.resetApiState());
         dispatch(
           setUser({
             user: {
               name: response?.name,
               email: response?.email,
               id: response?.id,
-              role: response?.role || "admin",
+              role,
+              doctorId: response?.doctorId,
             },
             token: response?.token,
           }),
         );
         toast.success("Login successful! Welcome back.");
-        router.push("/admin-access");
+        router.push(getHomePage(role));
       } else {
         throw new Error("Invalid response from server");
       }
@@ -74,7 +80,7 @@ export default function AdminLogin() {
 
           <div className="animate-fade-up">
             <h2 className="text-2xl font-bold text-center text-slate-900 mb-2">
-              Admin Access
+              Staff Login
             </h2>
             <p className="text-center text-slate-500 mb-8 text-sm">
               Sign in to manage BrightSmile portal

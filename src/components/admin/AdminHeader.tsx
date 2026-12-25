@@ -1,21 +1,11 @@
 "use client";
 
-import { Search, Menu, X } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/src/lib/utils";
-
-const pages = [
-  { label: "Dashboard", href: "/admin-access", category: "General" },
-  { label: "Bookings", href: "/admin-access/booking", category: "Management" },
-  { label: "Contacts", href: "/admin-access/contact", category: "Inquiries" },
-  { label: "Blogs", href: "/admin-access/blog", category: "Content" },
-  { label: "Services", href: "/admin-access/services", category: "Management" },
-  { label: "Testimonials", href: "/admin-access/testimonials", category: "Content" },
-  { label: "Doctors", href: "/admin-access/doctors", category: "Management" },
-  { label: "Activity Logs", href: "/admin-access/activity-logs", category: "Audit" },
-  { label: "Settings", href: "/admin-access/settings", category: "General" },
-];
+import { useAppSelector } from "@/src/redux/hooks";
+import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
+import { getPages, ROLE_LABELS } from "@/src/lib/staffAccess";
 
 export default function AdminHeader({
   onMenuClick,
@@ -25,6 +15,9 @@ export default function AdminHeader({
   const [searchTerm, setSearchTerm] = useState("");
   const [showResults, setShowResults] = useState(false);
   const router = useRouter();
+  const user = useAppSelector(selectCurrentUser);
+  const role = user?.role ?? "admin";
+  const pages = getPages(role);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const filteredPages = searchTerm.trim() === "" 
@@ -115,11 +108,11 @@ export default function AdminHeader({
         {/* Notifications hidden as requested */}
         <div className="flex items-center gap-3 border-l border-slate-200 pl-4 ml-2">
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm">
-            A
+            {(user?.name || "Admin").charAt(0).toUpperCase()}
           </div>
           <div className="hidden sm:block text-sm text-right">
-            <p className="font-bold text-slate-900 leading-none">Admin</p>
-            <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1">Management</p>
+            <p className="font-bold text-slate-900 leading-none">{user?.name || "Admin"}</p>
+            <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1">{ROLE_LABELS[role]}</p>
           </div>
         </div>
       </div>

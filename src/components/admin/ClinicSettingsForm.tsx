@@ -142,8 +142,8 @@ export default function ClinicSettingsForm() {
           <Field label="Sunday" name="sun" defaultValue={settings.openingHours.sun} />
         </div>
         <p className="text-xs text-slate-400 ml-1">
-          These hours are for display only. Online booking runs Monday to
-          Saturday, 9:00 AM to 6:00 PM.
+          These hours are for display only. To change when patients can book,
+          open Doctors and edit each doctor&apos;s schedule.
         </p>
 
         <Button

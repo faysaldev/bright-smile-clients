@@ -9,6 +9,7 @@ import {
   CheckCircle,
   XCircle,
   Trash2,
+  Link as LinkIcon,
 } from "lucide-react";
 import AdminModal from "@/src/components/admin/AdminModal";
 import { toast } from "sonner";
@@ -42,6 +43,10 @@ import {
   Stethoscope,
   Info,
 } from "lucide-react";
+import { isDayUnavailable } from "@/src/lib/doctorSchedule";
+import { copyTrackingLink } from "@/src/lib/trackingLink";
+import { useAppSelector } from "@/src/redux/hooks";
+import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { gsap } from "@/src/hooks/useGsap";
@@ -54,6 +59,7 @@ const BookingDownloadButton = dynamic(
 
 
 export default function AdminBookings() {
+  const isAdmin = useAppSelector(selectCurrentUser)?.role === "admin";
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -76,7 +82,7 @@ export default function AdminBookings() {
 
   const [updateApoinments] = useUpdateAppointmentStatusMutation();
   const [deleteAppointment] = useDeleteAppointmentMutation();
-  const [createAppointment, { isLoading: isSubmitting }] = useCreateAppointmentMutation();
+  const [createAppointment, { isLoading: isSubmitting, data: booked }] = useCreateAppointmentMutation();
 
   const stepRef = useRef<HTMLDivElement>(null);
 
@@ -278,6 +284,7 @@ export default function AdminBookings() {
                       </p>
                       <p className="text-xs text-slate-500">
                         {booking.timeSlot}
+                        {booking.serial && !booking.isWalkIn && ` · Serial ${booking.serial}`}
                       </p>
                     </td>
                     <td className="px-6 py-4">
@@ -345,12 +352,26 @@ export default function AdminBookings() {
                           </>
                         )}
 
-                        <button
-                          onClick={() => handleDelete(booking._id)}
-                          className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded"
-                        >
-                          <Trash2 className="w-5 h-5" />
-                        </button>
+                        {booking.trackingToken && (
+                          <button
+                            onClick={() => copyTrackingLink(booking.trackingToken)}
+                            className="p-1 text-slate-400 hover:text-primary hover:bg-primary/5 rounded"
+                            aria-label="Copy queue link"
+                            title="Copy queue link"
+                          >
+                            <LinkIcon className="w-5 h-5" />
+                          </button>
+                        )}
+                        {isAdmin && (
+                          <button
+                            onClick={() => handleDelete(booking._id)}
+                            className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded"
+                            aria-label="Delete booking"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -482,7 +503,7 @@ export default function AdminBookings() {
                     {doctors?.map((d: any) => (
                       <button
                         key={d._id}
-                        onClick={() => setManualBooking({ ...manualBooking, doctorId: d._id })}
+                        onClick={() => setManualBooking({ ...manualBooking, doctorId: d._id, date: "", timeSlot: "" })}
                         className={cn(
                           "group w-full text-left p-4 rounded-2xl border-2 transition-all duration-300",
                           manualBooking.doctorId === d._id
@@ -540,7 +561,7 @@ export default function AdminBookings() {
                           timeSlot: "",
                         })
                       }
-                      disabled={(date) => date < new Date() || date.getDay() === 0}
+                      disabled={(date) => isDayUnavailable(date, selectedDoctor?.schedule)}
                       className="rounded-xl"
                     />
                   </div>
@@ -695,6 +716,15 @@ export default function AdminBookings() {
                   <p className="text-slate-500 mt-2 max-w-xs mx-auto">
                     The manual booking for <span className="font-bold text-slate-800">{manualBooking.patientInfo.name}</span> has been successfully recorded.
                   </p>
+                  {booked?.trackingToken && (
+                    <p className="mt-4 text-slate-700">
+                      Serial number <span className="font-bold">{booked.serial}</span>
+                      {" · "}
+                      <button type="button" className="font-semibold text-primary underline underline-offset-4" onClick={() => copyTrackingLink(booked.trackingToken)}>
+                        Copy queue link
+                      </button>
+                    </p>
+                  )}
                 </div>
                 <div className="pt-6 flex flex-col gap-4 max-w-sm mx-auto">
                   <div className="p-1 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
