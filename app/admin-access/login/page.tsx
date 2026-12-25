@@ -29,6 +29,9 @@ export default function AdminLogin() {
 
     try {
       const response = await login({ email, password }).unwrap();
+      if (response?.role && response.role !== "admin") {
+        return toast.error("This account does not have admin access.");
+      }
       if (response?.token) {
         dispatch(
           setUser({

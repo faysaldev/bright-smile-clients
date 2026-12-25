@@ -70,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic blog routes — fetched from API at build time
   let blogRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/blog`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/blog?limit=100`, {
       next: { revalidate: 3600 },
     });
     if (res.ok) {

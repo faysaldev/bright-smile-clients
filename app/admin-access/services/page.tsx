@@ -22,7 +22,9 @@ import { useUploadFileMutation } from "@/src/redux/features/assets/assetsApi";
 import { toast } from "sonner";
 
 export default function AdminServices() {
-  const { data: servicesData, isLoading } = useGetAllServicesQuery(undefined);
+  const { data: servicesData, isLoading } = useGetAllServicesQuery({
+    includeHidden: true,
+  });
   const [createService, { isLoading: isCreating }] = useCreateServiceMutation();
   const [updateService, { isLoading: isUpdating }] = useUpdateServiceMutation();
   const [deleteService] = useDeleteServiceMutation();

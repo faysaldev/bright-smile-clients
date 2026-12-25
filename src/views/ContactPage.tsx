@@ -7,6 +7,7 @@ import { Textarea } from "@/src/components/ui/textarea";
 import { Phone, Mail, MapPin, Clock, MessageCircle, Send, Loader2 } from "lucide-react";
 import { gsap, ScrollTrigger } from "@/src/hooks/useGsap";
 import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
+import { getClinicInfo } from "@/src/lib/clinicSettings";
 import { useSubmitContactFormMutation } from "@/src/redux/features/contact/contactApi";
 import { toast } from "sonner";
 
@@ -14,6 +15,7 @@ export default function ContactPage() {
   const formRef = useRef<HTMLDivElement>(null);
   const infoRef = useRef<HTMLDivElement>(null);
   const { data: settings } = useGetSettingsQuery(undefined);
+  const clinic = getClinicInfo(settings);
   const [submitContact, { isLoading: isSubmitting }] = useSubmitContactFormMutation();
   const [formData, setFormData] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
 
@@ -37,14 +39,10 @@ export default function ContactPage() {
   };
 
   const contactInfo = [
-    { icon: Phone, label: "Phone", value: settings?.phone || "(123) 456-7890", href: `tel:${settings?.phone || "+1234567890"}` },
-    { icon: Mail, label: "Email", value: settings?.email || "hello@brightsmile.com", href: `mailto:${settings?.email || "hello@brightsmile.com"}` },
-    { icon: MapPin, label: "Address", value: settings?.address || "123 Dental Ave, Suite 100, New York, NY 10001" },
+    { icon: Phone, label: "Phone", value: clinic.phone, href: clinic.phoneHref },
+    { icon: Mail, label: "Email", value: clinic.contactEmail, href: `mailto:${clinic.contactEmail}` },
+    { icon: MapPin, label: "Address", value: clinic.address },
   ];
-
-  const openingHours = settings?.workingHours
-    ? (typeof settings.workingHours === "string" ? JSON.parse(settings.workingHours) : settings.workingHours)
-    : [["Monday – Friday", "8:00 AM – 6:00 PM"], ["Saturday", "9:00 AM – 3:00 PM"], ["Sunday", "Closed"]];
 
   return (
     <div className="pb-16 pt-8">
@@ -91,17 +89,17 @@ export default function ContactPage() {
               <div className="glass-card p-6 rounded-2xl border-primary/5">
                 <div className="flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-primary" /><h3 className="font-heading font-semibold">Opening Hours</h3></div>
                 <div className="space-y-2.5 text-sm">
-                  {openingHours.map(([day, hours]: [string, string]) => (<div key={day} className="flex justify-between"><span className="text-muted-foreground">{day}</span><span className="font-medium">{hours}</span></div>))}
+                  {clinic.hoursRows.map(([day, hours]) => (<div key={day} className="flex justify-between"><span className="text-muted-foreground">{day}</span><span className="font-medium">{hours}</span></div>))}
                 </div>
               </div>
-              <a href={`https://wa.me/${(settings?.phone || "1234567890").replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 glass-card p-5 rounded-2xl hover:scale-[1.02] transition-transform group border-green-500/10">
+              <a href={clinic.whatsappHref} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 glass-card p-5 rounded-2xl hover:scale-[1.02] transition-transform group border-green-500/10">
                 <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center group-hover:bg-green-500 transition-colors"><MessageCircle className="w-6 h-6 text-green-600 group-hover:text-white transition-colors" /></div>
                 <div><p className="font-heading font-semibold">Chat on WhatsApp</p><p className="text-sm text-muted-foreground">Quick replies during business hours</p></div>
               </a>
             </div>
           </div>
           <div className="mt-14 rounded-3xl overflow-hidden h-96 shadow-xl relative group">
-            <iframe src={settings?.mapUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3022.215!2d-73.9857!3d40.7484!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQ0JzU0LjIiTiA3M8KwNTknMDguNSJX!5e0!3m2!1sen!2sus!4v1"} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" title="BrightSmile Dental location" className="grayscale group-hover:grayscale-0 transition-all duration-700" />
+            <iframe src={clinic.mapEmbedUrl} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" title="BrightSmile Dental location" className="grayscale group-hover:grayscale-0 transition-all duration-700" />
           </div>
         </div>
       </section>

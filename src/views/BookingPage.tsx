@@ -8,6 +8,7 @@ import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import { Calendar } from "@/src/components/ui/calendar";
 import { cn } from "@/src/lib/utils";
+import { formatAppointmentDay, toCalendarDate, toDayString } from "@/src/lib/appointmentDate";
 import { CalendarCheck, User, Clock, CheckCircle, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { gsap } from "@/src/hooks/useGsap";
 import { useGetAllServicesQuery } from "@/src/redux/features/services/servicesApi";
@@ -31,7 +32,7 @@ export default function BookingPage() {
   const contentRef = useRef<HTMLDivElement>(null);
   const { data: services, isLoading: loadingServices } = useGetAllServicesQuery(undefined);
   const { data: doctors, isLoading: loadingDoctors } = useGetAllDoctorsQuery(undefined);
-  const { data: availableSlots, isFetching: loadingSlots } = useCheckAvailabilityQuery({ doctorId: doctorId!, date: date! }, { skip: !doctorId || !date });
+  const { data: availableSlots, isFetching: loadingSlots, refetch: refetchSlots } = useCheckAvailabilityQuery({ doctorId: doctorId!, date: date! }, { skip: !doctorId || !date });
   const [createAppointment, { isLoading: isSubmitting }] = useCreateAppointmentMutation();
 
   const canNext = () => {
@@ -55,6 +56,12 @@ export default function BookingPage() {
         toast.success("Appointment booked successfully!");
       } catch (err: any) {
         toast.error(err?.data?.message || "Failed to book appointment");
+        // Someone else took the slot: go back and show the updated times
+        if (err?.status === 409) {
+          refetchSlots();
+          dispatch(setDateTime({ date: date!, timeSlot: "" }));
+          dispatch(setPrevStep());
+        }
       }
     } else if (canNext()) {
       dispatch(setNextStep());
@@ -71,7 +78,7 @@ export default function BookingPage() {
         <div className="flex items-center gap-2 mb-3 text-slate-500">{icon}<span className="text-[11px] font-bold uppercase tracking-wider">{label}</span></div>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {slots.filter((t) => t.includes(period)).map((t) => {
-            const isBooked = availableSlots?.bookedSlots?.includes(t);
+            const isBooked = !availableSlots?.availableSlots?.includes(t);
             return (
               <button key={t} disabled={isBooked} onClick={() => dispatch(setDateTime({ date: date!, timeSlot: t }))}
                 className={cn("px-3 py-2.5 rounded-xl border-2 text-xs transition-all font-semibold relative overflow-hidden",
@@ -146,7 +153,7 @@ export default function BookingPage() {
                 <div>
                   <h3 className="font-heading font-bold text-xl mb-6">Pick Date & Time</h3>
                   <div className="flex justify-center mb-6">
-                    <Calendar mode="single" selected={date ? new Date(date) : undefined} onSelect={(newDate) => dispatch(setDateTime({ date: newDate ? newDate.toISOString().split("T")[0] : "", timeSlot: "" }))} disabled={(d) => d < new Date() || d.getDay() === 0} className="pointer-events-auto rounded-xl border" />
+                    <Calendar mode="single" selected={date ? toCalendarDate(date) : undefined} onSelect={(newDate) => dispatch(setDateTime({ date: newDate ? toDayString(newDate) : "", timeSlot: "" }))} disabled={(d) => d < new Date() || d.getDay() === 0} className="pointer-events-auto rounded-xl border" />
                   </div>
                   {date && (
                     <div>
@@ -180,7 +187,7 @@ export default function BookingPage() {
                     <p className="font-heading font-bold text-base mb-3 flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /> Appointment Summary</p>
                     <p><span className="text-muted-foreground">Service:</span> <span className="font-medium">{selectedService?.title}</span></p>
                     <p><span className="text-muted-foreground">Doctor:</span> <span className="font-medium">{selectedDoctor?.name}</span></p>
-                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? new Date(date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : ""}</span></p>
+                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? formatAppointmentDay(date) : ""}</span></p>
                     <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{timeSlot}</span></p>
                   </div>
                 </div>
@@ -195,12 +202,12 @@ export default function BookingPage() {
                   <div className="bg-secondary/50 rounded-2xl p-6 mt-8 text-sm space-y-2 max-w-sm mx-auto">
                     <p><span className="text-muted-foreground">Service:</span> <span className="font-medium">{selectedService?.title}</span></p>
                     <p><span className="text-muted-foreground">Doctor:</span> <span className="font-medium">{selectedDoctor?.name}</span></p>
-                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? new Date(date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : ""}</span></p>
+                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? formatAppointmentDay(date) : ""}</span></p>
                     <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{timeSlot}</span></p>
                   </div>
                   <Button className="mt-8 rounded-xl" onClick={() => { dispatch(resetBooking()); window.location.href = "/"; }}>Return Home</Button>
                   <div className="mt-4">
-                    <BookingDownloadButton data={{ patientName: patientInfo?.name || "", patientEmail: patientInfo?.email || "", patientPhone: patientInfo?.phone || "", service: selectedService?.title || "", doctor: selectedDoctor?.name || "", date: date ? new Date(date).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : "", time: timeSlot || "" }} />
+                    <BookingDownloadButton data={{ patientName: patientInfo?.name || "", patientEmail: patientInfo?.email || "", patientPhone: patientInfo?.phone || "", service: selectedService?.title || "", doctor: selectedDoctor?.name || "", date: date ? formatAppointmentDay(date) : "", time: timeSlot || "" }} />
                   </div>
                 </div>
               )}

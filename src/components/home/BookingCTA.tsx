@@ -2,10 +2,13 @@ import { useRef, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/src/components/ui/button";
 import { CalendarCheck, Phone } from "lucide-react";
+import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
+import { getClinicInfo } from "@/src/lib/clinicSettings";
 import { gsap, ScrollTrigger } from "@/src/hooks/useGsap";
 
 const BookingCTA = () => {
   const ref = useRef<HTMLDivElement>(null);
+  const { data: settings } = useGetSettingsQuery(undefined);
 
   useEffect(() => {
     if (!ref.current) return;
@@ -55,7 +58,7 @@ const BookingCTA = () => {
                 className="gap-2 text-base border-primary-foreground/30 text-black hover:bg-primary-foreground/10 px-8 py-6 rounded-xl"
                 asChild
               >
-                <a href="tel:+1234567890">
+                <a href={getClinicInfo(settings).phoneHref}>
                   <Phone className="w-5 h-5" /> Call Us
                 </a>
               </Button>

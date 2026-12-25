@@ -3,9 +3,10 @@ import { baseApi } from "@/src/redux/baseApi/baseApi";
 const servicesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getAllServices: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/services",
         method: "GET",
+        params: params || undefined,
       }),
       transformResponse: (response: any) => response.data,
       providesTags: ["Service"],

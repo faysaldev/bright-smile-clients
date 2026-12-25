@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { RootState } from "@/src/redux/store/store"; // Make sure this is correct
+import type { RootState } from "@/src/redux/store/store";
 
 interface User {
   name: string;

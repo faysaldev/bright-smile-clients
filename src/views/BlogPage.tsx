@@ -18,7 +18,7 @@ export default function BlogPage() {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
   const gridRef = useRef<HTMLDivElement>(null);
-  const { data: blogPosts, isLoading } = useGetAllPostsQuery({ category: filter === "All" ? undefined : filter, searchTerm: search || undefined });
+  const { data: blogPosts, isLoading } = useGetAllPostsQuery({ category: filter === "All" ? undefined : filter, searchTerm: search || undefined, limit: 100 });
   const posts = blogPosts?.posts || [];
 
   useEffect(() => {

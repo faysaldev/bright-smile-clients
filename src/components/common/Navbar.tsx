@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, Phone } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
+import { getClinicInfo } from "@/src/lib/clinicSettings";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -21,6 +22,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const { data: settings } = useGetSettingsQuery(undefined);
+  const clinic = getClinicInfo(settings);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -62,11 +64,11 @@ const Navbar = () => {
 
         <div className="hidden md:flex items-center gap-3">
           <a
-            href={`tel:${settings?.phone || "+1234567890"}`}
+            href={clinic.phoneHref}
             className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <Phone className="w-4 h-4" />
-            {settings?.phone || "(123) 456-7890"}
+            {clinic.phone}
           </a>
           <Button asChild>
             <Link href="/booking">Book Appointment</Link>

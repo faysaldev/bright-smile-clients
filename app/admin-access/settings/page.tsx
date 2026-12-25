@@ -1,12 +1,13 @@
 "use client";
 
-import { Lock, Mail, Globe, Clock, ShieldCheck, User as UserIcon, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Building2, Lock, Mail, Globe, Clock, ShieldCheck, User as UserIcon, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import { useChangePasswordMutation } from "@/src/redux/features/auth/authApi";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
+import ClinicSettingsForm from "@/src/components/admin/ClinicSettingsForm";
 import { toast } from "sonner";
 
 export default function AdminSettings() {
@@ -57,6 +58,7 @@ export default function AdminSettings() {
         <div className="flex border-b border-slate-100 p-2 bg-slate-50/50">
           {[
             { id: "Profile", icon: UserIcon, label: "Admin Profile" },
+            { id: "Clinic", icon: Building2, label: "Clinic Details" },
             { id: "Security", icon: ShieldCheck, label: "Login & Security" },
           ].map((tab) => (
             <button
@@ -140,6 +142,8 @@ export default function AdminSettings() {
               </div>
             </div>
           )}
+
+          {activeTab === "Clinic" && <ClinicSettingsForm />}
 
           {activeTab === "Security" && (
             <div className="animate-in fade-in duration-500 space-y-10">

@@ -17,7 +17,11 @@ const pages = [
   { label: "Settings", href: "/admin-access/settings", category: "General" },
 ];
 
-export default function AdminHeader() {
+export default function AdminHeader({
+  onMenuClick,
+}: {
+  onMenuClick: () => void;
+}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [showResults, setShowResults] = useState(false);
   const router = useRouter();
@@ -49,7 +53,11 @@ export default function AdminHeader() {
   return (
     <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
       <div className="flex items-center gap-4 flex-1">
-        <button className="md:hidden p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={onMenuClick}
+          className="md:hidden p-2 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-slate-100">
           <Menu className="w-5 h-5" />
         </button>
         

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import { useAppSelector } from "@/src/redux/hooks";
@@ -13,6 +13,7 @@ export default function AdminLayoutWrapper({
   children: React.ReactNode;
 }) {
   const user = useAppSelector(selectCurrentUser);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const isLoginPage = pathname === "/admin-access/login";
@@ -38,11 +39,11 @@ export default function AdminLayoutWrapper({
   return (
     <div className="min-h-screen bg-background font-body flex">
       {/* Sidebar Navigation */}
-      <AdminSidebar />
+      <AdminSidebar isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        <AdminHeader />
+        <AdminHeader onMenuClick={() => setIsMenuOpen(true)} />
         <main className="flex-1 p-6 lg:p-10 overflow-auto bg-slate-50">
           {children}
         </main>

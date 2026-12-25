@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import AdminModal from "@/src/components/admin/AdminModal";
 import { useGetDashboardStatsQuery } from "@/src/redux/features/dashboard/dashboardApi";
+import { formatAppointmentDayShort } from "@/src/lib/appointmentDate";
 import { format } from "date-fns";
 import Link from "next/link";
 
@@ -210,7 +211,7 @@ export default function AdminDashboard() {
                       <td className="px-6 py-5">
                         <div className="flex flex-col">
                           <span className="text-slate-700 font-bold">
-                            {format(new Date(booking.date), "MMM d, yyyy")}
+                            {formatAppointmentDayShort(booking.date)}
                           </span>
                           <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
                             {booking.timeSlot}

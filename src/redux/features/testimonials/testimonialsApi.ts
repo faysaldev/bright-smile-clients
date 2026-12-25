@@ -3,9 +3,10 @@ import { baseApi } from "@/src/redux/baseApi/baseApi";
 const testimonialsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getTestimonials: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/testimonials",
         method: "GET",
+        params: params || undefined,
       }),
       transformResponse: (response: any) => response.data,
       providesTags: ["Testimonial"],

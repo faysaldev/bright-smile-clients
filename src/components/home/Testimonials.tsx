@@ -29,12 +29,8 @@ const Testimonials = () => {
   const { data: testimonialsData, isLoading } =
     useGetTestimonialsQuery(undefined);
 
-  const displayTestimonials =
-    testimonialsData && testimonialsData.length > 0
-      ? testimonialsData.filter(
-          (t: any) => !t.status || t.status === "approved",
-        )
-      : [];
+  // The API only returns visible testimonials here
+  const displayTestimonials = testimonialsData || [];
 
   const next = useCallback(() => {
     if (displayTestimonials.length === 0) return;

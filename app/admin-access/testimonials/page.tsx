@@ -13,13 +13,19 @@ import { useUploadFileMutation } from "@/src/redux/features/assets/assetsApi";
 import { toast } from "sonner";
 
 export default function AdminTestimonials() {
-  const { data: testimonialsData, isLoading } = useGetTestimonialsQuery(undefined);
+  const { data: testimonialsData, isLoading } = useGetTestimonialsQuery({
+    includeHidden: true,
+  });
   const [addTestimonial, { isLoading: isAdding }] = useAddTestimonialMutation();
   const [updateTestimonial, { isLoading: isUpdating }] = useUpdateTestimonialMutation();
   const [deleteTestimonial] = useDeleteTestimonialMutation();
   const [uploadFile, { isLoading: isUploading }] = useUploadFileMutation();
 
-  const testimonials = testimonialsData || [];
+  // Reviews saved before statuses existed have none, and are visible
+  const testimonials = (testimonialsData || []).map((t: any) => ({
+    ...t,
+    status: t.status || "active",
+  }));
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTestimonial, setEditingTestimonial] = useState<any>(null);

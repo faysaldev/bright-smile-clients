@@ -31,6 +31,8 @@ export default function AdminBlog() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const { data: blogData, isLoading: fetchLoading } = useGetAllPostsQuery({
+    includeHidden: true,
+    limit: 100,
     searchTerm: search || undefined,
     category: filter === "All" ? undefined : filter,
   });
@@ -49,7 +51,11 @@ export default function AdminBlog() {
   const [blogContent, setBlogContent] = useState("");
   const [heroImage, setHeroImage] = useState<string | null>(null);
 
-  const posts = blogData?.posts || [];
+  // Posts saved before statuses existed have none, and are published
+  const posts = (blogData?.posts || []).map((post: any) => ({
+    ...post,
+    status: post.status || "Published",
+  }));
 
   const handleDelete = async (id: string) => {
     if (confirm("Are you sure you want to delete this post?")) {

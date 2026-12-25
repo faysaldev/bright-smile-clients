@@ -26,6 +26,12 @@ import { Input } from "@/src/components/ui/input";
 import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import {
+  formatAppointmentDay,
+  formatAppointmentDayShort,
+  toCalendarDate,
+  toDayString,
+} from "@/src/lib/appointmentDate";
+import {
   ArrowLeft,
   ArrowRight,
   CalendarCheck,
@@ -268,7 +274,7 @@ export default function AdminBookings() {
                     </td>
                     <td className="px-6 py-4">
                       <p className="text-slate-800">
-                        {new Date(booking.date).toLocaleDateString()}
+                        {formatAppointmentDayShort(booking.date)}
                       </p>
                       <p className="text-xs text-slate-500">
                         {booking.timeSlot}
@@ -299,12 +305,7 @@ export default function AdminBookings() {
                             patientPhone: booking.patientInfo.phone,
                             service: booking.serviceId?.title || "N/A",
                             doctor: booking.doctorId?.name || "N/A",
-                            date: new Date(booking.date).toLocaleDateString("en-US", {
-                              weekday: "long",
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            }),
+                            date: formatAppointmentDay(booking.date),
                             time: booking.timeSlot,
                           }}
                         />
@@ -531,11 +532,11 @@ export default function AdminBookings() {
                   <div className="bg-slate-50/50 p-4 rounded-3xl border border-slate-100 mx-auto lg:mx-0">
                     <Calendar
                       mode="single"
-                      selected={manualBooking.date ? new Date(manualBooking.date) : undefined}
+                      selected={manualBooking.date ? toCalendarDate(manualBooking.date) : undefined}
                       onSelect={(date) =>
                         setManualBooking({
                           ...manualBooking,
-                          date: date ? date.toISOString().split("T")[0] : "",
+                          date: date ? toDayString(date) : "",
                           timeSlot: "",
                         })
                       }
@@ -556,7 +557,7 @@ export default function AdminBookings() {
                           ))
                         ) : (
                           availableSlots?.allSlots?.map((t: string) => {
-                            const isBooked = availableSlots.bookedSlots?.includes(t);
+                            const isBooked = !availableSlots.availableSlots?.includes(t);
                             return (
                               <button
                                 key={t}
@@ -671,7 +672,7 @@ export default function AdminBookings() {
                       </div>
                       <div className="col-span-2">
                         <p className="text-[10px] text-slate-400 uppercase tracking-widest mb-1">Appointment</p>
-                        <p className="text-sm font-bold">{new Date(manualBooking.date).toLocaleDateString()} at {manualBooking.timeSlot}</p>
+                        <p className="text-sm font-bold">{formatAppointmentDayShort(manualBooking.date)} at {manualBooking.timeSlot}</p>
                       </div>
                     </div>
                   </div>
@@ -704,12 +705,7 @@ export default function AdminBookings() {
                         patientPhone: manualBooking.patientInfo.phone,
                         service: selectedService?.title || "",
                         doctor: selectedDoctor?.name || "",
-                        date: new Date(manualBooking.date).toLocaleDateString("en-US", {
-                          weekday: "long",
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        }),
+                        date: formatAppointmentDay(manualBooking.date),
                         time: manualBooking.timeSlot,
                       }}
                     />

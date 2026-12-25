@@ -28,7 +28,13 @@ const navItems = [
   { label: "Settings", href: "/admin-access/settings", icon: Settings },
 ];
 
-export default function AdminSidebar() {
+export default function AdminSidebar({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -39,7 +45,20 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col h-screen sticky top-0">
+    <>
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-slate-900/40 md:hidden"
+        />
+      )}
+      <aside
+        className={`w-64 shrink-0 bg-white border-r border-slate-200 flex-col h-dvh top-0 fixed left-0 z-50 md:sticky md:z-auto md:flex ${
+          isOpen ? "flex" : "hidden"
+        }`}
+      >
       <div className="h-16 flex items-center px-6 border-b border-slate-200">
         <Link href="/admin-access" className="flex items-center gap-2">
           <Image
@@ -62,6 +81,7 @@ export default function AdminSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground shadow-sm"
@@ -84,6 +104,7 @@ export default function AdminSidebar() {
           Logout
         </button>
       </div>
-    </aside>
+      </aside>
+    </>
   );
 }

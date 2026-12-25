@@ -3,17 +3,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
+import { getClinicInfo } from "@/src/lib/clinicSettings";
 
 const Footer = () => {
   const { data: settings } = useGetSettingsQuery(undefined);
-
-  const openingHours = settings?.workingHours
-    ? (typeof settings.workingHours === 'string' ? JSON.parse(settings.workingHours) : settings.workingHours)
-    : [
-        ["Monday – Friday", "8:00 AM – 6:00 PM"],
-        ["Saturday", "9:00 AM – 3:00 PM"],
-        ["Sunday", "Closed"],
-      ];
+  const clinic = getClinicInfo(settings);
 
   return (
     <footer className="bg-foreground text-primary-foreground">
@@ -53,20 +47,20 @@ const Footer = () => {
             <h4 className="font-heading font-semibold mb-4">Contact</h4>
             <ul className="space-y-3 text-sm opacity-70">
               <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4" /> {settings?.phone || "(123) 456-7890"}
+                <Phone className="w-4 h-4" /> {clinic.phone}
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4" /> {settings?.email || "hello@brightsmile.com"}
+                <Mail className="w-4 h-4" /> {clinic.contactEmail}
               </li>
               <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5" /> {settings?.address || "123 Dental Ave, Suite 100, New York, NY 10001"}
+                <MapPin className="w-4 h-4 mt-0.5" /> {clinic.address}
               </li>
             </ul>
           </div>
           <div>
             <h4 className="font-heading font-semibold mb-4">Hours</h4>
             <ul className="space-y-2 text-sm opacity-70">
-              {openingHours.map(([day, hours]: [string, string]) => (
+              {clinic.hoursRows.map(([day, hours]) => (
                 <li key={day} className="flex items-center gap-2">
                   <Clock className="w-4 h-4" /> {day}: {hours}
                 </li>
@@ -76,7 +70,7 @@ const Footer = () => {
         </div>
         <div className="border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs opacity-50">
           <p>
-            © {new Date().getFullYear()} BrightSmile Dental. All rights
+            © {new Date().getFullYear()} {clinic.clinicName}. All rights
             reserved.{" "}
             <Link
               href="/admin-access/login"
