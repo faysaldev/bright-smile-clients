@@ -1,4 +1,5 @@
 import AdminLayoutWrapper from "@/src/components/admin/AdminLayoutWrapper";
+import SavedLoginGate from "@/src/Provider/SavedLoginGate";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminLayoutWrapper>{children}</AdminLayoutWrapper>;
+  return (
+    <SavedLoginGate>
+      <AdminLayoutWrapper>{children}</AdminLayoutWrapper>
+    </SavedLoginGate>
+  );
 }

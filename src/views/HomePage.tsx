@@ -1,32 +1,37 @@
-"use client";
+import BookingPanel from "@/src/components/landing/BookingPanel";
+import DoctorList from "@/src/components/landing/DoctorList";
+import HomeFaq from "@/src/components/landing/HomeFaq";
+import PatientStories from "@/src/components/landing/PatientStories";
+import SmileStage from "@/src/components/landing/SmileStage";
+import TaglineReveal from "@/src/components/landing/TaglineReveal";
+import VisitSteps from "@/src/components/landing/VisitSteps";
+import WhiteningCompare from "@/src/components/landing/WhiteningCompare";
+import type {
+  HomeDoctor,
+  HomeService,
+  HomeTestimonial,
+} from "@/src/lib/homeData";
 
-import HeroSection from "@/src/components/home/HeroSection";
-import TrustBar from "@/src/components/home/TrustBar";
-import ServicesOverview from "@/src/components/home/ServicesOverview";
-import ProcessSection from "@/src/components/home/ProcessSection";
-import WhyChooseUs from "@/src/components/home/WhyChooseUs";
-import DoctorIntro from "@/src/components/home/DoctorIntro";
-import BeforeAfterGallery from "@/src/components/home/BeforeAfterGallery";
-import Testimonials from "@/src/components/home/Testimonials";
-import FAQSection from "@/src/components/home/FAQSection";
-import BookingCTA from "@/src/components/home/BookingCTA";
-import { useScrollReveal } from "@/src/hooks/useGsap";
-
-export default function HomePage() {
-  useScrollReveal();
-
+export default function HomePage({
+  services,
+  doctors,
+  testimonials,
+}: {
+  services: HomeService[];
+  doctors: HomeDoctor[];
+  testimonials: HomeTestimonial[];
+}) {
   return (
-    <>
-      <HeroSection />
-      <TrustBar />
-      <ServicesOverview />
-      <ProcessSection />
-      <WhyChooseUs />
-      <DoctorIntro />
-      <BeforeAfterGallery />
-      <Testimonials />
-      <FAQSection />
-      <BookingCTA />
-    </>
+    // The page starts behind the floating navigation bar
+    <div className="landing -mt-20 bg-white text-foreground">
+      <SmileStage services={services} doctors={doctors} />
+      <VisitSteps />
+      <TaglineReveal />
+      <WhiteningCompare />
+      {doctors.length > 0 && <DoctorList doctors={doctors} />}
+      {testimonials.length > 0 && <PatientStories stories={testimonials} />}
+      <HomeFaq />
+      <BookingPanel doctors={doctors} />
+    </div>
   );
 }

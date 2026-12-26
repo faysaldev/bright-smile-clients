@@ -95,10 +95,13 @@ export default function ServiceDetailPage() {
                 <div>
                   <h2 className="text-xl font-heading font-bold mb-4">Treatment Process</h2>
                   <ol className="space-y-4">
-                    {service.process.map((step: string, i: number) => (
+                    {service.process.map((step: { title: string; desc: string }, i: number) => (
                       <li key={i} className="flex items-start gap-4">
                         <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold flex-shrink-0">{i + 1}</span>
-                        <p className="text-muted-foreground leading-relaxed pt-1">{step}</p>
+                        <div className="pt-1">
+                          <p className="font-semibold">{step.title}</p>
+                          <p className="text-muted-foreground leading-relaxed">{step.desc}</p>
+                        </div>
                       </li>
                     ))}
                   </ol>

@@ -1,93 +1,90 @@
 "use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
 import { getClinicInfo } from "@/src/lib/clinicSettings";
+
+const links = [
+  { label: "Services", href: "/services" },
+  { label: "Specialists", href: "/specialist" },
+  { label: "About", href: "/about" },
+  { label: "Blog", href: "/blog" },
+  { label: "Questions", href: "/faq" },
+  { label: "Contact", href: "/contact" },
+];
+
+const smallLinks = [
+  { label: "Privacy policy", href: "/privacy" },
+  { label: "Terms of service", href: "/terms" },
+  { label: "Staff login", href: "/admin-access/login" },
+];
+
+const linkClass =
+  "text-white/75 transition-colors duration-300 hover:text-white";
 
 const Footer = () => {
   const { data: settings } = useGetSettingsQuery(undefined);
   const clinic = getClinicInfo(settings);
 
   return (
-    <footer className="bg-foreground text-primary-foreground">
-      <div className="container-narrow section-padding pb-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-          <div>
-            <div className="flex items-center mb-6">
-              <Image
-                src="/logo-bg.png"
-                alt="BrightSmile"
-                width={144}
-                height={48}
-                className="h-12 w-auto brightness-0 invert"
-              />
+    <footer className="landing bg-foreground px-6 lg:px-16 pt-16 pb-8 text-white">
+      <div className="grid gap-10 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1.5fr_1.5fr]">
+        <Link href="/" className="flex items-center gap-3 self-start">
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            width={40}
+            height={40}
+            className="rounded-lg bg-white p-1"
+          />
+          <span className="text-2xl font-semibold tracking-tight">BrightSmile</span>
+        </Link>
+        <nav aria-label="Footer">
+          <ul className="space-y-3">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className={linkClass}>
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <address className="space-y-3 not-italic">
+          <a href={clinic.phoneHref} className={`block ${linkClass}`}>
+            {clinic.phone}
+          </a>
+          <a
+            href={`mailto:${clinic.contactEmail}`}
+            className={`block break-words ${linkClass}`}
+          >
+            {clinic.contactEmail}
+          </a>
+          <p className="max-w-56 text-white/75">{clinic.address}</p>
+        </address>
+        <dl className="space-y-3">
+          {clinic.hoursRows.map(([day, hours]) => (
+            <div key={day} className="flex justify-between gap-4">
+              <dt className="text-white/75">{day}</dt>
+              <dd className="whitespace-nowrap text-right">{hours}</dd>
             </div>
-            <p className="text-sm opacity-70 leading-relaxed">
-              Delivering world-class dental care with compassion and
-              cutting-edge technology since 2005.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-sm opacity-70">
-                {["Services", "About", "Blog", "FAQ", "Contact"].map((l) => (
-                  <li key={l}>
-                    <Link
-                      href={`/${l.toLowerCase()}`}
-                      className="hover:opacity-100 transition-opacity"
-                    >
-                      {l}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-          </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-4">Contact</h4>
-            <ul className="space-y-3 text-sm opacity-70">
-              <li className="flex items-center gap-2">
-                <Phone className="w-4 h-4" /> {clinic.phone}
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-4 h-4" /> {clinic.contactEmail}
-              </li>
-              <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5" /> {clinic.address}
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-4">Hours</h4>
-            <ul className="space-y-2 text-sm opacity-70">
-              {clinic.hoursRows.map(([day, hours]) => (
-                <li key={day} className="flex items-center gap-2">
-                  <Clock className="w-4 h-4" /> {day}: {hours}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className="border-t border-primary-foreground/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs opacity-50">
-          <p>
-            © {new Date().getFullYear()} {clinic.clinicName}. All rights
-            reserved.{" "}
-            <Link
-              href="/admin-access/login"
-              className="hover:underline hover:opacity-100 transition-opacity ml-1"
-            >
-              Admin Login
-            </Link>
-          </p>
-          <div className="flex gap-4">
-            <Link href="/privacy" className="hover:opacity-100">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:opacity-100">
-              Terms of Service
-            </Link>
-          </div>
-        </div>
+          ))}
+        </dl>
+      </div>
+      <div className="mt-16 flex flex-wrap justify-between gap-x-8 gap-y-4 text-sm text-white/70">
+        <p>
+          © {new Date().getFullYear()} {clinic.clinicName}
+        </p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-3">
+          {smallLinks.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className="hover:text-white">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </footer>
   );

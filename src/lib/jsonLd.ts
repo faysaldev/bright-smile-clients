@@ -43,12 +43,6 @@ export function getDentalClinicJsonLd() {
       },
     ],
     priceRange: "$$",
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "15000",
-      bestRating: "5",
-    },
     sameAs: [],
   };
 }

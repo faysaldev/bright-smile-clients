@@ -1,114 +1,150 @@
 "use client";
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, Phone } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
 import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
 import { getClinicInfo } from "@/src/lib/clinicSettings";
+import { cn } from "@/src/lib/utils";
 
 const navLinks = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/services" },
+  { label: "Specialists", href: "/specialist" },
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
-  { label: "Specialists", href: "/specialist" },
   { label: "Contact", href: "/contact" },
 ];
 
+const isCurrent = (pathname: string, href: string) =>
+  pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
 const Navbar = () => {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const { data: settings } = useGetSettingsQuery(undefined);
   const clinic = getClinicInfo(settings);
+  const close = () => setOpen(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => setOpen(false), [pathname]);
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    // The menu only exists on small screens
+    const wide = window.matchMedia("(min-width: 1024px)");
+    document.documentElement.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    wide.addEventListener("change", close);
+    return () => {
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      wide.removeEventListener("change", close);
+    };
+  }, [open]);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-card/90 backdrop-blur-lg shadow-sm py-2"
-          : "bg-transparent py-4"
-      }`}
-    >
-      <div className="container-narrow flex items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center">
-          <Image src="/logo-bg.png" alt="BrightSmile" width={120} height={40} className="h-10 w-auto" priority />
+    <header className="landing text-foreground">
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-4 top-4 z-50 mx-auto flex h-14 max-w-fit items-center gap-2 rounded-2xl bg-white/85 p-2 pl-3 shadow-[0_1px_2px_rgb(8_50_74/0.12)] backdrop-blur-xl max-lg:max-w-none max-lg:justify-between"
+      >
+        <Link
+          href="/"
+          onClick={close}
+          className="flex items-center gap-2 rounded-lg lg:mr-6"
+        >
+          <Image src="/logo-mark.png" alt="" width={32} height={32} priority />
+          <span className="text-lg font-semibold tracking-tight">BrightSmile</span>
         </Link>
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((l) => (
+        <div className="hidden lg:flex items-center">
+          {navLinks.map((link) => (
             <Link
-              key={l.href}
-              href={l.href}
-              className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                pathname === l.href
-                  ? "text-primary bg-secondary"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`}
+              key={link.href}
+              href={link.href}
+              aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+              className="rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-300 hover:bg-foreground/5 aria-[current=page]:bg-secondary aria-[current=page]:text-accent"
             >
-              {l.label}
+              {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
-          <a
-            href={clinic.phoneHref}
-            className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Phone className="w-4 h-4" />
-            {clinic.phone}
-          </a>
-          <Button asChild>
-            <Link href="/booking">Book Appointment</Link>
-          </Button>
-        </div>
-
-        {/* Mobile toggle */}
-        <button
-          className="md:hidden p-2 rounded-md text-foreground"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
+        <Link
+          href="/booking"
+          className="hidden lg:flex h-10 items-center rounded-lg bg-foreground px-4 ml-4 text-sm font-semibold text-white transition-colors duration-300 hover:bg-accent active:scale-[0.98]"
         >
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+          Book an appointment
+        </Link>
 
-      {/* Mobile menu */}
-      {open && (
-        <div className="md:hidden bg-card border-t border-border animate-fade-up">
-          <div className="px-4 py-4 space-y-1">
-            {navLinks.map((l) => (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen(!open)}
+          className="relative size-11 rounded-lg lg:hidden"
+        >
+          {[0, 1].map((line) => (
+            <span
+              key={line}
+              className={cn(
+                "absolute left-1/2 top-1/2 h-0.5 w-5 -translate-1/2 rounded-full bg-current transition-[rotate,margin] duration-500 ease-out-quint",
+                line === 0
+                  ? open ? "rotate-45" : "-mt-1"
+                  : open ? "-rotate-45" : "mt-1",
+              )}
+            />
+          ))}
+        </button>
+      </nav>
+
+      <div
+        id="mobile-menu"
+        inert={!open}
+        data-lenis-prevent
+        className={cn(
+          "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-white/95 px-6 pt-28 pb-10 backdrop-blur-xl transition-opacity duration-300 lg:hidden",
+          open ? "menu-open" : "pointer-events-none opacity-0",
+        )}
+      >
+        <ul className="space-y-2">
+          {navLinks.map((link, index) => (
+            <li
+              key={link.href}
+              className="menu-link"
+              style={{ "--i": index } as React.CSSProperties}
+            >
               <Link
-                key={l.href}
-                href={l.href}
-                className={`block px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  pathname === l.href
-                    ? "text-primary bg-secondary"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+                href={link.href}
+                onClick={close}
+                aria-current={isCurrent(pathname, link.href) ? "page" : undefined}
+                className="block py-1 text-4xl font-semibold tracking-tight aria-[current=page]:text-accent"
               >
-                {l.label}
+                {link.label}
               </Link>
-            ))}
-            <Button className="w-full mt-3" asChild>
-              <Link href="/booking">Book Appointment</Link>
-            </Button>
-          </div>
+            </li>
+          ))}
+        </ul>
+        <div
+          className="menu-link mt-auto space-y-4 pt-10"
+          style={{ "--i": navLinks.length } as React.CSSProperties}
+        >
+          <Link
+            href="/booking"
+            onClick={close}
+            className="landing-button w-full bg-accent text-white"
+          >
+            Book an appointment
+          </Link>
+          <a href={clinic.phoneHref} className="landing-link block text-center">
+            Call {clinic.phone}
+          </a>
         </div>
-      )}
-    </nav>
+      </div>
+    </header>
   );
 };
 
