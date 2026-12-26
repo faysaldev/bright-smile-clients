@@ -100,8 +100,8 @@ export default function BookingPage({
     }
     try {
       const { serial, trackingToken } = await createAppointment({
-        serviceId,
-        doctorId,
+        serviceId: service._id,
+        doctorId: doctor._id,
         date,
         timeSlot,
         patientInfo: patient,

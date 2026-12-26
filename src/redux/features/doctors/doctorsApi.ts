@@ -1,40 +1,42 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { DoctorInput } from "@/src/lib/adminTypes";
+import type { PublicDoctor } from "@/src/lib/publicData";
 import type { DoctorSchedule } from "@/src/lib/doctorSchedule";
 
 const doctorsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAllDoctors: builder.query({
+    getAllDoctors: builder.query<PublicDoctor[], void>({
       query: () => ({
         url: "/doctors",
         method: "GET",
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: PublicDoctor[] }) => response.data,
       providesTags: ["Doctor"],
     }),
-    getDoctorById: builder.query({
+    getDoctorById: builder.query<PublicDoctor, string>({
       query: (id) => ({
         url: `/doctors/${id}`,
         method: "GET",
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: PublicDoctor }) => response.data,
       providesTags: ["Doctor"],
     }),
-    createDoctor: builder.mutation({
+    createDoctor: builder.mutation<unknown, DoctorInput>({
       query: (data) => ({
         url: "/doctors",
         method: "POST",
         body: data,
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: unknown }) => response.data,
       invalidatesTags: ["Doctor"],
     }),
-    updateDoctor: builder.mutation({
+    updateDoctor: builder.mutation<unknown, { id: string } & DoctorInput>({
       query: ({ id, ...data }) => ({
         url: `/doctors/${id}`,
         method: "PUT",
         body: data,
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: unknown }) => response.data,
       invalidatesTags: ["Doctor"],
     }),
     updateSchedule: builder.mutation<
@@ -48,12 +50,12 @@ const doctorsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ["Doctor", "Appointment", "Queue"],
     }),
-    deleteDoctor: builder.mutation({
+    deleteDoctor: builder.mutation<unknown, string>({
       query: (id) => ({
         url: `/doctors/${id}`,
         method: "DELETE",
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: unknown }) => response.data,
       invalidatesTags: ["Doctor"],
     }),
   }),

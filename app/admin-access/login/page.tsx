@@ -1,163 +1,90 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Button } from "@/src/components/ui/button";
-import { Lock, Mail, ArrowRight, Loader2, Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import FormError from "@/src/components/admin/FormError";
 import { useLoginMutation } from "@/src/redux/features/auth/authApi";
-import { useAppDispatch } from "@/src/redux/hooks";
 import { setUser } from "@/src/redux/features/auth/authSlice";
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { useAppDispatch } from "@/src/redux/hooks";
+import { getErrorMessage } from "@/src/lib/errorMessage";
 import { getHomePage, isStaffRole } from "@/src/lib/staffAccess";
-import { toast } from "sonner";
-import Link from "next/link";
+import teeth from "@/src/assets/teeth/teeth-hero.webp";
 
-export default function AdminLogin() {
-  const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning.";
+  return hour < 18 ? "Good afternoon." : "Good evening.";
+};
 
+export default function LoginPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [login, { isLoading }] = useLoginMutation();
+  const [error, setError] = useState("");
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!email || !password) {
-      return toast.error("Please fill in all fields.");
-    }
-
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setError("");
     try {
-      const response = await login({ email, password }).unwrap();
-      const role = response?.role;
-      if (!isStaffRole(role)) {
-        return toast.error("This account does not have staff access.");
+      const account = await login({
+        email: String(form.get("email")).trim(),
+        password: form.get("password"),
+      }).unwrap();
+      const { name, email, id, role, doctorId, token } = account ?? {};
+      if (!isStaffRole(role) || !token) {
+        setError("This account does not have staff access.");
+        return;
       }
-      if (response?.token) {
-        // Never show data loaded for the person logged in before
-        dispatch(baseApi.util.resetApiState());
-        dispatch(
-          setUser({
-            user: {
-              name: response?.name,
-              email: response?.email,
-              id: response?.id,
-              role,
-              doctorId: response?.doctorId,
-            },
-            token: response?.token,
-          }),
-        );
-        toast.success("Login successful! Welcome back.");
-        router.push(getHomePage(role));
-      } else {
-        throw new Error("Invalid response from server");
-      }
-    } catch (err: any) {
-      toast.error(
-        err?.data?.message ||
-          err?.message ||
-          "Login failed. Please check your credentials.",
+      // Never show data loaded for the person logged in before
+      dispatch(baseApi.util.resetApiState());
+      dispatch(setUser({ user: { name, email, id, role, doctorId }, token }));
+      router.replace(getHomePage(role));
+    } catch (failure) {
+      setError(
+        getErrorMessage(failure, "You could not be logged in. Check your connection and try again."),
       );
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
-        <div className="p-8">
-          <Link href={"/"} className="flex justify-center mb-8">
-            <Image
-              src="/logo-bg.png"
-              alt="BrightSmile"
-              width={120}
-              height={48}
-              className="h-12 w-auto"
-            />
-          </Link>
-
-          <div className="animate-fade-up">
-            <h2 className="text-2xl font-bold text-center text-slate-900 mb-2">
-              Staff Login
-            </h2>
-            <p className="text-center text-slate-500 mb-8 text-sm">
-              Sign in to manage BrightSmile portal
-            </p>
-
-            <form className="space-y-5" onSubmit={handleLogin}>
-              <div>
-                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="email"
-                    className="w-full pl-12 pr-4 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:outline-none focus:border-primary transition-all text-sm font-medium"
-                    placeholder="admin@brightsmile.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-black text-slate-400 uppercase tracking-widest mb-1.5 ml-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    className="w-full pl-12 pr-12 py-3 bg-slate-50 border-2 border-slate-100 rounded-2xl focus:outline-none focus:border-primary transition-all text-sm font-medium"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-5 h-5" />
-                    ) : (
-                      <Eye className="w-5 h-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                className="w-full h-12 mt-4 rounded-2xl font-black uppercase tracking-[0.1em] shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:-translate-y-0.5"
-                type="submit"
-                disabled={isLoading}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing
-                    in...
-                  </>
-                ) : (
-                  <>
-                    Sign In <ArrowRight className="w-4 h-4 ml-2" />
-                  </>
-                )}
-              </Button>
-            </form>
-          </div>
-        </div>
-        <div className="bg-slate-50 border-t border-slate-100 p-4 text-center">
-          <p className="text-xs text-slate-400">
-            &copy; {new Date().getFullYear()} BrightSmile Admin. All rights
-            reserved.
-          </p>
-        </div>
+    <main className="flex min-h-dvh flex-col bg-white lg:flex-row">
+      <div className="relative flex min-h-76 flex-col justify-between gap-6 overflow-hidden bg-accent p-[clamp(1.25rem,3.5vw,3.5rem)] text-white lg:w-1/2">
+        <Link href="/" className="relative z-1 self-start py-2.5 underline underline-offset-4">
+          Back to the website
+        </Link>
+        <Image
+          src={teeth}
+          alt=""
+          priority
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          className="absolute right-0 top-[37%] w-[min(54%,17rem)] max-w-none -translate-y-1/2 lg:right-auto lg:left-[9%] lg:top-1/2 lg:w-[118%]"
+        />
+        <p className="display relative z-1">{getGreeting()}</p>
       </div>
-    </div>
+      <div className="flex flex-1 items-center justify-center px-5 py-12">
+        <form onSubmit={handleSubmit} className="flex w-full max-w-100 flex-col gap-5">
+          <h1 className="headline-sm">Staff login</h1>
+          <label className="field-label">
+            Email
+            <input name="email" type="email" required autoComplete="username" className="field" />
+          </label>
+          <label className="field-label">
+            Password
+            <input name="password" type="password" required autoComplete="current-password" className="field" />
+          </label>
+          <FormError message={error} />
+          <button type="submit" disabled={isLoading} className="site-button bg-accent text-white">
+            {isLoading ? "Logging in" : "Log in"}
+          </button>
+          <p className="text-sm text-mute">
+            Forgot your password? Ask an admin to reset it for you.
+          </p>
+        </form>
+      </div>
+    </main>
   );
 }

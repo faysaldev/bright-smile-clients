@@ -2,7 +2,7 @@ import { baseApi } from "@/src/redux/baseApi/baseApi";
 
 const assetsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    uploadFile: builder.mutation({
+    uploadFile: builder.mutation<{ data?: { url?: string } }, FormData>({
       query: (data) => ({
         url: "/assets/upload",
         method: "POST",

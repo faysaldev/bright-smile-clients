@@ -1,12 +1,13 @@
 import { cn } from "@/src/lib/utils";
 
-export type ToothState = "done" | "now" | "here" | "away" | "you";
+export type ToothState = "done" | "now" | "here" | "away" | "skipped" | "you";
 
 const LABELS: Record<ToothState, string> = {
   done: "done",
   now: "with the doctor",
   here: "waiting",
   away: "not here yet",
+  skipped: "skipped",
   you: "you",
 };
 

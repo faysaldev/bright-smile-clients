@@ -1,47 +1,43 @@
-import {
-  Briefcase,
-  CalendarCheck,
-  CalendarClock,
-  FileText,
-  History,
-  LayoutDashboard,
-  ListOrdered,
-  type LucideIcon,
-  MessageSquare,
-  Settings,
-  Star,
-  User,
-  Users,
-} from "lucide-react";
-
 export type StaffRole = "admin" | "receptionist" | "doctor";
+
+export type PageIcon =
+  | "dashboard"
+  | "queue"
+  | "bookings"
+  | "schedule"
+  | "messages"
+  | "treatments"
+  | "doctors"
+  | "staff"
+  | "articles"
+  | "stories"
+  | "activity"
+  | "settings";
 
 interface AdminPage {
   label: string;
   href: string;
-  category: string;
-  icon: LucideIcon;
+  icon: PageIcon;
   roles: StaffRole[];
-  hiddenInMenu?: boolean;
 }
 
 const ALL: StaffRole[] = ["admin", "receptionist", "doctor"];
 
-// Decides the menu, the page search and who may open each page.
+// Decides the menu and who may open each page.
 // The API checks every request as well.
 const PAGES: AdminPage[] = [
-  { label: "Dashboard", href: "/admin-access", category: "General", icon: LayoutDashboard, roles: ["admin"] },
-  { label: "Live Queue", href: "/admin-access/queue", category: "Management", icon: ListOrdered, roles: ALL },
-  { label: "Bookings", href: "/admin-access/booking", category: "Management", icon: CalendarCheck, roles: ["admin", "receptionist"] },
-  { label: "My Schedule", href: "/admin-access/schedule", category: "Management", icon: CalendarClock, roles: ["doctor"] },
-  { label: "Contacts", href: "/admin-access/contact", category: "Inquiries", icon: MessageSquare, roles: ["admin"] },
-  { label: "Blogs", href: "/admin-access/blog", category: "Content", icon: FileText, roles: ["admin"] },
-  { label: "Services", href: "/admin-access/services", category: "Management", icon: Briefcase, roles: ["admin"] },
-  { label: "Doctors", href: "/admin-access/doctors", category: "Management", icon: User, roles: ["admin"] },
-  { label: "Staff", href: "/admin-access/staff", category: "Management", icon: Users, roles: ["admin"] },
-  { label: "Testimonials", href: "/admin-access/testimonials", category: "Content", icon: Star, roles: ["admin"] },
-  { label: "Activity Logs", href: "/admin-access/activity-logs", category: "Audit", icon: History, roles: ["admin"], hiddenInMenu: true },
-  { label: "Settings", href: "/admin-access/settings", category: "General", icon: Settings, roles: ALL },
+  { label: "Dashboard", href: "/admin-access", icon: "dashboard", roles: ["admin"] },
+  { label: "Live queue", href: "/admin-access/queue", icon: "queue", roles: ALL },
+  { label: "Bookings", href: "/admin-access/booking", icon: "bookings", roles: ["admin", "receptionist"] },
+  { label: "My schedule", href: "/admin-access/schedule", icon: "schedule", roles: ["doctor"] },
+  { label: "Messages", href: "/admin-access/contact", icon: "messages", roles: ["admin"] },
+  { label: "Treatments", href: "/admin-access/services", icon: "treatments", roles: ["admin"] },
+  { label: "Doctors", href: "/admin-access/doctors", icon: "doctors", roles: ["admin"] },
+  { label: "Staff", href: "/admin-access/staff", icon: "staff", roles: ["admin"] },
+  { label: "Articles", href: "/admin-access/blog", icon: "articles", roles: ["admin"] },
+  { label: "Stories", href: "/admin-access/testimonials", icon: "stories", roles: ["admin"] },
+  { label: "Activity", href: "/admin-access/activity-logs", icon: "activity", roles: ["admin"] },
+  { label: "Settings", href: "/admin-access/settings", icon: "settings", roles: ALL },
 ];
 
 export const ROLE_LABELS: Record<StaffRole, string> = {
@@ -59,8 +55,10 @@ export const getPages = (role: StaffRole) =>
 export const getHomePage = (role: StaffRole) =>
   role === "admin" ? "/admin-access" : "/admin-access/queue";
 
+/** The dashboard's address is the start of every other one. */
+export const isPageOpen = (href: string, pathname: string) =>
+  pathname === href ||
+  (href !== "/admin-access" && pathname.startsWith(`${href}/`));
+
 export const canOpenPage = (role: StaffRole, pathname: string) =>
-  role === "admin" ||
-  getPages(role).some(
-    ({ href }) => pathname === href || pathname.startsWith(`${href}/`),
-  );
+  getPages(role).some(({ href }) => isPageOpen(href, pathname));

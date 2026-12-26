@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { Booking, BookingStatus, NewBooking } from "@/src/lib/adminTypes";
 
 const appointmentsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,40 +12,40 @@ const appointmentsApi = baseApi.injectEndpoints({
       transformResponse: (response: any) => response.data,
       providesTags: ["Appointment"],
     }),
-    createAppointment: builder.mutation({
+    createAppointment: builder.mutation<{ serial: number; trackingToken: string }, NewBooking>({
       query: (data) => ({
         url: "/appointments",
         method: "POST",
         body: data,
       }),
-      transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment", "Queue"],
+      transformResponse: (response: { data: { serial: number; trackingToken: string } }) => response.data,
+      invalidatesTags: ["Appointment", "Queue", "Dashboard"],
     }),
-    getAllAppointments: builder.query({
+    getAllAppointments: builder.query<Booking[], { status?: BookingStatus }>({
       query: (params) => ({
         url: "/appointments",
         method: "GET",
         params,
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: Booking[] }) => response.data,
       providesTags: ["Appointment"],
     }),
-    updateAppointmentStatus: builder.mutation({
+    updateAppointmentStatus: builder.mutation<unknown, { id: string; status: BookingStatus }>({
       query: ({ id, ...data }) => ({
         url: `/appointments/${id}`,
         method: "PUT",
         body: data,
       }),
-      transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment", "Queue"],
+      transformResponse: (response: { data: unknown }) => response.data,
+      invalidatesTags: ["Appointment", "Queue", "Dashboard"],
     }),
-    deleteAppointment: builder.mutation({
+    deleteAppointment: builder.mutation<unknown, { id: string }>({
       query: ({ id }) => ({
         url: `/appointments/${id}`,
         method: "DELETE",
       }),
-      transformResponse: (response: any) => response.data,
-      invalidatesTags: ["Appointment", "Queue"],
+      transformResponse: (response: { data: unknown }) => response.data,
+      invalidatesTags: ["Appointment", "Queue", "Dashboard"],
     }),
   }),
 });

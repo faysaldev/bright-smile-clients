@@ -15,7 +15,7 @@ export default function LayoutWrapper({
   const pathname = usePathname();
 
   if (pathname.startsWith("/admin-access")) {
-    return <main className="flex-1">{children}</main>;
+    return <div className="site flex-1">{children}</div>;
   }
   if (pathname === "/waiting-room" || pathname.startsWith("/track/")) {
     return <main className="site flex-1">{children}</main>;

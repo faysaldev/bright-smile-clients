@@ -1,191 +1,252 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/src/components/ui/button";
-import { Input } from "@/src/components/ui/input";
+import FormError from "@/src/components/admin/FormError";
 import { useUpdateScheduleMutation } from "@/src/redux/features/doctors/doctorsApi";
 import { formatAppointmentDayShort, toDayString } from "@/src/lib/appointmentDate";
-import type { DoctorSchedule } from "@/src/lib/doctorSchedule";
+import { type DoctorSchedule, WEEK, WEEKDAYS } from "@/src/lib/doctorSchedule";
 import { getErrorMessage } from "@/src/lib/errorMessage";
 import { cn } from "@/src/lib/utils";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const SLOT_LENGTHS = [10, 15, 20, 30, 45, 60];
+const VISIT_LENGTHS = [10, 15, 20, 30, 45, 60];
 
-const labelClass = "block text-sm font-bold text-slate-700 mb-2";
-const inputClass = "h-11 rounded-xl border-slate-200 bg-white";
+// What the API uses for a doctor who never saved a schedule
+const DEFAULT_SCHEDULE: DoctorSchedule = {
+  workingDays: [1, 2, 3, 4, 5, 6],
+  startTime: "09:00",
+  endTime: "18:00",
+  slotMinutes: 30,
+  holidays: [],
+};
+
+// Every half hour from 6 AM to 11 PM, as "HH:mm"
+const TIMES = Array.from({ length: 35 }, (_, index) => {
+  const minutes = 6 * 60 + index * 30;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+});
+
+const formatClock = (time: string) =>
+  new Date(`2000-01-01T${time}`).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+
+const toMinutes = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+};
+
+interface Day {
+  day: number;
+  isOn: boolean;
+  startTime: string;
+  endTime: string;
+}
+
+const toDays = ({ workingDays, hours, startTime, endTime }: DoctorSchedule): Day[] =>
+  WEEK.map((day) => ({
+    startTime,
+    endTime,
+    ...hours?.find((own) => own.day === day),
+    day,
+    isOn: workingDays.includes(day),
+  }));
+
+function TimeSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (time: string) => void;
+}) {
+  const times = TIMES.includes(value) ? TIMES : [...TIMES, value].sort();
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className="field min-h-11 w-auto px-1.5 py-2 sm:px-2.5"
+    >
+      {times.map((time) => (
+        <option key={time} value={time}>{formatClock(time)}</option>
+      ))}
+    </select>
+  );
+}
 
 export default function ScheduleForm({
   doctorId,
-  schedule: saved,
+  schedule = DEFAULT_SCHEDULE,
+  isWide = false,
   onSaved,
 }: {
   doctorId: string;
-  schedule: DoctorSchedule;
+  schedule?: DoctorSchedule;
+  /** Side by side on a page, or stacked in a drawer */
+  isWide?: boolean;
   onSaved?: () => void;
 }) {
-  const [schedule, setSchedule] = useState(saved);
-  const [holiday, setHoliday] = useState("");
+  const [days, setDays] = useState(() => toDays(schedule));
+  const [holidays, setHolidays] = useState(schedule.holidays);
+  const [slotMinutes, setSlotMinutes] = useState(schedule.slotMinutes);
+  const [newHoliday, setNewHoliday] = useState("");
+  const [error, setError] = useState("");
   const [updateSchedule, { isLoading }] = useUpdateScheduleMutation();
 
-  const change = (changes: Partial<DoctorSchedule>) =>
-    setSchedule((current) => ({ ...current, ...changes }));
+  const today = toDayString(new Date());
+  const change = (day: number, changes: Partial<Day>) =>
+    setDays(days.map((item) => (item.day === day ? { ...item, ...changes } : item)));
 
-  const toggleDay = (day: number) =>
-    change({
-      workingDays: schedule.workingDays.includes(day)
-        ? schedule.workingDays.filter((other) => other !== day)
-        : [...schedule.workingDays, day].sort(),
-    });
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const working = days.filter(({ isOn }) => isOn);
+    const tooShort = working.find(
+      ({ startTime, endTime }) =>
+        toMinutes(startTime) + slotMinutes > toMinutes(endTime),
+    );
+    if (!working.length) {
+      setError("Choose at least one working day.");
+      return;
+    }
+    if (tooShort) {
+      setError(`${WEEKDAYS[tooShort.day]} must end later than it starts, with time for one patient.`);
+      return;
+    }
 
-  const addHoliday = () => {
-    if (!holiday) return;
-    change({ holidays: [...new Set([...schedule.holidays, holiday])].sort() });
-    setHoliday("");
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    const [{ startTime, endTime }] = working;
+    setError("");
     try {
-      await updateSchedule({ doctorId, schedule }).unwrap();
-      toast.success("Schedule saved");
+      await updateSchedule({
+        doctorId,
+        schedule: {
+          workingDays: working.map(({ day }) => day).sort(),
+          startTime,
+          endTime,
+          slotMinutes,
+          holidays,
+          // Only the days that differ from the general times
+          hours: working
+            .filter((day) => day.startTime !== startTime || day.endTime !== endTime)
+            .map(({ day, startTime, endTime }) => ({ day, startTime, endTime })),
+        },
+      }).unwrap();
+      toast.success("The schedule is saved");
       onSaved?.();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to save the schedule"));
+    } catch (failure) {
+      setError(getErrorMessage(failure, "The schedule was not saved. Please try again."));
     }
   };
 
+  const panel = isWide && "admin-panel p-6";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-2xl">
-      <fieldset>
-        <legend className={labelClass}>Working days</legend>
-        <div className="flex flex-wrap gap-2">
-          {DAYS.map((label, day) => {
-            const isOn = schedule.workingDays.includes(day);
-            return (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={isOn}
-                onClick={() => toggleDay(day)}
-                className={cn(
-                  "w-14 h-11 rounded-xl border text-sm font-semibold transition-colors",
-                  isOn
-                    ? "bg-primary border-primary text-white"
-                    : "border-slate-200 text-slate-500 hover:bg-slate-50",
-                )}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+    <form
+      onSubmit={handleSubmit}
+      className={cn("grid items-start gap-5", isWide && "xl:grid-cols-[minmax(0,1fr)_24rem]")}
+    >
+      <fieldset className={cn(panel, isWide && "py-2")}>
+        <legend className="sr-only">Working days</legend>
+        {days.map(({ day, isOn, startTime, endTime }) => (
+          <div
+            key={day}
+            className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-line py-3 not-first-of-type:border-t"
+          >
+            <label className="flex min-h-11 items-center gap-3 font-semibold">
+              <input
+                type="checkbox"
+                checked={isOn}
+                onChange={(event) => change(day, { isOn: event.target.checked })}
+                className="admin-check"
+              />
+              {WEEKDAYS[day]}
+            </label>
+            {isOn ? (
+              <span className="flex items-center gap-2">
+                <TimeSelect
+                  label={`${WEEKDAYS[day]} starts at`}
+                  value={startTime}
+                  onChange={(time) => change(day, { startTime: time })}
+                />
+                to
+                <TimeSelect
+                  label={`${WEEKDAYS[day]} ends at`}
+                  value={endTime}
+                  onChange={(time) => change(day, { endTime: time })}
+                />
+              </span>
+            ) : (
+              <span className="text-mute">Day off</span>
+            )}
+          </div>
+        ))}
       </fieldset>
-
-      <div className="grid sm:grid-cols-3 gap-4">
-        <div>
-          <label htmlFor="startTime" className={labelClass}>
-            Starts at
+      <div className="flex flex-col gap-5">
+        <section className={cn(panel, "flex flex-col gap-4")}>
+          <h2 className="admin-heading">Days away</h2>
+          {holidays.length > 0 && (
+            <ul>
+              {holidays.map((day) => (
+                <li key={day} className="flex items-center justify-between gap-3 py-1">
+                  <span className={cn(day < today && "text-mute")}>{formatAppointmentDayShort(day)}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${formatAppointmentDayShort(day)}`}
+                    onClick={() => setHolidays(holidays.filter((other) => other !== day))}
+                    className="site-button site-button-sm bg-pale"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label className="field-label">
+            Add a day
+            <input
+              type="date"
+              min={today}
+              value={newHoliday}
+              onChange={(event) => setNewHoliday(event.target.value)}
+              className="field"
+            />
           </label>
-          <Input
-            id="startTime"
-            type="time"
-            required
-            className={inputClass}
-            value={schedule.startTime}
-            onChange={(e) => change({ startTime: e.target.value })}
-          />
-        </div>
-        <div>
-          <label htmlFor="endTime" className={labelClass}>
-            Ends at
-          </label>
-          <Input
-            id="endTime"
-            type="time"
-            required
-            className={inputClass}
-            value={schedule.endTime}
-            onChange={(e) => change({ endTime: e.target.value })}
-          />
-        </div>
-        <div>
-          <label htmlFor="slotMinutes" className={labelClass}>
-            Time per patient
-          </label>
-          <select
-            id="slotMinutes"
-            className={`${inputClass} w-full border px-3 text-sm`}
-            value={schedule.slotMinutes}
-            onChange={(e) => change({ slotMinutes: Number(e.target.value) })}
-          >
-            {SLOT_LENGTHS.map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes} minutes
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label htmlFor="holiday" className={labelClass}>
-          Holidays
-        </label>
-        <div className="flex gap-2 max-w-sm">
-          <Input
-            id="holiday"
-            type="date"
-            min={toDayString(new Date())}
-            className={inputClass}
-            value={holiday}
-            onChange={(e) => setHoliday(e.target.value)}
-          />
-          <Button
+          <button
             type="button"
-            variant="outline"
-            className="h-11 rounded-xl"
-            disabled={!holiday}
-            onClick={addHoliday}
+            disabled={!newHoliday}
+            onClick={() => {
+              setHolidays([...new Set([...holidays, newHoliday])].sort());
+              setNewHoliday("");
+            }}
+            className="site-button site-button-sm bg-pale"
           >
-            Add holiday
-          </Button>
-        </div>
-        <ul className="flex flex-wrap gap-2 mt-3">
-          {schedule.holidays.map((day) => (
-            <li
-              key={day}
-              className="flex items-center gap-1 pl-3 pr-1 py-1 rounded-lg bg-slate-100 text-sm text-slate-700"
+            Add day off
+          </button>
+        </section>
+        <section className={cn(panel, "flex flex-col gap-4")}>
+          <label className="field-label">
+            Time for each patient
+            <select
+              value={slotMinutes}
+              onChange={(event) => setSlotMinutes(Number(event.target.value))}
+              className="field"
             >
-              {formatAppointmentDayShort(day)}
-              <button
-                type="button"
-                aria-label={`Remove ${formatAppointmentDayShort(day)}`}
-                className="p-1 rounded hover:bg-slate-200"
-                onClick={() =>
-                  change({
-                    holidays: schedule.holidays.filter((other) => other !== day),
-                  })
-                }
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
+              {VISIT_LENGTHS.map((minutes) => (
+                <option key={minutes} value={minutes}>{minutes} minutes</option>
+              ))}
+            </select>
+          </label>
+          <p className="text-sm text-mute">
+            Patients cannot book times outside these hours. Bookings already made stay as they are.
+          </p>
+        </section>
+        <FormError message={error} />
+        <button type="submit" disabled={isLoading} className="site-button bg-accent text-white">
+          {isLoading ? "Saving" : "Save schedule"}
+        </button>
       </div>
-
-      <p className="text-sm text-slate-500">
-        Changes apply to new bookings. Existing bookings keep their time, so
-        please contact patients already booked on a new holiday.
-      </p>
-
-      <Button type="submit" disabled={isLoading} className="h-11 px-8 rounded-xl">
-        {isLoading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-        Save schedule
-      </Button>
     </form>
   );
 }

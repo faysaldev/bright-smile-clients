@@ -30,3 +30,32 @@ export const formatAppointmentDayShort = (day: string | Date) =>
     month: "short",
     day: "numeric",
   });
+
+/** "Mon, Dec 28". */
+export const formatAppointmentWeekday = (day: string | Date) =>
+  new Date(day).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
+/** "Today", "Yesterday" or "Monday, December 21", for when something happened. */
+export const formatPastDay = (moment: string | Date) => {
+  const day = toDayString(new Date(moment));
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (day === toDayString(new Date())) return "Today";
+  if (day === toDayString(yesterday)) return "Yesterday";
+  return new Date(moment).toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+};
+
+export const formatTime = (moment: string | Date) =>
+  new Date(moment).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });

@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { Message } from "@/src/lib/adminTypes";
 
 const contactApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -11,30 +12,34 @@ const contactApi = baseApi.injectEndpoints({
       transformResponse: (response: any) => response.data,
       invalidatesTags: ["Contact"],
     }),
-    viewInquiries: builder.query({
+    viewInquiries: builder.query<Message[], void>({
       query: () => ({
         url: "/contact",
         method: "GET",
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: Message[] }) => response.data,
       providesTags: ["Contact"],
     }),
-    updateInquiryStatus: builder.mutation({
+    updateInquiryStatus: builder.mutation<unknown, { id: string; status: Message["status"] }>({
       query: ({ id, ...data }) => ({
         url: `/contact/${id}/status`,
         method: "PUT",
         body: data,
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: unknown }) => response.data,
       invalidatesTags: ["Contact"],
     }),
-    replyToInquiry: builder.mutation({
+    replyToInquiry: builder.mutation<unknown, { id: string; reply: string }>({
       query: ({ id, reply }) => ({
         url: `/contact/${id}/reply`,
         method: "PUT",
         body: { reply },
       }),
-      transformResponse: (response: any) => response.data,
+      transformResponse: (response: { data: unknown }) => response.data,
+      invalidatesTags: ["Contact"],
+    }),
+    deleteInquiry: builder.mutation<unknown, string>({
+      query: (id) => ({ url: `/contact/${id}`, method: "DELETE" }),
       invalidatesTags: ["Contact"],
     }),
   }),
@@ -45,4 +50,5 @@ export const {
   useViewInquiriesQuery,
   useUpdateInquiryStatusMutation,
   useReplyToInquiryMutation,
+  useDeleteInquiryMutation,
 } = contactApi;

@@ -10,6 +10,10 @@ export const copyTrackingLink = async (token: string) => {
     toast.success("Queue link copied");
   } catch {
     // Browsers block the clipboard on pages without https
-    window.prompt("Copy this link:", link);
+    toast(link, {
+      description: "Select this link to copy it.",
+      duration: Infinity,
+      closeButton: true,
+    });
   }
 };

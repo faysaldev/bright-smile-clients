@@ -1,20 +1,17 @@
-import AdminLayoutWrapper from "@/src/components/admin/AdminLayoutWrapper";
+import type { Metadata } from "next";
+import AdminShell from "@/src/components/admin/AdminShell";
 import SavedLoginGate from "@/src/Provider/SavedLoginGate";
-import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin Panel | BrightSmile",
-  description: "Admin Management Dashboard",
+  title: "Staff | BrightSmile",
+  description: "For the staff of the clinic",
+  robots: { index: false },
 };
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <SavedLoginGate>
-      <AdminLayoutWrapper>{children}</AdminLayoutWrapper>
+      <AdminShell>{children}</AdminShell>
     </SavedLoginGate>
   );
 }

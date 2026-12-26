@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/src/components/common/LayoutWrapper";
 import ReduxProvider from "@/src/Provider/ReduxProvider";
@@ -11,12 +11,6 @@ import { getClinic } from "@/src/lib/publicData";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -33,7 +27,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} h-full antialiased`}
     >
       <head>
         {/* Google Search Console Verification */}
@@ -50,7 +44,7 @@ export default async function RootLayout({
           <LenisProvider>
             <LayoutWrapper clinic={clinic}>{children}</LayoutWrapper>
           </LenisProvider>
-          <Toaster position="top-center" richColors />
+          <Toaster position="top-center" richColors style={{ fontFamily: "inherit" }} />
         </ReduxProvider>
       </body>
     </html>

@@ -1,10 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap");
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "./site.css";
-
-@custom-variant dark (&:is(.dark *));
+@import "./admin.css";
 
 @theme inline {
   --color-pale: #e3f0f6;
@@ -16,20 +14,14 @@
   --color-mist: #b9d2df;
   --color-wine: #8a2c25;
   --color-rose: #fbddda;
+  --color-fog: #f4f8fa;
+  --color-amber: #ffe4ae;
+  --color-brown: #6b4700;
+  --color-mint: #d3efe2;
+  --color-pine: #0b5b3b;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "DM Sans", sans-serif;
-  --font-mono: var(--font-geist-mono);
-  --font-heading: "Plus Jakarta Sans", sans-serif;
-  --font-decorative: "DM Serif Display", serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar-background);
+  --font-sans: var(--font-geist-sans), sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -78,48 +70,6 @@
   --ring: hsl(199 89% 48%);
   --radius: 0.75rem;
 
-  --sidebar-background: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(199 89% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(201 100% 95%);
-  --sidebar-accent-foreground: hsl(204 80% 16%);
-  --sidebar-border: hsl(201 40% 88%);
-  --sidebar-ring: hsl(199 89% 48%);
-
-  --hero-gradient: linear-gradient(135deg, hsl(199 89% 48%) 0%, hsl(204 98% 39%) 100%);
-  --card-shadow: 0 4px 24px -4px hsl(199 89% 48% / 0.12);
-  --card-shadow-hover: 0 8px 32px -4px hsl(199 89% 48% / 0.2);
-}
-
-.dark {
-  --background: hsl(204 80% 6%);
-  --foreground: hsl(201 100% 95%);
-  --card: hsl(204 60% 10%);
-  --card-foreground: hsl(201 100% 95%);
-  --popover: hsl(204 60% 10%);
-  --popover-foreground: hsl(201 100% 95%);
-  --primary: hsl(199 89% 48%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(204 40% 16%);
-  --secondary-foreground: hsl(201 100% 95%);
-  --muted: hsl(204 40% 16%);
-  --muted-foreground: hsl(201 30% 60%);
-  --accent: hsl(204 98% 39%);
-  --accent-foreground: hsl(0 0% 100%);
-  --destructive: hsl(0 62% 30%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(204 40% 18%);
-  --input: hsl(204 40% 18%);
-  --ring: hsl(199 89% 48%);
-  --sidebar-background: hsl(204 60% 8%);
-  --sidebar-foreground: hsl(201 100% 95%);
-  --sidebar-primary: hsl(199 89% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(204 40% 14%);
-  --sidebar-accent-foreground: hsl(201 100% 95%);
-  --sidebar-border: hsl(204 40% 18%);
-  --sidebar-ring: hsl(199 89% 48%);
 }
 
 @layer base {
@@ -128,68 +78,5 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-  }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
-  }
-}
-
-@layer components {
-  .section-padding {
-    @apply px-4 sm:px-6 lg:px-8 py-16 md:py-24;
-  }
-  .container-narrow {
-    @apply max-w-6xl mx-auto;
-  }
-  .gradient-text {
-    background-image: var(--hero-gradient);
-    @apply bg-clip-text text-transparent;
-  }
-  .glass-card {
-    @apply bg-card/80 backdrop-blur-md border border-border rounded-xl;
-    box-shadow: var(--card-shadow);
-    transition: box-shadow 0.3s ease, transform 0.3s ease;
-  }
-  .glass-card:hover {
-    box-shadow: var(--card-shadow-hover);
-    transform: translateY(-2px);
-  }
-}
-
-@layer utilities {
-  .animate-fade-up {
-    animation: fadeUp 0.6s ease-out both;
-  }
-  .animate-fade-up-delay-1 {
-    animation: fadeUp 0.6s ease-out 0.1s both;
-  }
-  .animate-fade-up-delay-2 {
-    animation: fadeUp 0.6s ease-out 0.2s both;
-  }
-  .animate-fade-up-delay-3 {
-    animation: fadeUp 0.6s ease-out 0.3s both;
-  }
-  .animate-counter {
-    animation: fadeUp 0.5s ease-out both;
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
   }
 }

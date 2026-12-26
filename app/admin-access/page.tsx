@@ -1,312 +1,258 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Users,
-  UserPlus,
-  Calendar,
-  Activity,
-  Star,
-  TrendingUp,
-  Clock,
-  MessageSquare,
-  Loader2,
-  DollarSign,
-  FileText,
-  User,
-} from "lucide-react";
-import AdminModal from "@/src/components/admin/AdminModal";
-import { useGetDashboardStatsQuery } from "@/src/redux/features/dashboard/dashboardApi";
-import { formatAppointmentDayShort } from "@/src/lib/appointmentDate";
-import { format } from "date-fns";
 import Link from "next/link";
+import { toast } from "sonner";
+import AddBookingForm from "@/src/components/admin/AddBookingForm";
+import BookingChip from "@/src/components/admin/BookingChip";
+import Drawer from "@/src/components/admin/Drawer";
+import ListState from "@/src/components/admin/ListState";
+import PageHeader from "@/src/components/admin/PageHeader";
+import WeekChart from "@/src/components/admin/WeekChart";
+import QueueTeeth from "@/src/components/site/QueueTeeth";
+import { useUpdateAppointmentStatusMutation } from "@/src/redux/features/appointments/appointmentsApi";
+import { useViewInquiriesQuery } from "@/src/redux/features/contact/contactApi";
+import { useGetDashboardStatsQuery } from "@/src/redux/features/dashboard/dashboardApi";
+import { useGetAllDoctorsQuery } from "@/src/redux/features/doctors/doctorsApi";
+import { useGetQueueQuery } from "@/src/redux/features/queue/queueApi";
+import type { Booking, Dashboard } from "@/src/lib/adminTypes";
+import { formatAppointmentWeekday } from "@/src/lib/appointmentDate";
+import { WEEKDAYS } from "@/src/lib/doctorSchedule";
+import { getErrorMessage } from "@/src/lib/errorMessage";
+import { getQueueTeeth } from "@/src/lib/queueTeeth";
 
-export default function AdminDashboard() {
-  const { data: dashboardData, isLoading } =
-    useGetDashboardStatsQuery(undefined);
-  if (isLoading) {
-    return (
-      <div className="h-[600px] flex items-center justify-center">
-        <Loader2 className="w-12 h-12 animate-spin text-primary/30" />
+const formatWhen = ({ date, timeSlot }: Booking) =>
+  `${formatAppointmentWeekday(date)}, ${timeSlot}`;
+
+export default function DashboardPage() {
+  const [isAdding, setIsAdding] = useState(false);
+  const { data, isError, refetch } = useGetDashboardStatsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    pollingInterval: 60000,
+  });
+
+  return (
+    <>
+      <PageHeader title={`${WEEKDAYS[new Date().getDay()]} at the clinic`}>
+        <button
+          type="button"
+          onClick={() => setIsAdding(true)}
+          className="site-button site-button-sm bg-accent text-white"
+        >
+          Add booking
+        </button>
+      </PageHeader>
+      <div className="flex flex-col gap-5">
+        <Queues />
+        {data ? (
+          <>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <NeedsAnswer unconfirmed={data.unconfirmed} />
+              <section aria-labelledby="week" className="admin-panel flex flex-col gap-6 p-6">
+                <h2 id="week" className="admin-heading">Patients seen this week</h2>
+                <WeekChart week={data.week} />
+              </section>
+            </div>
+            <Stats stats={data.stats} />
+            <NextBookings bookings={data.nextBookings} />
+          </>
+        ) : (
+          <ListState isError={isError} onRetry={refetch} />
+        )}
       </div>
-    );
-  }
+      {isAdding && (
+        <Drawer title="Add a booking" onClose={() => setIsAdding(false)}>
+          <AddBookingForm onClose={() => setIsAdding(false)} />
+        </Drawer>
+      )}
+    </>
+  );
+}
 
-  const {
-    stats: backendStats,
-    recentAppointments,
-    recentLogs,
-  } = dashboardData || {};
+function Queues() {
+  const { data: doctors } = useGetAllDoctorsQuery();
+  if (!doctors?.length) return null;
+  return (
+    <section aria-label="The queues now" className="rounded-3xl bg-sky p-[clamp(1.25rem,3vw,2rem)]">
+      <div className="grid gap-8 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+        {doctors.map(({ _id, name }) => (
+          <DoctorQueue key={_id} doctorId={_id} name={name} />
+        ))}
+      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-[15px]">Blue is with the doctor, white is waiting, dashed has not arrived.</p>
+        <Link href="/admin-access/queue" className="site-button site-button-sm bg-foreground text-white">
+          Open live queue
+        </Link>
+      </div>
+    </section>
+  );
+}
 
-  const stats = [
-    {
-      label: "Total Appointments",
-      value: backendStats?.totalAppointments?.value || "0",
-      icon: Calendar,
-      trend: `${backendStats?.totalAppointments?.trend || 0}%`,
-      color: "bg-blue-600",
-      trendUp: true,
-    },
-    {
-      label: "New Patients",
-      value: backendStats?.newPatients?.value || "0",
-      icon: UserPlus,
-      trend: `${backendStats?.newPatients?.trend || 0}%`,
-      color: "bg-emerald-600",
-      trendUp: true,
-    },
-    {
-      label: "Revenue",
-      value: `$${backendStats?.revenue?.value?.toLocaleString() || "0"}`,
-      icon: DollarSign,
-      trend: `${backendStats?.revenue?.trend || 0}%`,
-      color: "bg-violet-600",
-      trendUp: true,
-    },
-    {
-      label: "Avg Rating",
-      value: backendStats?.avgRatings?.value || "0.0",
-      icon: Star,
-      trend: backendStats?.avgRatings?.trend || "0",
-      color: "bg-amber-500",
-      trendUp: true,
-    },
-  ];
+function DoctorQueue({ doctorId, name }: { doctorId: string; name: string }) {
+  const { data: queue, isError } = useGetQueueQuery(doctorId, {
+    pollingInterval: 15000,
+    refetchOnMountOrArgChange: true,
+  });
+  const patients = queue?.patients.length;
+  const isLate = !!queue?.delayMinutes;
 
-  const getActivityIcon = (module: string) => {
-    switch (module?.toLowerCase()) {
-      case "appointment":
-        return <Calendar className="w-4 h-4" />;
-      case "contact":
-        return <MessageSquare className="w-4 h-4" />;
-      case "system":
-        return <Activity className="w-4 h-4" />;
-      case "blog":
-        return <FileText className="w-4 h-4" />;
-      case "doctor":
-        return <User className="w-4 h-4" />;
-      default:
-        return <Clock className="w-4 h-4" />;
-    }
-  };
+  return (
+    <div className="min-w-0">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="truncate text-lg font-semibold tracking-tight">{name}</h2>
+        <p className={isLate ? "shrink-0 text-sm font-semibold text-wine" : "shrink-0 text-sm text-mute"}>
+          {isLate
+            ? `${queue.delayMinutes} minutes late`
+            : queue && (queue.isWorkingDay ? "On time" : "Day off")}
+        </p>
+      </div>
+      <QueueTeeth
+        label={`The queue of ${name}`}
+        className="h-21 [--tooth:2.9rem]"
+        teeth={queue ? getQueueTeeth(queue, 8) : []}
+        fill={patients ? 0 : 7}
+      />
+      {(isError || patients === 0) && (
+        <p className="text-sm text-mute">
+          {isError ? "This queue did not load." : "No patients today."}
+        </p>
+      )}
+    </div>
+  );
+}
 
-  const getActivityColor = (module: string) => {
-    switch (module?.toLowerCase()) {
-      case "appointment":
-        return "bg-blue-500";
-      case "contact":
-        return "bg-amber-500";
-      case "system":
-        return "bg-emerald-500";
-      case "blog":
-        return "bg-indigo-500";
-      case "doctor":
-        return "bg-rose-500";
-      default:
-        return "bg-slate-500";
+function NeedsAnswer({ unconfirmed }: { unconfirmed: Booking[] }) {
+  const { data: messages } = useViewInquiriesQuery();
+  const [updateStatus, { isLoading }] = useUpdateAppointmentStatusMutation();
+  const open = messages?.filter(({ status }) => status !== "replied") ?? [];
+
+  const confirm = async ({ _id, patientInfo }: Booking) => {
+    try {
+      await updateStatus({ id: _id, status: "Confirmed" }).unwrap();
+      toast.success(`The booking of ${patientInfo.name} is confirmed`);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "The booking did not change. Please try again."));
     }
   };
 
   return (
-    <div className="space-y-8 animate-fade-up pb-12">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight">
-            Dashboard Overview
-          </h1>
-          <p className="text-slate-500 text-sm mt-1 font-medium italic">
-            Welcome back! Here's a snapshot of your clinic's performance.
-          </p>
-        </div>
-        <Link
-          href="/admin-access/booking"
-          className="bg-primary text-white px-8 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-lg shadow-primary/20 hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <Calendar className="w-4 h-4" /> New Booking
-        </Link>
-      </div>
-
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, i) => {
-          const Icon = stat.icon;
-          return (
-            <div
-              key={i}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col relative overflow-hidden group hover:shadow-xl transition-all duration-500"
+    <section aria-labelledby="needs-answer" className="admin-panel p-6">
+      <h2 id="needs-answer" className="admin-heading">Needs an answer</h2>
+      {!unconfirmed.length && !open.length ? (
+        <p className="mt-3 text-mute">Every booking is confirmed and every message is answered.</p>
+      ) : (
+        <ul className="mt-3">
+          {unconfirmed.slice(0, 3).map((booking) => (
+            <AnswerRow
+              key={booking._id}
+              name={booking.patientInfo.name}
+              detail={`${booking.serviceId?.title ?? "Visit"}, ${formatWhen(booking)}`}
             >
-              <div className="flex justify-between items-start mb-6">
-                <div
-                  className={`p-4 rounded-2xl ${stat.color} shadow-lg shadow-black/10`}
-                >
-                  <Icon className="w-6 h-6 text-white" />
-                </div>
-                <div
-                  className={`flex items-center gap-1 ${stat.trendUp ? "text-emerald-600 bg-emerald-50" : "text-rose-600 bg-rose-50"} text-[10px] font-black uppercase tracking-tighter px-2.5 py-1.5 rounded-full`}
-                >
-                  <TrendingUp className="w-3 h-3" />
-                  {stat.trend}
-                </div>
-              </div>
-              <div>
-                <h3 className="text-4xl font-black text-slate-900 tracking-tighter mb-1">
-                  {stat.value}
-                </h3>
-                <p className="text-slate-500 text-xs font-black uppercase tracking-widest opacity-60">
-                  {stat.label}
-                </p>
-              </div>
-              <div
-                className={`absolute -right-6 -bottom-6 w-24 h-24 ${stat.color} opacity-5 rounded-full group-hover:scale-150 transition-transform duration-700 pointer-events-none`}
-              />
-            </div>
-          );
-        })}
-      </div>
+              <button
+                type="button"
+                disabled={isLoading}
+                aria-label={`Confirm the booking of ${booking.patientInfo.name}`}
+                onClick={() => confirm(booking)}
+                className="site-button site-button-sm bg-pale"
+              >
+                Confirm
+              </button>
+            </AnswerRow>
+          ))}
+          {open.slice(0, 2).map(({ _id, name, subject }) => (
+            <AnswerRow key={_id} name={name} detail={subject}>
+              <Link
+                href={`/admin-access/contact?message=${_id}`}
+                aria-label={`Read and answer the message from ${name}`}
+                className="site-button site-button-sm bg-pale"
+              >
+                Reply
+              </Link>
+            </AnswerRow>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Bookings Chart/List */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 lg:col-span-2 overflow-hidden flex flex-col">
-          <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/30">
-            <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">
-              Recent Appointments
-            </h2>
-            <Link
-              href="/admin-access/booking"
-              className="text-xs font-black text-primary uppercase tracking-widest hover:underline decoration-2 underline-offset-4"
-            >
-              View All
-            </Link>
+function AnswerRow({
+  name,
+  detail,
+  children,
+}: {
+  name: string;
+  detail: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="flex items-center justify-between gap-4 border-t border-line py-3.5">
+      <p className="min-w-0">
+        <strong className="block truncate font-semibold">{name}</strong>
+        <span className="block truncate text-sm text-mute">{detail}</span>
+      </p>
+      {children}
+    </li>
+  );
+}
+
+function Stats({ stats }: { stats: Dashboard["stats"] }) {
+  const items = [
+    ["Bookings this month", stats.bookings],
+    ["New patients this month", stats.newPatients],
+    ["Estimated income this month", `$${stats.estimatedIncome.toLocaleString("en-US")}`],
+    ["Average rating", stats.averageRating ?? "None yet"],
+  ];
+  return (
+    <section aria-label="This month" className="admin-panel p-6">
+      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        {items.map(([label, value]) => (
+          <div key={label} className="flex flex-col justify-between">
+            <dt className="text-sm text-mute">{label}</dt>
+            <dd className="mt-1 text-[1.75rem] leading-9 font-semibold tracking-tight">{value}</dd>
           </div>
-          <div className="flex-1 overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 text-slate-400 text-[10px] font-black uppercase tracking-widest">
-                  <th className="px-6 py-4 font-black">Patient</th>
-                  <th className="px-6 py-4 font-black">Service</th>
-                  <th className="px-6 py-4 font-black">Schedule</th>
-                  <th className="px-6 py-4 font-black">Status</th>
+        ))}
+      </dl>
+      <p className="mt-4 text-sm text-mute">
+        Income counts the lowest price of each completed visit.
+      </p>
+    </section>
+  );
+}
+
+function NextBookings({ bookings }: { bookings: Booking[] }) {
+  return (
+    <section aria-labelledby="next-bookings" className="mt-2">
+      <h2 id="next-bookings" className="admin-heading mb-3">Next bookings</h2>
+      {bookings.length === 0 ? (
+        <p className="admin-panel p-6 text-mute">Nobody is booked yet.</p>
+      ) : (
+        <div className="admin-panel overflow-hidden">
+          <table aria-labelledby="next-bookings" className="admin-table">
+            <thead>
+              <tr>
+                <th scope="col">Patient</th>
+                <th scope="col">Treatment</th>
+                <th scope="col">Dentist</th>
+                <th scope="col">When</th>
+                <th scope="col" className="w-36">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {bookings.map((booking) => (
+                <tr key={booking._id}>
+                  <td className="font-semibold">{booking.patientInfo.name}</td>
+                  <td>{booking.serviceId?.title ?? "Deleted treatment"}</td>
+                  <td>{booking.doctorId?.name ?? "Deleted doctor"}</td>
+                  <td>{formatWhen(booking)}</td>
+                  <td><BookingChip status={booking.status} /></td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {recentAppointments?.length > 0 ? (
-                  recentAppointments.map((booking: any) => (
-                    <tr
-                      key={booking._id}
-                      className="hover:bg-slate-50/50 transition-colors group"
-                    >
-                      <td className="px-6 py-5 font-bold text-slate-800">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-[10px] font-black uppercase tracking-tighter border border-slate-200">
-                            {booking.patientInfo?.name?.charAt(0) || "P"}
-                          </div>
-                          {booking.patientInfo?.name}
-                        </div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <span className="text-slate-600 font-medium">
-                          {booking.serviceId?.title}
-                        </span>
-                      </td>
-                      <td className="px-6 py-5">
-                        <div className="flex flex-col">
-                          <span className="text-slate-700 font-bold">
-                            {formatAppointmentDayShort(booking.date)}
-                          </span>
-                          <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">
-                            {booking.timeSlot}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-5">
-                        <span
-                          className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
-                            booking.status === "Confirmed" ||
-                            booking.status === "confirmed"
-                              ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-                              : booking.status === "Pending" ||
-                                  booking.status === "pending"
-                                ? "bg-amber-50 text-amber-600 border-amber-100"
-                                : booking.status === "Cancelled" ||
-                                    booking.status === "cancelled"
-                                  ? "bg-rose-50 text-rose-600 border-rose-100"
-                                  : "bg-slate-50 text-slate-600 border-slate-100"
-                          }`}
-                        >
-                          {booking.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="px-6 py-12 text-center text-slate-400 font-medium italic"
-                    >
-                      No recent appointments found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
-
-        {/* Activity Log */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col h-full">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">
-              Activity Log
-            </h2>
-            <Link
-              href="/admin-access/activity-logs"
-              className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-primary hover:underline"
-            >
-              See Logs
-            </Link>
-          </div>
-          <div className="space-y-6">
-            {recentLogs?.length > 0 ? (
-              recentLogs.map((activity: any, idx: number) => (
-                <div key={activity._id || idx} className="flex gap-4 group">
-                  <div className="relative">
-                    <div
-                      className={`w-10 h-10 rounded-2xl ${getActivityColor(activity.module)} flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300 shadow-sm`}
-                    >
-                      {getActivityIcon(activity.module)}
-                    </div>
-                    {idx !== recentLogs.length - 1 && (
-                      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-0.5 h-6 bg-slate-50" />
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-bold text-slate-800 group-hover:text-primary transition-colors leading-tight">
-                        {activity.action}
-                      </p>
-                      <span className="text-[8px] font-black uppercase tracking-widest text-slate-300 group-hover:text-slate-400 transition-colors">
-                        {activity.module}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5 italic line-clamp-1">
-                      {activity.details}
-                    </p>
-                    <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-2 flex items-center gap-1.5">
-                      <Clock className="w-3 h-3" />
-                      {format(new Date(activity.createdAt), "h:mm a · MMM d")}
-                    </p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-center text-slate-400 font-medium italic text-sm py-4">
-                No recent activities.
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }

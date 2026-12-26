@@ -11,7 +11,7 @@
     text-wrap: balance;
   }
   .site p { text-wrap: pretty; }
-  .site :is(a, button, summary, input, textarea):focus-visible {
+  .site :is(a, button, summary, input, select, textarea):focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 3px;
   }
@@ -123,6 +123,10 @@
     color: var(--color-mute);
     font-weight: 500;
   }
+  .queue-tooth[data-state="skipped"] {
+    background: var(--color-rose);
+    color: var(--color-wine);
+  }
   .queue-tooth[data-state="empty"] { opacity: 0.45; }
 
   .step-tooth {
@@ -199,6 +203,9 @@
   .article :is(em, i) { font-style: normal; }
   .article ul { list-style: disc; padding-left: 1.5rem; }
   .article ol { list-style: decimal; padding-left: 1.5rem; }
+  /* The editor saves every list as <ol>, and marks the ones with dots */
+  .article li[data-list="bullet"] { list-style: disc; }
+  .article .ql-ui { display: none; }
   .article li + li { margin-top: 0.5rem; }
   .article a { @apply font-semibold text-accent underline underline-offset-4; }
   .article img { max-width: 100%; height: auto; border-radius: 1.25rem; }
