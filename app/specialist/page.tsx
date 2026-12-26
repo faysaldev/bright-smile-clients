@@ -1,13 +1,16 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
+import { getDoctors } from "@/src/lib/publicData";
 import SpecialistPage from "@/src/views/SpecialistPage";
 
+export const revalidate = 300;
+
 export const metadata = buildPageMetadata({
-  title: "Our Dental Specialists",
+  title: "Our dentists",
   description:
-    "Meet our team of world-class dental specialists. Board-certified experts in cosmetic dentistry, orthodontics, implants, and more.",
+    "Meet the dentists at BrightSmile Dental, see what each one does, and book with the one you choose.",
   path: "/specialist",
 });
 
-export default function Page() {
-  return <SpecialistPage />;
+export default async function Page() {
+  return <SpecialistPage doctors={await getDoctors()} />;
 }

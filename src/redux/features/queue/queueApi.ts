@@ -45,6 +45,7 @@ export interface Tracking {
   nowServing?: number | null;
   delayMinutes?: number;
   peopleAhead?: number;
+  aheadSerials?: number[];
   estimatedWaitMinutes?: number;
 }
 

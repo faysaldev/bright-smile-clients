@@ -1,99 +1,101 @@
-"use client";
-
-import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
-import { Button } from "@/src/components/ui/button";
-import { ArrowLeft, Clock, User, Calendar, Share2 } from "lucide-react";
-import { useGetAllPostsQuery, useGetPostBySlugQuery } from "@/src/redux/features/blog/blogApi";
+import BookLink from "@/src/components/site/BookLink";
+import type { PublicPost } from "@/src/lib/publicData";
+import { getTeethImage } from "@/src/lib/treatments";
 
-const formatDate = (dateString: string) => {
-  if (!dateString) return "Recent";
-  return new Date(dateString).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-};
+/** Drops the pasted colours and the spaces that stop lines from wrapping. */
+const cleanContent = (html: string) =>
+  html
+    .replace(/&nbsp;|\u00a0/g, " ")
+    .replace(/(<[^>]*?)\sstyle=("[^"]*"|'[^']*')/gi, "$1")
+    .replace(/<p>(\s|<br\s*\/?>)*<\/p>/gi, "");
 
-export default function BlogPostPage() {
-  const params = useParams();
-  const router = useRouter();
-  const slug = params?.["blog-slug"] as string;
-  const { data: post, isLoading, isError } = useGetPostBySlugQuery(slug);
-  const { data: allPosts } = useGetAllPostsQuery({});
-
-  useEffect(() => {
-    if (isError) router.replace("/blog");
-  }, [isError, router]);
-
-  if (isLoading) {
-    return (<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary" /></div>);
-  }
-  if (!post) return null;
-
-  const related = allPosts?.posts?.filter((p: any) => p.slug !== slug).slice(0, 3) || [];
+export default function BlogPostPage({
+  post,
+  others,
+}: {
+  post: PublicPost;
+  others: { slug: string; title: string }[];
+}) {
+  const { author } = post;
+  const date =
+    post.publishDate &&
+    new Date(post.publishDate).toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
 
   return (
-    <>
-      <section className="section-padding bg-gradient-to-b from-secondary/50 to-background">
-        <div className="container-narrow max-w-6xl px-8">
-          <Link href="/blog" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
-            <ArrowLeft className="w-4 h-4" /> Back to Blog
-          </Link>
-          <h1 className="text-3xl sm:text-5xl font-heading font-bold mt-4 mb-6 leading-tight">{post.title}</h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5"><User className="w-4 h-4" /> {post.author?.name || "Admin"}</span>
-            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4" /> {formatDate(post.publishDate)}</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {post.readTime || "5 min"}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-padding pt-0">
-        <div className="container-narrow max-w-6xl px-8">
-          {post.image ? (
-            <img src={post.image} alt={post.title} className="w-full h-72 sm:h-96 rounded-3xl object-cover shadow-2xl mb-10" />
-          ) : (
-            <div className="h-72 sm:h-96 rounded-3xl bg-gradient-to-br from-primary/20 to-accent/20 mb-10" />
+    <article className="page-top">
+      <header className="flex max-w-260 flex-col items-start gap-6">
+        <Link href="/blog" className="py-2.5 text-[0.9375rem] underline underline-offset-4">
+          All articles
+        </Link>
+        <h1 className="display text-[clamp(2.25rem,4.8vw,4.25rem)]">{post.title}</h1>
+        <div className="flex items-center gap-3">
+          {author.avatar && (
+            <Image
+              src={author.avatar}
+              alt=""
+              width={48}
+              height={48}
+              className="size-12 rounded-xl object-cover object-top"
+            />
           )}
-          <div className="w-full overflow-hidden">
-            <article className="prose prose-slate max-w-none break-words text-slate-700 font-medium leading-relaxed prose-headings:font-black prose-headings:tracking-tight prose-p:text-lg prose-p:leading-8 prose-strong:text-slate-900" dangerouslySetInnerHTML={{ __html: post.content }} />
-          </div>
-          <div className="mt-12 pt-8 border-t border-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              {post.author?.avatar ? (
-                <img src={post.author.avatar} alt={post.author.name} className="w-10 h-10 rounded-full object-cover border-2 border-primary/20" />
-              ) : (
-                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">
-                  {post.author?.name?.split(" ").map((n: string) => n[0]).join("") || "BS"}
-                </div>
-              )}
-              <div>
-                <p className="font-heading font-semibold text-sm">{post.author?.name || "Admin"}</p>
-                <p className="text-xs text-muted-foreground">{post.author?.role || "BrightSmile Dental"}</p>
-              </div>
-            </div>
-            <Button variant="outline" size="sm" className="gap-2 rounded-xl"><Share2 className="w-4 h-4" /> Share</Button>
-          </div>
+          <p>
+            <strong className="font-semibold">{author.name}</strong>
+            <br />
+            <span className="text-mute">{date}</span>
+          </p>
         </div>
-      </section>
-
-      {related.length > 0 && (
-        <section className="section-padding bg-secondary/30">
-          <div className="container-narrow">
-            <h2 className="text-2xl font-heading font-bold mb-8 text-center">Related Articles</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {related.map((p: any) => (
-                <Link href={`/blog/${p.slug}`} key={p.slug} className="glass-card rounded-2xl overflow-hidden group hover:scale-[1.02] transition-all">
-                  <div className="h-36 bg-cover bg-center" style={{ backgroundImage: `url(${p.image || "/blog-placeholder.png"})` }} />
-                  <div className="p-5">
-                    <span className="text-xs font-medium text-primary">{p.category}</span>
-                    <h3 className="font-heading font-semibold mt-2 mb-1 group-hover:text-primary transition-colors">{p.title}</h3>
-                    <p className="text-xs text-muted-foreground">{formatDate(p.publishDate)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+      </header>
+      <div className="mt-10 grid gap-x-18 gap-y-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="min-w-0">
+          <div className="panel relative mb-10 aspect-video overflow-hidden bg-accent">
+            <Image
+              src={post.image || getTeethImage(`${post.category} ${post.title}`)}
+              alt=""
+              fill
+              priority
+              sizes="(min-width: 1024px) 60vw, 90vw"
+              className={post.image ? "object-cover" : "object-contain p-6"}
+            />
           </div>
-        </section>
-      )}
-    </>
+          <div
+            className="article max-w-170"
+            dangerouslySetInnerHTML={{ __html: cleanContent(post.content) }}
+          />
+        </div>
+        <aside className="flex flex-col gap-10 self-start">
+          <div className="flex flex-col items-start gap-4 rounded-[1.25rem] bg-pale p-7">
+            <h2 className="subhead">Ask a dentist about your teeth</h2>
+            <p className="text-mute">
+              The visit starts with a look. Then you hear which options fit.
+            </p>
+            <BookLink className="site-button bg-accent text-white">Book a visit</BookLink>
+          </div>
+          {others.length > 0 && (
+            <nav aria-labelledby="more-articles">
+              <h2 id="more-articles" className="subhead">More to read</h2>
+              <ul className="mt-3">
+                {others.map(({ slug, title }) => (
+                  <li key={slug}>
+                    <Link
+                      href={`/blog/${slug}`}
+                      className="block border-t border-line py-4 font-medium underline-offset-4 hover:underline"
+                    >
+                      {title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </aside>
+      </div>
+    </article>
   );
 }

@@ -1,13 +1,16 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
+import { getClinic } from "@/src/lib/publicData";
 import ContactPage from "@/src/views/ContactPage";
 
+export const revalidate = 300;
+
 export const metadata = buildPageMetadata({
-  title: "Contact Us",
+  title: "Contact us",
   description:
-    "Get in touch with BrightSmile Dental. Call, email, or visit us. We offer same-day emergency appointments and WhatsApp support during business hours.",
+    "Call, write on WhatsApp or send a message to BrightSmile Dental. See the opening hours and the address.",
   path: "/contact",
 });
 
-export default function Page() {
-  return <ContactPage />;
+export default async function Page() {
+  return <ContactPage clinic={await getClinic()} />;
 }

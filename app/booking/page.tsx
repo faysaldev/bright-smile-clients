@@ -1,13 +1,24 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
+import { getClinic, getDoctors, getServices } from "@/src/lib/publicData";
+import { sortTreatments } from "@/src/lib/treatments";
 import BookingPage from "@/src/views/BookingPage";
 
+export const revalidate = 300;
+
 export const metadata = buildPageMetadata({
-  title: "Book Your Appointment",
+  title: "Book an appointment",
   description:
-    "Schedule your dental appointment online in 4 simple steps. Choose your service, doctor, date, and confirm. Quick and easy booking at BrightSmile Dental.",
+    "Choose a treatment, a dentist and a free time. You get a serial number and a link to follow the queue.",
   path: "/booking",
 });
 
-export default function Page() {
-  return <BookingPage />;
+export default async function Page() {
+  const [services, doctors, clinic] = await Promise.all([
+    getServices(),
+    getDoctors(),
+    getClinic(),
+  ]);
+  return (
+    <BookingPage services={sortTreatments(services)} doctors={doctors} clinic={clinic} />
+  );
 }

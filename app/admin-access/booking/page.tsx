@@ -44,7 +44,9 @@ import {
   Info,
 } from "lucide-react";
 import { isDayUnavailable } from "@/src/lib/doctorSchedule";
-import { copyTrackingLink } from "@/src/lib/trackingLink";
+import { getClinicInfo } from "@/src/lib/clinicSettings";
+import { copyTrackingLink, getTrackingLink } from "@/src/lib/trackingLink";
+import { useGetSettingsQuery } from "@/src/redux/features/settings/settingsApi";
 import { useAppSelector } from "@/src/redux/hooks";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import dynamic from "next/dynamic";
@@ -56,10 +58,13 @@ const BookingDownloadButton = dynamic(
   () => import("@/src/components/booking/BookingDownloadButton"),
   { ssr: false },
 );
-
+const downloadClass =
+  "inline-flex min-h-9 w-full items-center justify-center rounded-xl border border-primary px-4 text-sm font-medium text-primary hover:bg-primary/5";
 
 export default function AdminBookings() {
   const isAdmin = useAppSelector(selectCurrentUser)?.role === "admin";
+  const { data: settings } = useGetSettingsQuery(undefined);
+  const clinic = getClinicInfo(settings);
   const [filter, setFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -314,7 +319,12 @@ export default function AdminBookings() {
                             doctor: booking.doctorId?.name || "N/A",
                             date: formatAppointmentDay(booking.date),
                             time: booking.timeSlot,
+                            serial: booking.serial,
+                            trackingUrl: 
+                              booking.trackingToken && getTrackingLink(booking.trackingToken),
                           }}
+                          clinic={clinic}
+                          className={downloadClass}
                         />
                       </div>
                       {booking.status === "Confirmed" && (
@@ -737,7 +747,12 @@ export default function AdminBookings() {
                         doctor: selectedDoctor?.name || "",
                         date: formatAppointmentDay(manualBooking.date),
                         time: manualBooking.timeSlot,
+                        serial: booked?.serial,
+                        trackingUrl: 
+                          booked?.trackingToken && getTrackingLink(booked.trackingToken),
                       }}
+                      clinic={clinic}
+                      className={downloadClass}
                     />
                   </div>
                   <Button onClick={resetManualModal} variant="outline" className="rounded-2xl py-6 font-bold border-2 border-slate-100 hover:bg-slate-50">

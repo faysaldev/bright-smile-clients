@@ -1,13 +1,17 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
+import { getServices } from "@/src/lib/publicData";
+import { sortTreatments } from "@/src/lib/treatments";
 import ServicesPage from "@/src/views/ServicesPage";
 
+export const revalidate = 300;
+
 export const metadata = buildPageMetadata({
-  title: "Dental Services & Pricing",
+  title: "Dental treatments and prices",
   description:
-    "Comprehensive dental services including teeth whitening, dental implants, veneers, orthodontics, and more. View our pricing and book your appointment.",
+    "See what each treatment costs and how long it takes, then book a time online.",
   path: "/services",
 });
 
-export default function Page() {
-  return <ServicesPage />;
+export default async function Page() {
+  return <ServicesPage services={sortTreatments(await getServices())} />;
 }

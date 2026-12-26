@@ -1,37 +1,64 @@
-import BookingPanel from "@/src/components/landing/BookingPanel";
-import DoctorList from "@/src/components/landing/DoctorList";
-import HomeFaq from "@/src/components/landing/HomeFaq";
+import HomeHero from "@/src/components/landing/HomeHero";
 import PatientStories from "@/src/components/landing/PatientStories";
-import SmileStage from "@/src/components/landing/SmileStage";
 import TaglineReveal from "@/src/components/landing/TaglineReveal";
-import VisitSteps from "@/src/components/landing/VisitSteps";
+import TreatmentStage from "@/src/components/landing/TreatmentStage";
 import WhiteningCompare from "@/src/components/landing/WhiteningCompare";
-import type {
-  HomeDoctor,
-  HomeService,
-  HomeTestimonial,
-} from "@/src/lib/homeData";
+import BookingBanner from "@/src/components/site/BookingBanner";
+import QueueTeeth, { type ToothState } from "@/src/components/site/QueueTeeth";
+import type { PublicService, PublicTestimonial } from "@/src/lib/publicData";
+
+const EXAMPLE_QUEUE: ToothState[] = [
+  "done", "done", "now", "here", "you", "here",
+  "away", "away", "away", "away", "away", "away",
+];
+
+const STEPS = [
+  { title: "Pick a time", text: "Choose the treatment, the doctor and a free time." },
+  { title: "Follow from anywhere", text: "Finish your coffee. The page updates by itself." },
+  { title: "Walk in on your turn", text: "Your phone and the clinic screen both show your number." },
+];
 
 export default function HomePage({
-  services,
-  doctors,
+  treatments,
   testimonials,
 }: {
-  services: HomeService[];
-  doctors: HomeDoctor[];
-  testimonials: HomeTestimonial[];
+  treatments: PublicService[];
+  testimonials: PublicTestimonial[];
 }) {
   return (
-    // The page starts behind the floating navigation bar
-    <div className="landing -mt-20 bg-white text-foreground">
-      <SmileStage services={services} doctors={doctors} />
-      <VisitSteps />
+    <>
+      <HomeHero />
+      {treatments.length > 0 && <TreatmentStage treatments={treatments} />}
+      <section className="section bg-pale">
+        <div className="two-columns items-end">
+          <h2 className="headline">Your place in the queue, one tooth at a time</h2>
+          <p className="lead text-mute">
+            Every booking gets a serial number and a private link. On the day,
+            open it to see who is with the doctor and how long is left.
+          </p>
+        </div>
+        <QueueTeeth
+          label="An example queue"
+          className="mt-14"
+          teeth={EXAMPLE_QUEUE.map((state, index) => ({
+            serial: index + 1,
+            state,
+            className: index >= 8 ? "max-md:hidden" : undefined,
+          }))}
+        />
+        <ol className="mt-12 grid gap-8 md:grid-cols-3">
+          {STEPS.map(({ title, text }, index) => (
+            <li key={title} className="space-y-2">
+              <h3 className="subhead">{index + 1}. {title}</h3>
+              <p className="text-mute">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
       <TaglineReveal />
       <WhiteningCompare />
-      {doctors.length > 0 && <DoctorList doctors={doctors} />}
       {testimonials.length > 0 && <PatientStories stories={testimonials} />}
-      <HomeFaq />
-      <BookingPanel doctors={doctors} />
-    </div>
+      <BookingBanner teeth={testimonials.length > 0 ? "bg-gum" : "bg-white"} />
+    </>
   );
 }

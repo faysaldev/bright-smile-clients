@@ -1,61 +1,70 @@
 import type { Metadata } from "next";
-import BlogPostPage from "@/src/views/BlogPostPage";
+import { notFound } from "next/navigation";
+import { getBlogPostJsonLd, toJsonLd } from "@/src/lib/jsonLd";
 import { siteConfig } from "@/src/lib/metadata";
+import { getPost, getPosts } from "@/src/lib/publicData";
+import BlogPostPage from "@/src/views/BlogPostPage";
 
-type Props = {
-  params: Promise<{ "blog-slug": string }>;
-};
+export const revalidate = 300;
+
+// Each page is made on its first visit and then kept
+export const generateStaticParams = () => [];
+
+type Props = { params: Promise<{ "blog-slug": string }> };
+
+const getUrl = (slug: string) => `${siteConfig.url}/blog/${slug}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { "blog-slug": slug } = await params;
+  const slug = (await params)["blog-slug"];
+  const post = await getPost(slug);
+  if (!post) return { title: "Page not found" };
 
-  try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/blog/${slug}`,
-      { next: { revalidate: 3600 } },
-    );
-    if (res.ok) {
-      const json = await res.json();
-      const post = json?.data;
-      if (post) {
-        return {
-          title: post.title,
-          description: post.excerpt || post.title,
-          alternates: { canonical: `${siteConfig.url}/blog/${slug}` },
-          openGraph: {
-            title: post.title,
-            description: post.excerpt || post.title,
-            url: `${siteConfig.url}/blog/${slug}`,
-            type: "article",
-            publishedTime: post.publishDate,
-            images: [
-              {
-                url: post.image || "/logo-bg.png",
-                width: 1200,
-                height: 630,
-                alt: post.title,
-              },
-            ],
-          },
-          twitter: {
-            card: "summary_large_image",
-            title: post.title,
-            description: post.excerpt || post.title,
-            images: [post.image || "/logo-bg.png"],
-          },
-        };
-      }
-    }
-  } catch {
-    // Fallback below
-  }
-
+  const { title } = post;
+  const description = post.excerpt || title;
+  const image = post.image || "/logo-bg.png";
   return {
-    title: "Blog Post",
-    description: "Read our latest dental health article.",
+    title,
+    description,
+    alternates: { canonical: getUrl(slug) },
+    openGraph: {
+      title,
+      description,
+      url: getUrl(slug),
+      type: "article",
+      publishedTime: post.publishDate,
+      images: [{ url: image, alt: title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
-export default function Page() {
-  return <BlogPostPage />;
+export default async function Page({ params }: Props) {
+  const slug = (await params)["blog-slug"];
+  const [post, posts] = await Promise.all([getPost(slug), getPosts()]);
+  if (!post) notFound();
+
+  const others = posts
+    .filter((item) => item.slug !== slug)
+    .slice(0, 3)
+    .map(({ slug, title }) => ({ slug, title }));
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLd(
+            getBlogPostJsonLd({
+              title: post.title,
+              description: post.excerpt || post.title,
+              url: getUrl(slug),
+              image: post.image,
+              publishDate: post.publishDate,
+              authorName: post.author.name,
+            }),
+          ),
+        }}
+      />
+      <BlogPostPage post={post} others={others} />
+    </>
+  );
 }

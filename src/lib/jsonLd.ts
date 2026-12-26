@@ -2,48 +2,25 @@ import { siteConfig } from "./metadata";
 
 /**
  * JSON-LD structured data for Google rich results.
- * Renders a LocalBusiness + DentalClinic schema.
+ * The contact details come from the clinic settings.
  */
-export function getDentalClinicJsonLd() {
+export function getDentalClinicJsonLd(clinic: {
+  clinicName: string;
+  phone: string;
+  contactEmail: string;
+  address: string;
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "Dentist",
-    name: siteConfig.name,
+    name: clinic.clinicName,
     description: siteConfig.description,
     url: siteConfig.url,
     logo: `${siteConfig.url}/logo-bg.png`,
     image: `${siteConfig.url}/logo-bg.png`,
-    telephone: "+1234567890",
-    email: "hello@brightsmile.com",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "123 Dental Ave, Suite 100",
-      addressLocality: "New York",
-      addressRegion: "NY",
-      postalCode: "10001",
-      addressCountry: "US",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 40.7484,
-      longitude: -73.9857,
-    },
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "18:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: "Saturday",
-        opens: "09:00",
-        closes: "15:00",
-      },
-    ],
-    priceRange: "$$",
-    sameAs: [],
+    telephone: clinic.phone,
+    email: clinic.contactEmail,
+    address: clinic.address,
   };
 }
 
@@ -96,3 +73,7 @@ export function getFaqJsonLd(
     })),
   };
 }
+
+/** JSON for a script tag. Text such as "</script>" cannot end it early. */
+export const toJsonLd = (data: object) =>
+  JSON.stringify(data).replace(/</g, "\\u003c");

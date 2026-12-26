@@ -35,8 +35,8 @@ export default function TaglineReveal() {
   }, []);
 
   return (
-    <section className="bg-secondary px-6 lg:px-16 py-24 lg:py-40">
-      <p ref={ref} className="tagline heading-2 max-w-5xl text-pretty">
+    <section className="section bg-white">
+      <p ref={ref} className="tagline max-w-275 text-[clamp(2rem,4.6vw,4.25rem)] leading-[1.06] font-semibold tracking-[-0.035em]">
         {TEXT.split(" ").map((word, index) => (
           <span key={index}>{word} </span>
         ))}

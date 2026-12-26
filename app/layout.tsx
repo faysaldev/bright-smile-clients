@@ -6,7 +6,8 @@ import ReduxProvider from "@/src/Provider/ReduxProvider";
 import { LenisProvider } from "@/src/components/providers/LenisProvider";
 import { Toaster } from "sonner";
 import { sharedMetadata } from "@/src/lib/metadata";
-import { getDentalClinicJsonLd } from "@/src/lib/jsonLd";
+import { getDentalClinicJsonLd, toJsonLd } from "@/src/lib/jsonLd";
+import { getClinic } from "@/src/lib/publicData";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,11 +23,13 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = sharedMetadata;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const clinic = await getClinic();
+
   return (
     <html
       lang="en"
@@ -38,14 +41,14 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(getDentalClinicJsonLd()),
+            __html: toJsonLd(getDentalClinicJsonLd(clinic)),
           }}
         />
       </head>
       <body className="min-h-full flex flex-col">
         <ReduxProvider>
           <LenisProvider>
-            <LayoutWrapper>{children}</LayoutWrapper>
+            <LayoutWrapper clinic={clinic}>{children}</LayoutWrapper>
           </LenisProvider>
           <Toaster position="top-center" richColors />
         </ReduxProvider>

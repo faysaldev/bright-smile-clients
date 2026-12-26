@@ -1,244 +1,379 @@
 "use client";
 
-import { useRef, useEffect } from "react";
-import Link from "next/link";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@/src/redux/store/store";
-import { setNextStep, setPrevStep, setService, setDoctor, setDateTime, setPatientInfo, resetBooking } from "@/src/redux/features/booking/bookingSlice";
-import { Button } from "@/src/components/ui/button";
-import { Input } from "@/src/components/ui/input";
-import { Calendar } from "@/src/components/ui/calendar";
-import { cn } from "@/src/lib/utils";
-import { formatAppointmentDay, toCalendarDate, toDayString } from "@/src/lib/appointmentDate";
-import { isDayUnavailable } from "@/src/lib/doctorSchedule";
-import { CalendarCheck, User, Clock, CheckCircle, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
-import { gsap } from "@/src/hooks/useGsap";
-import { useGetAllServicesQuery } from "@/src/redux/features/services/servicesApi";
-import { useGetAllDoctorsQuery } from "@/src/redux/features/doctors/doctorsApi";
-import { useCheckAvailabilityQuery, useCreateAppointmentMutation } from "@/src/redux/features/appointments/appointmentsApi";
-import { toast } from "sonner";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useDispatch, useSelector } from "react-redux";
+import type { BookingDetails } from "@/src/components/booking/BookingPDF";
+import TimePicker from "@/src/components/booking/TimePicker";
+import { formatAppointmentDay } from "@/src/lib/appointmentDate";
+import type { getClinicInfo } from "@/src/lib/clinicSettings";
+import type { PublicDoctor, PublicService } from "@/src/lib/publicData";
+import { getTrackingLink } from "@/src/lib/trackingLink";
+import { getTeethImage } from "@/src/lib/treatments";
+import { cn } from "@/src/lib/utils";
+import { useCreateAppointmentMutation } from "@/src/redux/features/appointments/appointmentsApi";
+import {
+  resetBooking,
+  setDateTime,
+  setDoctor,
+  setNextStep,
+  setPatientInfo,
+  setPrevStep,
+  setService,
+} from "@/src/redux/features/booking/bookingSlice";
+import type { RootState } from "@/src/redux/store/store";
 
-const BookingDownloadButton = dynamic(() => import("@/src/components/booking/BookingDownloadButton"), { ssr: false });
+const BookingDownloadButton = dynamic(
+  () => import("@/src/components/booking/BookingDownloadButton"),
+  { ssr: false },
+);
 
-const stepsConfig = [
-  { label: "Service", icon: CalendarCheck },
-  { label: "Doctor", icon: User },
-  { label: "Date & Time", icon: Clock },
-  { label: "Confirm", icon: CheckCircle },
+const STEPS = [
+  { name: "Treatment", heading: "What do you need?" },
+  { name: "Dentist", heading: "Who would you like to see?" },
+  { name: "Time", heading: "When suits you?" },
+  { name: "You", heading: "Who is coming?" },
 ];
+const TIME_STEP = 3;
+const LAST_STEP = 4;
+const choiceClass = "border-2 bg-white text-left transition-colors duration-300";
 
-export default function BookingPage() {
+export default function BookingPage({
+  services,
+  doctors,
+  clinic,
+}: {
+  services: PublicService[];
+  doctors: PublicDoctor[];
+  clinic: ReturnType<typeof getClinicInfo>;
+}) {
   const dispatch = useDispatch();
-  const { step, serviceId, doctorId, date, timeSlot, patientInfo } = useSelector((state: RootState) => state.booking);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const { data: services, isLoading: loadingServices } = useGetAllServicesQuery(undefined);
-  const { data: doctors, isLoading: loadingDoctors } = useGetAllDoctorsQuery(undefined);
-  const { data: availableSlots, isFetching: loadingSlots, refetch: refetchSlots } = useCheckAvailabilityQuery({ doctorId: doctorId!, date: date! }, { skip: !doctorId || !date });
-  const [createAppointment, { isLoading: isSubmitting, data: booked }] = useCreateAppointmentMutation();
+  const { step, serviceId, doctorId, date, timeSlot, patientInfo } = useSelector(
+    (state: RootState) => state.booking,
+  );
+  const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
+  const [booked, setBooked] = useState<BookingDetails | null>(null);
+  const [error, setError] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const view = booked ? "booked" : step;
+  const shownView = useRef(view);
 
-  const canNext = () => {
-    if (step === 1) return !!serviceId;
-    if (step === 2) return !!doctorId;
-    if (step === 3) return !!date && !!timeSlot;
-    if (step === 4) return !!patientInfo?.name && !!patientInfo?.email && !!patientInfo?.phone;
-    return false;
+  // Each step starts at the top, and screen readers hear its heading
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    headingRef.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [view]);
+
+  const service = services.find((item) => item._id === serviceId);
+  const doctor = doctors.find((item) => item._id === doctorId);
+  const patient = patientInfo!;
+  const isReady = [!!service, !!doctor, !!date && !!timeSlot, true][step - 1];
+  const summary = [
+    ["Treatment", booked?.service ?? service?.title],
+    ["Dentist", booked?.doctor ?? doctor?.name],
+    ["Day", booked?.date ?? (date && timeSlot && formatAppointmentDay(date))],
+    ["Time", booked?.time ?? timeSlot],
+  ];
+
+  const change = (changes: Partial<typeof patient>) =>
+    dispatch(setPatientInfo({ ...patient, ...changes }));
+
+  const goBack = () => {
+    setError("");
+    dispatch(setPrevStep());
   };
 
-  useEffect(() => {
-    if (!contentRef.current) return;
-    gsap.fromTo(contentRef.current, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
-  }, [step]);
-
-  const handleNext = async () => {
-    if (step === 4) {
-      try {
-        await createAppointment({ serviceId: serviceId!, doctorId: doctorId!, date: date!, timeSlot: timeSlot!, patientInfo: { name: patientInfo!.name, email: patientInfo!.email, phone: patientInfo!.phone, isNewPatient: patientInfo!.isNewPatient, notes: patientInfo!.notes } }).unwrap();
-        dispatch(setNextStep());
-        toast.success("Appointment booked successfully!");
-      } catch (err: any) {
-        toast.error(err?.data?.message || "Failed to book appointment");
-        // Someone else took the slot: go back and show the updated times
-        if (err?.status === 409) {
-          refetchSlots();
-          dispatch(setDateTime({ date: date!, timeSlot: "" }));
-          dispatch(setPrevStep());
-        }
-      }
-    } else if (canNext()) {
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (step < LAST_STEP) {
+      setError("");
       dispatch(setNextStep());
+      return;
+    }
+    // Something chosen earlier is no longer offered
+    if (!service || !doctor || !date || !timeSlot) {
+      dispatch(resetBooking());
+      return;
+    }
+    try {
+      const { serial, trackingToken } = await createAppointment({
+        serviceId,
+        doctorId,
+        date,
+        timeSlot,
+        patientInfo: patient,
+      }).unwrap();
+      setError("");
+      setBooked({
+        patientName: patient.name,
+        patientEmail: patient.email,
+        patientPhone: patient.phone,
+        service: service.title,
+        doctor: doctor.name,
+        date: formatAppointmentDay(date),
+        time: timeSlot,
+        serial,
+        trackingUrl: getTrackingLink(trackingToken),
+      });
+      dispatch(resetBooking());
+    } catch (failure) {
+      const { status, data } = failure as {
+        status?: number | string;
+        data?: { message?: string };
+      };
+      if (status === 409) {
+        setError("Someone else just took that time. Please choose another one.");
+        dispatch(setDateTime({ date, timeSlot: "" }));
+        dispatch(setPrevStep());
+        return;
+      }
+      setError(
+        data?.message ??
+          `The booking was not made. Check your connection and try again, or call ${clinic.phone}.`,
+      );
     }
   };
 
-  const selectedService = services?.find((s: any) => s._id === serviceId);
-  const selectedDoctor = doctors?.find((d: any) => d._id === doctorId);
-
-  const renderTimeSlots = (slots: string[], period: string, icon: React.ReactNode, label: string) => {
-    if (!slots.some((t) => t.includes(period))) return null;
-    return (
-      <div>
-        <div className="flex items-center gap-2 mb-3 text-slate-500">{icon}<span className="text-[11px] font-bold uppercase tracking-wider">{label}</span></div>
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-          {slots.filter((t) => t.includes(period)).map((t) => {
-            const isBooked = !availableSlots?.availableSlots?.includes(t);
-            return (
-              <button key={t} disabled={isBooked} onClick={() => dispatch(setDateTime({ date: date!, timeSlot: t }))}
-                className={cn("px-3 py-2.5 rounded-xl border-2 text-xs transition-all font-semibold relative overflow-hidden",
-                  timeSlot === t ? "border-primary bg-primary/5 text-primary shadow-md shadow-primary/10" : isBooked ? "border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed opacity-60" : "border-border hover:border-primary/40 hover:bg-secondary/50")}>
-                {t}
-                {isBooked && (<div className="absolute inset-0 flex items-center justify-center bg-slate-50/10 backdrop-blur-[0.5px]"><span className="text-[8px] bg-slate-200 text-slate-500 px-1 rounded-sm">FULL</span></div>)}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
-  };
-
   return (
-    <div className="pb-16 pt-8">
-      <section className="section-padding">
-        <div className="container-narrow max-w-2xl">
-          <div className="text-center mb-12">
-            <span className="text-sm font-medium text-primary uppercase tracking-wider">Appointments</span>
-            <h1 className="text-4xl sm:text-5xl font-heading font-bold mt-2 mb-2">Book Your Appointment</h1>
-            <p className="text-muted-foreground text-lg">Quick and easy online booking in 4 simple steps.</p>
-          </div>
-
-          <div className="flex items-center justify-between mb-10">
-            {stepsConfig.map((s, i) => (
-              <div key={s.label} className="flex items-center gap-2">
-                <div className={cn("w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-500", i + 1 < step ? "bg-primary text-primary-foreground scale-90" : i + 1 === step ? "bg-primary text-primary-foreground scale-110 shadow-lg shadow-primary/30" : "bg-secondary text-muted-foreground")}>
-                  {i + 1 < step ? <CheckCircle className="w-5 h-5" /> : <s.icon className="w-5 h-5" />}
-                </div>
-                <span className="hidden sm:inline text-sm font-medium">{s.label}</span>
-                {i < stepsConfig.length - 1 && (<div className={cn("w-8 sm:w-16 h-0.5 mx-2 transition-colors duration-500", i + 1 < step ? "bg-primary" : "bg-border")} />)}
-              </div>
-            ))}
-          </div>
-
-          <div className="glass-card p-8 sm:p-10 rounded-3xl min-h-[400px]">
-            <div ref={contentRef} key={step}>
-              {step === 1 && (
-                <div className="space-y-3">
-                  <h3 className="font-heading font-bold text-xl mb-6">Choose a Service</h3>
-                  {loadingServices ? (<div className="space-y-3">{[1,2,3].map((i) => (<div key={i} className="h-14 bg-muted animate-pulse rounded-xl" />))}</div>) : (
-                    services?.map((s: any) => (
-                      <button key={s._id} onClick={() => dispatch(setService(s._id))} className={cn("w-full text-left px-6 py-4 rounded-xl border-2 transition-all text-sm font-medium group", serviceId === s._id ? "border-primary bg-primary/5 text-primary shadow-md shadow-primary/10" : "border-border hover:border-primary/40 hover:bg-secondary/50")}>
-                        <div className="flex items-center justify-between"><span>{s.title}</span><div className={cn("w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors", serviceId === s._id ? "border-primary bg-primary" : "border-border")}>{serviceId === s._id && <CheckCircle className="w-3 h-3 text-primary-foreground" />}</div></div>
-                      </button>
-                    ))
-                  )}
-                </div>
+    <section className="page-top flex flex-col gap-5 bg-pale lg:min-h-svh lg:flex-row lg:pt-28!">
+      <aside className="panel flex flex-col justify-between gap-8 bg-foreground p-6 text-white sm:p-8 lg:w-[31%] lg:shrink-0">
+        <h1 ref={headingRef} tabIndex={-1} className="headline outline-none">
+          {booked ? "See you soon" : STEPS[step - 1].heading}
+        </h1>
+        <dl>
+          {summary.map(([label, value]) => (
+            <div
+              key={label}
+              className={cn(
+                "flex justify-between gap-4 border-t border-white/22 py-3.5",
+                !value && "max-lg:hidden",
               )}
-
-              {step === 2 && (
-                <div className="space-y-4">
-                  <h3 className="font-heading font-bold text-xl mb-6">Choose Your Doctor</h3>
-                  {loadingDoctors ? (<div className="space-y-4">{[1,2].map((i) => (<div key={i} className="h-20 bg-muted animate-pulse rounded-xl" />))}</div>) : (
-                    doctors?.map((d: any) => (
-                      <button key={d._id} onClick={() => dispatch(setDoctor(d._id))} className={cn("w-full text-left px-6 py-5 rounded-xl border-2 transition-all group", doctorId === d._id ? "border-primary bg-primary/5 shadow-md shadow-primary/10" : "border-border hover:border-primary/40")}>
-                        <div className="flex items-center gap-4">
-                          <div className={cn("w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm transition-colors overflow-hidden", doctorId === d._id ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>
-                            {d.image ? <img src={d.image} alt={d.name} className="w-full h-full object-cover" /> : d.name.split(" ").map((n: string) => n[0]).join("")}
-                          </div>
-                          <div className="flex-1"><p className="font-heading font-semibold">{d.name}</p><p className="text-sm text-muted-foreground">{d.role}</p></div>
-                          <span className="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded-full">Expert</span>
-                        </div>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-
-              {step === 3 && (
-                <div>
-                  <h3 className="font-heading font-bold text-xl mb-6">Pick Date & Time</h3>
-                  <div className="flex justify-center mb-6">
-                    <Calendar mode="single" selected={date ? toCalendarDate(date) : undefined} onSelect={(newDate) => dispatch(setDateTime({ date: newDate ? toDayString(newDate) : "", timeSlot: "" }))} disabled={(d) => isDayUnavailable(d, selectedDoctor?.schedule)} className="pointer-events-auto rounded-xl border" />
-                  </div>
-                  {date && (
-                    <div>
-                      <p className="text-sm font-semibold mb-3">Available Times</p>
-                      {loadingSlots ? (<div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{[1,2,3,4].map((i) => (<div key={i} className="h-10 bg-muted animate-pulse rounded-xl" />))}</div>) : (
-                        <div className="space-y-6">
-                          {renderTimeSlots(availableSlots?.allSlots || [], "AM", <Sparkles className="w-3.5 h-3.5" />, "Morning Sessions")}
-                          {renderTimeSlots(availableSlots?.allSlots || [], "PM", <Clock className="w-3.5 h-3.5" />, "Afternoon Sessions")}
-                          {(!availableSlots?.allSlots || availableSlots.allSlots.length === 0) && (<div className="py-10 text-center bg-secondary/30 rounded-2xl border border-dashed border-border"><p className="text-sm text-muted-foreground">No appointments available for this date.</p></div>)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {step === 4 && (
-                <div className="space-y-5">
-                  <h3 className="font-heading font-bold text-xl mb-6">Your Information</h3>
-                  <Input placeholder="Full Name" className="rounded-xl py-5" value={patientInfo?.name || ""} onChange={(e) => dispatch(setPatientInfo({ ...patientInfo!, name: e.target.value }))} />
-                  <Input placeholder="Email Address" type="email" className="rounded-xl py-5" value={patientInfo?.email || ""} onChange={(e) => dispatch(setPatientInfo({ ...patientInfo!, email: e.target.value }))} />
-                  <Input placeholder="Phone Number" type="tel" className="rounded-xl py-5" value={patientInfo?.phone || ""} onChange={(e) => dispatch(setPatientInfo({ ...patientInfo!, phone: e.target.value }))} />
-                  <div onClick={() => dispatch(setPatientInfo({ ...patientInfo!, isNewPatient: !patientInfo?.isNewPatient }))} className={cn("flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all", patientInfo?.isNewPatient ? "border-primary bg-primary/5" : "border-border")}>
-                    <div className="flex items-center gap-3">
-                      <div className={cn("w-5 h-5 rounded border-2 flex items-center justify-center transition-all", patientInfo?.isNewPatient ? "border-primary bg-primary" : "border-slate-300")}>{patientInfo?.isNewPatient && <CheckCircle className="w-3.5 h-3.5 text-white" />}</div>
-                      <span className="text-sm font-semibold">I am a new patient</span>
-                    </div>
-                  </div>
-                  <Input placeholder="Notes (Optional)" className="rounded-xl py-5" value={patientInfo?.notes || ""} onChange={(e) => dispatch(setPatientInfo({ ...patientInfo!, notes: e.target.value }))} />
-                  <div className="bg-gradient-to-br from-secondary/80 to-secondary/40 rounded-2xl p-6 text-sm space-y-2 mt-6 border border-border">
-                    <p className="font-heading font-bold text-base mb-3 flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /> Appointment Summary</p>
-                    <p><span className="text-muted-foreground">Service:</span> <span className="font-medium">{selectedService?.title}</span></p>
-                    <p><span className="text-muted-foreground">Doctor:</span> <span className="font-medium">{selectedDoctor?.name}</span></p>
-                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? formatAppointmentDay(date) : ""}</span></p>
-                    <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{timeSlot}</span></p>
-                  </div>
-                </div>
-              )}
-
-              {step === 5 && (
-                <div className="text-center py-10">
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6"><CheckCircle className="w-10 h-10 text-primary" /></div>
-                  <h3 className="font-heading font-bold text-3xl mb-3">Appointment Request Received!</h3>
-                  <p className="text-muted-foreground text-lg mb-2">Thank you, {patientInfo?.name}!</p>
-                  <p className="text-muted-foreground">Your appointment request has been sent. We will confirm it shortly via email at <strong className="text-foreground">{patientInfo?.email}</strong>.</p>
-                  <div className="bg-secondary/50 rounded-2xl p-6 mt-8 text-sm space-y-2 max-w-sm mx-auto">
-                    <p><span className="text-muted-foreground">Service:</span> <span className="font-medium">{selectedService?.title}</span></p>
-                    <p><span className="text-muted-foreground">Doctor:</span> <span className="font-medium">{selectedDoctor?.name}</span></p>
-                    <p><span className="text-muted-foreground">Date:</span> <span className="font-medium">{date ? formatAppointmentDay(date) : ""}</span></p>
-                    <p><span className="text-muted-foreground">Time:</span> <span className="font-medium">{timeSlot}</span></p>
-                  </div>
-                  {booked?.trackingToken && (
-                    <div className="mt-6 max-w-sm mx-auto rounded-2xl border border-border p-6">
-                      <p className="text-sm text-muted-foreground">Your serial number</p>
-                      <p className="text-5xl font-bold text-primary tabular-nums my-2">{booked.serial}</p>
-                      <Link href={`/track/${booked.trackingToken}`} target="_blank" className="font-semibold text-primary underline underline-offset-4">Follow the live queue</Link>
-                      <p className="text-xs text-muted-foreground mt-2">Save this link and open it on the day to see your turn.</p>
-                    </div>
-                  )}
-                  <Button className="mt-8 rounded-xl" onClick={() => { dispatch(resetBooking()); window.location.href = "/"; }}>Return Home</Button>
-                  <div className="mt-4">
-                    <BookingDownloadButton data={{ patientName: patientInfo?.name || "", patientEmail: patientInfo?.email || "", patientPhone: patientInfo?.phone || "", service: selectedService?.title || "", doctor: selectedDoctor?.name || "", date: date ? formatAppointmentDay(date) : "", time: timeSlot || "" }} />
-                  </div>
-                </div>
-              )}
+            >
+              <dt className="text-mist">{label}</dt>
+              <dd className="text-right font-semibold text-balance">{value || "Not chosen"}</dd>
             </div>
+          ))}
+        </dl>
+      </aside>
 
-            {step < 5 && (
-              <div className="flex justify-between mt-8 pt-6 border-t border-border">
-                <Button variant="outline" onClick={() => dispatch(setPrevStep())} disabled={step === 1 || isSubmitting} className="gap-2 rounded-xl"><ArrowLeft className="w-4 h-4" /> Back</Button>
-                {step < 4 ? (
-                  <Button onClick={handleNext} disabled={!canNext()} className="gap-2 rounded-xl px-8">Continue <ArrowRight className="w-4 h-4" /></Button>
-                ) : (
-                  <Button disabled={!canNext() || isSubmitting} onClick={handleNext} className="gap-2 rounded-xl px-8">
-                    {isSubmitting ? <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-white" /> : <CheckCircle className="w-4 h-4" />}
-                    {isSubmitting ? "Processing..." : "Confirm Booking"}
-                  </Button>
-                )}
+      <div className="panel flex min-h-160 min-w-0 flex-1 flex-col bg-white p-5 sm:p-10">
+        {booked ? (
+          <div role="status" className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+            <div className="overflow-hidden" aria-hidden="true">
+              <div className="relative z-1 h-9 w-65 rounded-t-[18px] bg-gum" />
+              <div className="drop mx-auto flex h-52.5 w-50 items-center justify-center rounded-[0_0_44%_44%/0_0_34%_34%] bg-accent text-[7rem] leading-none font-semibold tracking-tighter text-white tabular-nums">
+                {booked.serial}
+              </div>
+            </div>
+            <h2 className="headline">You are number {booked.serial}</h2>
+            <p className="lead max-w-110 text-mute">
+              Save your link and open it on the day. We confirm by email.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <a href={booked.trackingUrl} target="_blank" className="site-button bg-accent text-white">
+                Follow the live queue
+              </a>
+              <BookingDownloadButton
+                data={booked}
+                clinic={clinic}
+                className="site-button bg-pale"
+              />
+            </div>
+          </div>
+        ) : services.length === 0 || doctors.length === 0 ? (
+          <div className="space-y-4">
+            <h2 className="subhead">Online booking is not available right now</h2>
+            <p>
+              Please try again in a few minutes, or call{" "}
+              <a href={clinic.phoneHref} className="font-semibold underline underline-offset-4">
+                {clinic.phone}
+              </a>
+              .
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="flex flex-1 flex-col gap-7">
+            <ol aria-label="Steps" className="flex gap-1.5">
+              {STEPS.map(({ name }, index) => (
+                <li
+                  key={name}
+                  aria-current={index + 1 === step ? "step" : undefined}
+                  className={cn("flex-1 space-y-2 text-sm font-semibold", index >= step && "text-mute")}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block h-3.5 rounded-b-lg transition-colors duration-500",
+                      index < step ? "bg-accent" : "bg-pale",
+                    )}
+                  />
+                  {name}
+                </li>
+              ))}
+            </ol>
+
+            {error && (
+              <p role="alert" className="rounded-lg bg-rose px-4 py-3 text-wine">{error}</p>
+            )}
+
+            {step === 1 && (
+              <div role="group" aria-label="Treatment" className="rise flex flex-col gap-2.5">
+                {services.map((item) => (
+                  <button
+                    key={item._id}
+                    type="button"
+                    aria-pressed={item._id === serviceId}
+                    onClick={() => dispatch(setService(item._id))}
+                    className={cn(
+                      choiceClass,
+                      "flex min-h-24 items-center gap-4 rounded-2xl p-3 pr-5 sm:gap-5",
+                      item._id === serviceId ? "border-accent" : "border-line hover:border-line-strong",
+                    )}
+                  >
+                    <span className="flex h-19 w-24 shrink-0 items-center rounded-[10px] bg-accent px-2 sm:w-26">
+                      <Image
+                        src={getTeethImage(`${item.slug} ${item.title}`)}
+                        alt=""
+                        sizes="96px"
+                        className="max-h-15.5 w-full object-contain"
+                      />
+                    </span>
+                    <span>
+                      <span className="block text-lg leading-snug font-semibold">{item.title}</span>
+                      <span className="flex flex-wrap gap-x-4 text-mute">
+                        <span>{item.priceRange}</span>
+                        <span>{item.duration}</span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
               </div>
             )}
-          </div>
-        </div>
-      </section>
-    </div>
+
+            {step === 2 && (
+              <div role="group" aria-label="Dentist" className="rise grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {doctors.map((item) => (
+                  <button
+                    key={item._id}
+                    type="button"
+                    aria-pressed={item._id === doctorId}
+                    onClick={() => dispatch(setDoctor(item._id))}
+                    className={cn(
+                      choiceClass,
+                      "flex overflow-hidden rounded-[18px] sm:flex-col",
+                      item._id === doctorId ? "border-accent" : "border-line hover:border-line-strong",
+                    )}
+                  >
+                    <span className="relative min-h-28 w-28 shrink-0 bg-pale sm:h-65 sm:w-full">
+                      {item.image && (
+                        <Image
+                          src={item.image}
+                          alt=""
+                          fill
+                          sizes="(min-width: 640px) 300px, 112px"
+                          className="object-cover object-[50%_20%]"
+                        />
+                      )}
+                    </span>
+                    <span className="self-center p-4 sm:self-start">
+                      <span className="block text-[1.0625rem] font-semibold">{item.name}</span>
+                      <span className="text-sm text-mute">{item.role}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {step === TIME_STEP && doctor && (
+              <TimePicker
+                doctor={doctor}
+                date={date}
+                timeSlot={timeSlot}
+                onChange={(day, slot) => {
+                  setError("");
+                  dispatch(setDateTime({ date: day, timeSlot: slot }));
+                }}
+              />
+            )}
+
+            {step === LAST_STEP && (
+              <div className="rise grid gap-5 sm:grid-cols-2">
+                <label className="field-label">
+                  Full name
+                  <input
+                    required
+                    autoComplete="name"
+                    value={patient.name}
+                    onChange={(event) => change({ name: event.target.value })}
+                    className="field"
+                  />
+                </label>
+                <label className="field-label">
+                  Phone
+                  <input
+                    required
+                    type="tel"
+                    autoComplete="tel"
+                    value={patient.phone}
+                    onChange={(event) => change({ phone: event.target.value })}
+                    className="field"
+                  />
+                </label>
+                <label className="field-label">
+                  Email
+                  <input
+                    required
+                    type="email"
+                    autoComplete="email"
+                    value={patient.email}
+                    onChange={(event) => change({ email: event.target.value })}
+                    className="field"
+                  />
+                </label>
+                <label className="flex min-h-12 items-center gap-3 self-end font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={patient.isNewPatient}
+                    onChange={(event) => change({ isNewPatient: event.target.checked })}
+                    className="size-5.5 accent-accent"
+                  />
+                  I am a new patient
+                </label>
+                <label className="field-label sm:col-span-2">
+                  What bothers you? (optional)
+                  <textarea
+                    rows={4}
+                    value={patient.notes}
+                    onChange={(event) => change({ notes: event.target.value })}
+                    className="field resize-y"
+                  />
+                </label>
+              </div>
+            )}
+
+            <div className="mt-auto flex justify-between gap-3">
+              <button
+                type="button"
+                onClick={goBack}
+                disabled={isLoading}
+                className={cn("site-button bg-pale", step === 1 && "invisible")}
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                disabled={!isReady || isLoading}
+                className="site-button bg-accent text-white"
+              >
+                {step < LAST_STEP ? "Continue" : isLoading ? "Booking" : "Confirm booking"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </section>
   );
 }

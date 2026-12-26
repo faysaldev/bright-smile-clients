@@ -1,138 +1,91 @@
-"use client";
-
-import { useParams } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/src/components/ui/button";
-import { ArrowLeft, Check, CalendarCheck, Clock, DollarSign } from "lucide-react";
-import { useGetServiceBySlugQuery } from "@/src/redux/features/services/servicesApi";
-import { getIcon } from "@/src/utils/iconMap";
+import BookingBanner from "@/src/components/site/BookingBanner";
+import BookLink from "@/src/components/site/BookLink";
+import type { PublicService } from "@/src/lib/publicData";
+import { getSummary, getTeethImage } from "@/src/lib/treatments";
+import { cn } from "@/src/lib/utils";
 
-export default function ServiceDetailPage() {
-  const params = useParams();
-  const slug = params?.slug as string;
-  const { data: service, isLoading, isError } = useGetServiceBySlugQuery(slug);
-
-  if (isLoading) {
-    return (
-      <div className="pb-16 pt-8">
-        <section className="section-padding">
-          <div className="container-narrow max-w-3xl animate-pulse space-y-4">
-            <div className="h-6 w-24 bg-muted rounded" />
-            <div className="h-10 w-2/3 bg-muted rounded" />
-            <div className="h-64 bg-muted rounded-2xl mt-8" />
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  if (isError || !service) {
-    return (
-      <div className="pb-16 pt-8">
-        <section className="section-padding">
-          <div className="container-narrow max-w-3xl text-center py-20">
-            <h1 className="text-3xl font-heading font-bold mb-4">Service Not Found</h1>
-            <p className="text-muted-foreground mb-6">The service you&apos;re looking for doesn&apos;t exist.</p>
-            <Button asChild><Link href="/services">View All Services</Link></Button>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
-  const Icon = getIcon(service.icon);
+export default function ServiceDetailPage({ service }: { service: PublicService }) {
+  const { title, description, longDescription, priceRange, duration } = service;
+  const steps = service.process ?? [];
+  const benefits = service.benefits ?? [];
+  const lead = getSummary(description);
+  const details = longDescription || description;
 
   return (
-    <div className="pb-16 pt-8">
-      <section className="section-padding bg-gradient-to-b from-secondary/50 to-background">
-        <div className="container-narrow max-w-4xl">
-          <Link href="/services" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8">
-            <ArrowLeft className="w-4 h-4" /> All Services
+    <>
+      <section className="page-top grid items-center gap-10 bg-foreground pb-0! text-white lg:grid-cols-2">
+        <div className="rise flex flex-col items-start gap-6 lg:pb-16">
+          <Link href="/services" className="py-2.5 text-[0.9375rem] underline underline-offset-4">
+            All treatments
           </Link>
-          <div className="flex items-start gap-5 mb-6">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center flex-shrink-0">
-              <Icon className="w-8 h-8 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-3xl sm:text-5xl font-heading font-bold leading-tight">{service.title}</h1>
-              <div className="flex flex-wrap items-center gap-4 mt-3">
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-primary">
-                  <DollarSign className="w-4 h-4" />{service.priceRange}
-                </span>
-                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <Clock className="w-4 h-4" />{service.duration}
-                </span>
-              </div>
-            </div>
-          </div>
+          <h1 className="display">{title}</h1>
+          <p className="lead max-w-115 text-white/85">{lead}</p>
+          <dl className="flex flex-wrap gap-10">
+            {[["Price", priceRange], ["Time", duration]].map(
+              ([label, value]) =>
+                value && (
+                  <div key={label}>
+                    <dt className="text-sm text-mist">{label}</dt>
+                    <dd className="subhead mt-1">{value}</dd>
+                  </div>
+                ),
+            )}
+          </dl>
+          <BookLink serviceId={service._id} className="site-button bg-white text-foreground">
+            Book this treatment
+          </BookLink>
         </div>
+        <Image
+          src={getTeethImage(`${service.slug} ${title}`)}
+          alt=""
+          priority
+          sizes="(min-width: 1024px) 45vw, 90vw"
+          className="rise max-h-140 w-full object-contain"
+        />
       </section>
-
-      <section className="section-padding">
-        <div className="container-narrow max-w-4xl">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-            <div className="lg:col-span-2 space-y-8">
-              <div>
-                <h2 className="text-xl font-heading font-bold mb-3">About This Service</h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">{service.description}</p>
-              </div>
-              {service.benefits?.length > 0 && (
-                <div>
-                  <h2 className="text-xl font-heading font-bold mb-4">What&apos;s Included</h2>
-                  <div className="space-y-3">
-                    {service.benefits.map((benefit: string) => (
-                      <div key={benefit} className="flex items-start gap-3">
-                        <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <Check className="w-3.5 h-3.5 text-primary" />
-                        </div>
-                        <span className="text-sm font-medium">{benefit}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {service.process?.length > 0 && (
-                <div>
-                  <h2 className="text-xl font-heading font-bold mb-4">Treatment Process</h2>
-                  <ol className="space-y-4">
-                    {service.process.map((step: { title: string; desc: string }, i: number) => (
-                      <li key={i} className="flex items-start gap-4">
-                        <span className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold flex-shrink-0">{i + 1}</span>
-                        <div className="pt-1">
-                          <p className="font-semibold">{step.title}</p>
-                          <p className="text-muted-foreground leading-relaxed">{step.desc}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              <div className="glass-card p-6 rounded-2xl sticky top-24">
-                <h3 className="font-heading font-bold text-lg mb-4">Book This Service</h3>
-                <div className="space-y-3 text-sm mb-6">
-                  <div className="flex justify-between py-2 border-b border-border">
-                    <span className="text-muted-foreground">Price Range</span>
-                    <span className="font-bold text-primary">{service.priceRange}</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-border">
-                    <span className="text-muted-foreground">Duration</span>
-                    <span className="font-medium">{service.duration}</span>
-                  </div>
-                </div>
-                <Button className="w-full gap-2 rounded-xl" asChild>
-                  <Link href="/booking">
-                    <CalendarCheck className="w-4 h-4" /> Book Appointment
-                  </Link>
-                </Button>
-                <p className="text-xs text-muted-foreground text-center mt-3">Free consultation included</p>
-              </div>
-            </div>
+      {(steps.length > 0 || details !== lead) && (
+        <section className="section">
+          <div className="two-columns">
+            <h2 className="headline">What happens, step by step</h2>
+            {details !== lead && <p className="lead text-mute">{details}</p>}
           </div>
-        </div>
-      </section>
-    </div>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-2 xl:grid-cols-4">
+            {steps.map((step, index) => (
+              <li key={step._id ?? index} className="flex flex-col gap-3">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "step-tooth",
+                    index === steps.length - 1 ? "bg-accent text-white" : "bg-pale",
+                  )}
+                >
+                  {index + 1}
+                </span>
+                <h3 className="subhead">{step.title}</h3>
+                <p className="text-mute">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {benefits.length > 0 && (
+        <section className="section two-columns bg-pale">
+          <h2 className="headline">Why people choose it</h2>
+          <ul>
+            {benefits.map((benefit) => (
+              <li
+                key={benefit}
+                className="border-t border-line-strong py-5 text-[1.375rem] leading-snug font-medium tracking-tight"
+              >
+                {benefit}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <BookingBanner teeth={benefits.length > 0 ? "bg-pale" : "bg-white"} />
+    </>
   );
 }

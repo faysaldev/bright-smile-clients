@@ -24,17 +24,10 @@ export default function WhiteningCompare() {
   }, [isInView, isTouched]);
 
   return (
-    <section className="px-6 lg:px-16 py-20 lg:py-24">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
-        <h2 className="heading-2">Before and after whitening</h2>
-        <p className="body-3 max-w-xs text-muted-foreground text-pretty">
-          Drag across the photo. This is an example, and your result depends on
-          your own teeth.
-        </p>
-      </div>
+    <section className="gutter bg-white pb-16 lg:pb-22">
       <div
         ref={frameRef}
-        className="compare group relative aspect-4/5 sm:aspect-2/1 overflow-hidden rounded-3xl select-none"
+        className="compare panel group relative aspect-4/5 sm:aspect-[2.2/1] overflow-hidden select-none"
         style={{ "--position": `${position}%` } as React.CSSProperties}
         data-moving={!isTouched}
       >
@@ -66,6 +59,12 @@ export default function WhiteningCompare() {
           }}
           className="compare-input absolute inset-0 size-full cursor-ew-resize opacity-0"
         />
+      </div>
+      <div className="mt-5 flex flex-wrap justify-between gap-x-10 gap-y-3">
+        <h2 className="subhead">Before and after whitening</h2>
+        <p className="text-mute">
+          Drag across the photo. Your result depends on your own teeth.
+        </p>
       </div>
     </section>
   );

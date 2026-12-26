@@ -3,18 +3,26 @@
 import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import type { getClinicInfo } from "@/src/lib/clinicSettings";
 
-export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
+export default function LayoutWrapper({
+  clinic,
+  children,
+}: {
+  clinic: ReturnType<typeof getClinicInfo>;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
-  const hasOwnLayout =
-    pathname?.startsWith("/admin-access") || pathname === "/waiting-room";
 
-  if (hasOwnLayout) {
+  if (pathname.startsWith("/admin-access")) {
     return <main className="flex-1">{children}</main>;
+  }
+  if (pathname === "/waiting-room" || pathname.startsWith("/track/")) {
+    return <main className="site flex-1">{children}</main>;
   }
 
   return (
-    <>
+    <div className="site flex flex-1 flex-col bg-white">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-semibold"
@@ -22,8 +30,8 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
         Skip to content
       </a>
       <Navbar />
-      <main id="content" className="flex-1 pt-20">{children}</main>
-      <Footer />
-    </>
+      <main id="content" className="flex-1">{children}</main>
+      <Footer clinic={clinic} />
+    </div>
   );
 }

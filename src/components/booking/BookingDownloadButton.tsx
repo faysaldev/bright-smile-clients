@@ -1,40 +1,25 @@
 "use client";
 
 import { PDFDownloadLink } from "@react-pdf/renderer";
-import BookingPDF from "./BookingPDF";
-import { Button } from "@/src/components/ui/button";
-import { Download } from "lucide-react";
+import BookingPDF, { type BookingDetails, type ClinicDetails } from "./BookingPDF";
 
-interface BookingDownloadButtonProps {
-  data: {
-    patientName: string;
-    patientEmail: string;
-    patientPhone: string;
-    service: string;
-    doctor: string;
-    date: string;
-    time: string;
-  };
-}
-
-const BookingDownloadButton = ({ data }: BookingDownloadButtonProps) => {
+export default function BookingDownloadButton({
+  data,
+  clinic,
+  className,
+}: {
+  data: BookingDetails;
+  clinic: ClinicDetails;
+  className?: string;
+}) {
+  const name = data.patientName.trim().replace(/\s+/g, "-").toLowerCase();
   return (
     <PDFDownloadLink
-      document={<BookingPDF data={data} />}
-      fileName={`appointment-${data.patientName.replace(/\s+/g, "-").toLowerCase() || "summary"}.pdf`}
+      document={<BookingPDF data={data} clinic={clinic} />}
+      fileName={`appointment-${name || "summary"}.pdf`}
+      className={className}
     >
-      {({ loading }) => (
-        <Button
-          variant="outline"
-          className="w-full rounded-xl gap-2 border-primary text-primary hover:bg-primary/5"
-          disabled={loading}
-        >
-          <Download className="w-4 h-4" />
-          {loading ? "Preparing..." : "Appointment"}
-        </Button>
-      )}
+      {({ loading }) => (loading ? "Preparing PDF" : "Download as PDF")}
     </PDFDownloadLink>
   );
-};
-
-export default BookingDownloadButton;
+}

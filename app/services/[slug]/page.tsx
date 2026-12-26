@@ -1,51 +1,30 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { buildPageMetadata } from "@/src/lib/metadata";
+import { getService } from "@/src/lib/publicData";
+import { getSummary } from "@/src/lib/treatments";
 import ServiceDetailPage from "@/src/views/ServiceDetailPage";
-import { siteConfig } from "@/src/lib/metadata";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+export const revalidate = 300;
+
+// Each page is made on its first visit and then kept
+export const generateStaticParams = () => [];
+
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-
-  try {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/services/${slug}`,
-      { next: { revalidate: 3600 } },
-    );
-    if (res.ok) {
-      const json = await res.json();
-      const service = json?.data;
-      if (service) {
-        return {
-          title: service.title,
-          description: service.description,
-          alternates: { canonical: `${siteConfig.url}/services/${slug}` },
-          openGraph: {
-            title: service.title,
-            description: service.description,
-            url: `${siteConfig.url}/services/${slug}`,
-            images: [{ url: "/logo-bg.png", width: 1200, height: 630, alt: service.title }],
-          },
-          twitter: {
-            title: service.title,
-            description: service.description,
-            images: ["/logo-bg.png"],
-          },
-        };
-      }
-    }
-  } catch {
-    // Fallback
-  }
-
-  return {
-    title: "Dental Service",
-    description: "Learn about our professional dental services at BrightSmile Dental.",
-  };
+  const service = await getService(slug);
+  if (!service) return { title: "Page not found" };
+  return buildPageMetadata({
+    title: service.title,
+    description: getSummary(service.description),
+    path: `/services/${slug}`,
+  });
 }
 
-export default function Page() {
-  return <ServiceDetailPage />;
+export default async function Page({ params }: Props) {
+  const service = await getService((await params).slug);
+  if (!service) notFound();
+  return <ServiceDetailPage service={service} />;
 }

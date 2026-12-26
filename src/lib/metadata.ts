@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 const SITE_URL = "https://bright-smile-fm.vercel.app";
 const SITE_NAME = "BrightSmile Dental";
 const DEFAULT_DESCRIPTION =
-  "BrightSmile Dental — Modern dental care with personalized treatment plans, advanced technology, and a team that truly cares. Book your appointment today.";
+  "Book a dentist online, get your serial number and follow the queue from your phone. Whitening, aligners, implants and root canal treatment.";
 
 export const siteConfig = {
   url: SITE_URL,
@@ -19,7 +19,7 @@ export const siteConfig = {
 export const sharedMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Premium Dental Care`,
+    default: `${SITE_NAME}: Book a dentist online`,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -89,20 +89,20 @@ export const sharedMetadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Premium Dental Care`,
+    title: `${SITE_NAME}: Book a dentist online`,
     description: DEFAULT_DESCRIPTION,
     images: [
       {
         url: "/logo-bg.png",
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Your Smile Deserves the Best Care`,
+        alt: SITE_NAME,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Premium Dental Care`,
+    title: `${SITE_NAME}: Book a dentist online`,
     description: DEFAULT_DESCRIPTION,
     images: ["/logo-bg.png"],
   },

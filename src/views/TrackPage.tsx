@@ -1,136 +1,203 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import QueueTeeth, { type QueueTooth } from "@/src/components/site/QueueTeeth";
+import { formatAppointmentDay } from "@/src/lib/appointmentDate";
+import { numberWord } from "@/src/lib/utils";
 import {
   type Tracking,
   useGetTrackingQuery,
 } from "@/src/redux/features/queue/queueApi";
-import { formatAppointmentDay } from "@/src/lib/appointmentDate";
+
+const TEETH_SHOWN = 8;
 
 const formatWait = (minutes: number) => {
+  if (minutes < 1) return "Under 1 min";
   if (minutes < 60) return `${minutes} min`;
   const rest = minutes % 60;
   return `${Math.floor(minutes / 60)} hr${rest ? ` ${rest} min` : ""}`;
 };
 
 const getMessage = (tracking: Tracking) => {
+  const { phase, queueStatus, peopleAhead = 0 } = tracking;
   if (tracking.status === "Cancelled") {
-    return "This appointment was cancelled. Please contact the clinic to book again.";
+    return {
+      title: "This booking is cancelled",
+      text: "Please contact the clinic if you want another time.",
+    };
   }
-  if (tracking.phase === "upcoming") {
-    return "Open this page again on the day of your appointment to follow the queue.";
+  if (phase === "upcoming") {
+    return {
+      title: "See you soon",
+      text: "Open this page again on the day of your appointment to follow the queue.",
+    };
   }
-  if (tracking.queueStatus === "done") {
-    return "Your visit is complete. Thank you for coming.";
+  if (queueStatus === "done") {
+    return { title: "All done", text: "Your visit is complete. Thank you for coming." };
   }
-  if (tracking.phase === "past") return "This appointment day has passed.";
-  if (tracking.queueStatus === "in_progress") {
-    return "It is your turn. Please go in to the doctor.";
+  if (phase === "past") {
+    return {
+      title: "This day has passed",
+      text: "Please contact the clinic if you want another time.",
+    };
   }
-  if (tracking.queueStatus === "skipped") {
-    return "Your turn was skipped. Please speak to reception to rejoin the queue.";
+  if (queueStatus === "in_progress") {
+    return { title: "Your turn", text: "Please go in to the doctor now." };
   }
-  if (tracking.queueStatus === "waiting") {
-    return "Please tell reception when you arrive, so the doctor can call you.";
+  if (queueStatus === "skipped") {
+    return {
+      title: "Your turn was skipped",
+      text: "Please speak to reception to join the queue again.",
+    };
   }
-  return tracking.peopleAhead === 0
-    ? "You are next. Please stay close to the doctor's room."
-    : "You are checked in. Please wait for your number.";
+
+  const title =
+    peopleAhead === 0 ? "You are next" : `${numberWord(peopleAhead)} ahead of you`;
+  if (queueStatus === "waiting") {
+    return {
+      title,
+      text: "Please tell reception when you arrive, so the doctor can call you.",
+    };
+  }
+  return {
+    title,
+    text:
+      peopleAhead === 0
+        ? "Please stay close to the doctor’s room."
+        : "You are checked in. Please wait for your number.",
+  };
 };
 
-export default function TrackPage({ token }: { token: string }) {
+/** Who is with the doctor, everyone before this patient, then the patient. */
+const getTeeth = ({
+  serial,
+  nowServing,
+  queueStatus,
+  aheadSerials = [],
+}: Tracking): QueueTooth[] => {
+  const teeth: QueueTooth[] = [];
+  if (nowServing && queueStatus !== "in_progress") {
+    teeth.push({ serial: nowServing, state: "now" });
+  }
+  const space = TEETH_SHOWN - teeth.length - 1;
+  for (const ahead of aheadSerials.slice(-space)) {
+    teeth.push({ serial: ahead, state: "here" });
+  }
+  return [...teeth, { serial: serial!, state: "you" }];
+};
+
+export default function TrackPage({
+  token,
+  phone,
+  phoneHref,
+}: {
+  token: string;
+  phone: string;
+  phoneHref: string;
+}) {
   const { data, error, isLoading } = useGetTrackingQuery(token, {
     pollingInterval: 15000,
     refetchOnMountOrArgChange: true,
   });
   const isUnknownLink = !!error && "status" in error && error.status === 404;
+  const isKnown = !!data && !isUnknownLink;
+  const isLive = isKnown && data.nowServing !== undefined;
+  const isInLine = isKnown && data.peopleAhead !== undefined;
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center py-40">
-        <Loader2 className="w-10 h-10 animate-spin text-primary/40" />
-      </div>
+  // A finished or skipped visit has no place in the row
+  const hasPlace = isInLine || (isLive && data.queueStatus === "in_progress");
+
+  const message = isKnown
+    ? getMessage(data)
+    : isLoading
+      ? null
+      : isUnknownLink
+        ? {
+            title: "This link is not valid",
+            text: "Please check the link in your email, or ask the clinic for a new one.",
+          }
+        : {
+            title: "The queue did not load",
+            text: "Please check your internet connection. We will keep trying.",
+          };
+
+  const facts: [string, React.ReactNode][] = isKnown
+    ? [["Your serial", data.serial ?? "None"]]
+    : [];
+  if (hasPlace) facts.push(["Now serving", data.nowServing ?? "No one yet"]);
+  if (isInLine) {
+    facts.push(
+      ["Before you", data.peopleAhead],
+      ["Estimated wait", formatWait(data.estimatedWaitMinutes ?? 0)],
     );
   }
-
-  if (!data || isUnknownLink) {
-    return (
-      <div className="max-w-md mx-auto px-6 py-32 text-center">
-        <h1 className="text-2xl font-heading font-bold mb-3">
-          {isUnknownLink ? "This link is not valid" : "Could not load the queue"}
-        </h1>
-        <p className="text-muted-foreground">
-          {isUnknownLink
-            ? "Please check the link in your email, or ask the clinic for a new one."
-            : "Please check your internet connection. We will keep trying."}
-        </p>
-      </div>
-    );
-  }
-
-  const isLive = data.nowServing !== undefined;
-  const isInLine = data.peopleAhead !== undefined;
 
   return (
-    <div className="max-w-md mx-auto px-6 py-12">
-      <h1 className="text-2xl font-heading font-bold">{data.doctorName}</h1>
-      <p className="text-muted-foreground mt-1">
-        {formatAppointmentDay(data.date)}
-        {!data.isWalkIn && ` at ${data.timeSlot}`}
-      </p>
+    <div className="flex min-h-svh flex-col justify-between gap-10 bg-sky p-[clamp(1rem,4vw,3.5rem)]">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <Link href="/" className="flex min-h-11 items-center gap-2.5 text-[1.1875rem] font-semibold tracking-tight">
+          <Image src="/logo-mark.png" alt="" width={34} height={34} />
+          BrightSmile
+        </Link>
+        {isKnown && (
+          <p>
+            <strong className="font-semibold">{data.doctorName}</strong>,{" "}
+            {data.phase === "today" ? "today" : formatAppointmentDay(data.date)}
+            {!data.isWalkIn && ` at ${data.timeSlot}`}
+          </p>
+        )}
+      </header>
 
-      <div className="glass-card rounded-3xl p-8 mt-8">
-        <div className={isLive ? "grid grid-cols-2 text-center" : "text-center"}>
-          <div>
-            <p className="text-sm text-muted-foreground">Your serial</p>
-            <p className="text-6xl font-bold text-primary tabular-nums mt-1">
-              {data.serial ?? "–"}
-            </p>
-          </div>
-          {isLive && (
-            <div>
-              <p className="text-sm text-muted-foreground">Now serving</p>
-              <p className="text-6xl font-bold tabular-nums mt-1">
-                {data.nowServing ?? "–"}
+      <div role="status" className="space-y-4">
+        {message ? (
+          <>
+            <h1
+              key={message.title}
+              className="rise max-w-[12ch] text-[clamp(2.75rem,9vw,8.5rem)] leading-none font-semibold tracking-[-0.035em]"
+            >
+              {message.title}
+            </h1>
+            <p className="max-w-160 text-[clamp(1.25rem,2vw,1.625rem)] leading-snug">{message.text}</p>
+            {isInLine && !!data.delayMinutes && (
+              <p className="w-fit rounded-xl bg-white px-4 py-3 font-semibold">
+                The doctor is running about {formatWait(data.delayMinutes)} late.
               </p>
-            </div>
-          )}
-        </div>
-
-        <p role="status" className="text-center font-medium mt-8">
-          {getMessage(data)}
-        </p>
-
-        {isInLine && (
-          <dl className="mt-8 pt-6 border-t border-border space-y-3">
-            <div className="flex justify-between">
-              <dt className="text-muted-foreground">Patients before you</dt>
-              <dd className="font-semibold tabular-nums">{data.peopleAhead}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt className="text-muted-foreground">Estimated wait</dt>
-              <dd className="font-semibold tabular-nums">
-                {data.estimatedWaitMinutes
-                  ? `About ${formatWait(data.estimatedWaitMinutes)}`
-                  : "Less than a minute"}
-              </dd>
-            </div>
-          </dl>
+            )}
+          </>
+        ) : (
+          <p className="lead">Loading your place in the queue</p>
         )}
       </div>
 
-      {!!data.delayMinutes && isInLine && (
-        <p className="mt-4 rounded-2xl bg-amber-50 text-amber-800 px-5 py-4 text-sm">
-          The doctor is running about {formatWait(data.delayMinutes)} late.
-        </p>
-      )}
-      {isLive && (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          {error
-            ? "Connection lost. These numbers may be out of date."
-            : "Updates by itself. Wait times are estimates and can change."}
-        </p>
-      )}
+      <div className="space-y-5">
+        {hasPlace && data.serial !== null && (
+          <QueueTeeth
+            teeth={getTeeth(data)}
+            fill={TEETH_SHOWN}
+            className="h-[calc(var(--tooth)*1.86)] [--tooth:clamp(4.25rem,9vw,8.5rem)]"
+          />
+        )}
+        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-mute">{label}</dt>
+              <dd className="mt-1 text-[1.75rem] leading-tight font-semibold tabular-nums sm:text-[2rem]">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <p className="text-sm text-mute">
+        {hasPlace &&
+          (error
+            ? "Connection lost. These numbers may be out of date. "
+            : "Updates by itself. Wait times are estimates and can change. ")}
+        Questions? Call{" "}
+        <a href={phoneHref} className="font-semibold underline underline-offset-4">{phone}</a>.
+      </p>
     </div>
   );
 }

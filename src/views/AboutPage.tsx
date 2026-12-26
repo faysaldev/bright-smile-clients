@@ -1,66 +1,86 @@
-"use client";
+import Image from "next/image";
+import Link from "next/link";
+import teeth from "@/src/assets/teeth/teeth-side.webp";
+import BookingBanner from "@/src/components/site/BookingBanner";
+import type { PublicDoctor } from "@/src/lib/publicData";
 
-import { Award, Heart, Eye } from "lucide-react";
-import DoctorIntro from "@/src/components/home/DoctorIntro";
-
-const values = [
+const PROMISES = [
   {
-    icon: Heart,
-    title: "Our Mission",
-    desc: "To deliver compassionate, world-class dental care in a welcoming environment where every patient feels valued.",
+    title: "You know before we start",
+    text: "We show you what we see, explain the options and tell you the price. Nothing begins until you say yes.",
   },
   {
-    icon: Eye,
-    title: "Our Vision",
-    desc: "To be the most trusted dental practice in the region, setting the standard for patient experience and clinical excellence.",
+    title: "Your time counts too",
+    text: "Real appointment times, a live queue on your phone, and an honest note when the doctor is running late.",
   },
   {
-    icon: Award,
-    title: "Our Values",
-    desc: "Integrity, innovation, empathy, and excellence guide everything we do — from treatment plans to patient interactions.",
+    title: "You can stop us",
+    text: "Raise a hand and we stop. No explanation needed.",
   },
 ];
 
-export default function AboutPage() {
+export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
   return (
-    <div className="pb-16 pt-8">
-      <section className="section-padding">
-        <div className="container-narrow">
-          <div className="text-center mb-16">
-            <span className="text-sm font-medium text-primary uppercase tracking-wider">
-              About Us
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-heading font-bold mt-2 mb-4">
-              Our Story
-            </h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Founded in 2005, BrightSmile Dental has been dedicated to
-              providing exceptional dental care to our community.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-            {values.map((v) => (
-              <div
-                key={v.title}
-                className="glass-card p-8 rounded-2xl text-center"
-              >
-                <div className="w-14 h-14 rounded-xl bg-secondary flex items-center justify-center mx-auto mb-4">
-                  <v.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="font-heading font-semibold text-lg mb-2">
-                  {v.title}
-                </h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {v.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <DoctorIntro />
+    <>
+      <section className="page-top bg-gum pb-0!">
+        <h1 className="display-lg rise max-w-300">
+          Good dentistry should not feel like a test of courage.
+        </h1>
+        <div className="two-columns mt-14 items-end">
+          <p className="lead max-w-120 lg:pb-18">
+            Dr. Elara Matthews started BrightSmile in 2009, with one aim: care
+            that is easy to reach and free of fear. It is still how we decide
+            things.
+          </p>
+          <Image
+            src={teeth}
+            alt=""
+            priority
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="max-h-115 w-full object-contain object-bottom"
+          />
         </div>
       </section>
-    </div>
+      <section className="section">
+        <h2 className="headline">What that means when you visit</h2>
+        <div className="mt-10">
+          {PROMISES.map(({ title, text }) => (
+            <div key={title} className="two-columns gap-y-3! border-t border-line py-8">
+              <h3 className="text-3xl leading-tight font-semibold tracking-tight">{title}</h3>
+              <p className="lead text-mute">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      {doctors.length > 0 && (
+        <section className="section bg-foreground text-white">
+          <h2 className="headline">The people behind it</h2>
+          <ul className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {doctors.map((doctor) => (
+              <li key={doctor._id}>
+                <Link href="/specialist" className="group flex flex-col gap-4">
+                  <span className="relative aspect-4/5 overflow-hidden rounded-3xl bg-white/10">
+                    {doctor.image && (
+                      <Image
+                        src={doctor.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                        className="object-cover object-[50%_20%] transition-[scale] duration-700 ease-out-quint group-hover:scale-103"
+                      />
+                    )}
+                  </span>
+                  <span>
+                    <span className="subhead block">{doctor.name}</span>
+                    <span className="text-mist">{doctor.role}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <BookingBanner teeth={doctors.length > 0 ? "bg-foreground" : "bg-white"} />
+    </>
   );
 }

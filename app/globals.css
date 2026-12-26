@@ -2,10 +2,20 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./site.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-pale: #e3f0f6;
+  --color-sky: #cdebfc;
+  --color-gum: #f2a29b;
+  --color-line: #d3e1e9;
+  --color-line-strong: #b7ceda;
+  --color-mute: #476676;
+  --color-mist: #b9d2df;
+  --color-wine: #8a2c25;
+  --color-rose: #fbddda;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "DM Sans", sans-serif;
@@ -182,166 +192,4 @@
   50% {
     transform: translateY(-8px);
   }
-}
-
-/* Home page, navigation bar and footer */
-@layer components {
-  .landing {
-    font-family: var(--font-geist-sans), sans-serif;
-  }
-  .landing :is(h1, h2, h3, h4) {
-    font-family: inherit;
-    text-wrap: balance;
-  }
-  .landing :is(a, button):focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 3px;
-  }
-
-  .heading-1 { @apply text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-5xl min-[1400px]:text-6xl font-semibold tracking-tight; }
-  .heading-2 { @apply text-3xl min-[400px]:text-4xl lg:text-5xl font-semibold tracking-tight; }
-  .heading-3 { @apply text-3xl lg:text-4xl font-semibold tracking-tight; }
-  .heading-4 { @apply text-2xl lg:text-3xl font-semibold tracking-tight; }
-  .heading-5 { @apply text-2xl font-semibold; }
-  .heading-6 { @apply text-xl font-semibold; }
-  .title-1 { @apply text-xl font-medium; }
-  .title-2 { @apply text-lg font-medium; }
-  .title-3 { @apply text-base font-medium; }
-  .body-1 { @apply text-base font-semibold; }
-  .body-3 { @apply text-base; }
-  .body-4 { @apply text-sm font-semibold; }
-  .caption-2 { @apply text-sm; }
-
-  .landing-button {
-    @apply inline-flex min-h-12 items-center justify-center rounded-xl px-6 text-base font-semibold;
-    transition: scale 0.5s var(--ease-out-quint), background-color 0.3s;
-  }
-  .landing-button:hover { scale: 1.03; }
-  .landing-button:active { scale: 0.98; }
-  .landing-link {
-    @apply font-semibold underline decoration-2 underline-offset-4;
-    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-    transition: text-decoration-color 0.3s;
-  }
-  .landing-link:hover { text-decoration-color: currentColor; }
-
-  /* The hero text rises line by line while the teeth settle */
-  .hero-copy > *:not(h1),
-  .hero-copy h1 > span {
-    animation: landing-rise 1s var(--ease-out-quint) both;
-  }
-  .hero-copy h1 > span:nth-child(2) { animation-delay: 0.09s; }
-  .hero-copy > :nth-child(2) { animation-delay: 0.22s; }
-  .hero-copy > :nth-child(3) { animation-delay: 0.32s; }
-
-  .tagline > span {
-    opacity: 0.28;
-    transition: opacity 0.7s var(--ease-out-quint);
-  }
-  .tagline > span[data-lit] { opacity: 1; }
-
-  .phone-page {
-    @apply absolute inset-0 flex flex-col px-5 pt-10 pb-6;
-    transition: translate 0.7s var(--ease-out-quint), opacity 0.4s;
-  }
-  .phone-page-off { opacity: 0; }
-  .phone-page-off:first-child { translate: -30% 0; }
-  .phone-page-off:last-child { translate: 30% 0; }
-  .phone-counter { transition: transform 1s var(--ease-out-quint); }
-
-  .compare { --move: 0s; }
-  .compare[data-moving="true"] { --move: 1.6s; }
-  .compare-before {
-    clip-path: inset(0 calc(100% - var(--position)) 0 0);
-    transition: clip-path var(--move) var(--ease-out-quint);
-  }
-  .compare-line {
-    transform: translateX(var(--position));
-    transition: transform var(--move) var(--ease-out-quint);
-  }
-  .compare-input { touch-action: pan-y; }
-
-  .landing-fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 0.5s var(--ease-out-quint), opacity 0.3s;
-  }
-  .landing-fold > div { overflow: hidden; }
-  .landing-fold-open { grid-template-rows: 1fr; opacity: 1; }
-
-  .portrait {
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path 0s 0.8s;
-  }
-  .portrait img {
-    scale: 1.12;
-    transition: scale 1.2s var(--ease-out-quint);
-  }
-  .portrait-active {
-    z-index: 1;
-    clip-path: inset(0);
-    transition: clip-path 0.8s var(--ease-out-quint);
-  }
-  .portrait-active img { scale: 1; }
-
-  .story {
-    grid-area: 1 / 1;
-    opacity: 0;
-    translate: 0 24px;
-    transition: opacity 0.25s, translate 0s 0.25s;
-  }
-  .story-active {
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 0.6s 0.15s, translate 0.7s 0.15s var(--ease-out-quint);
-  }
-
-  .plus {
-    @apply relative size-5 shrink-0;
-    transition: rotate 0.5s var(--ease-out-quint);
-  }
-  .plus::before,
-  .plus::after {
-    content: "";
-    @apply absolute left-0 top-1/2 h-0.5 w-5 -translate-y-1/2 rounded-full bg-current;
-  }
-  .plus::after { rotate: 90deg; }
-  .plus-open { rotate: 45deg; }
-
-  .edge-tooth {
-    height: clamp(3rem, 9vw, 8rem);
-    border-radius: 0 0 42% 42% / 0 0 34% 34%;
-    translate: 0 -100%;
-    transition: translate 0.9s var(--ease-out-quint);
-  }
-  .edge-tooth-in { translate: 0 0; }
-
-  .menu-link {
-    opacity: 0;
-    translate: 0 24px;
-    transition: opacity 0.2s, translate 0.2s;
-  }
-  .menu-open .menu-link {
-    opacity: 1;
-    translate: 0 0;
-    transition: opacity 0.5s, translate 0.5s var(--ease-out-quint);
-    transition-delay: calc(var(--i) * 55ms);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .landing *,
-    .landing *::before,
-    .landing *::after {
-      animation-duration: 0.01ms !important;
-      animation-delay: 0s !important;
-      transition-duration: 0.01ms !important;
-      transition-delay: 0s !important;
-    }
-    .tagline > span { opacity: 1; }
-  }
-}
-
-@keyframes landing-rise {
-  from { opacity: 0; transform: translateY(32px); }
 }
