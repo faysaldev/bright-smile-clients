@@ -1,7 +1,7 @@
 @layer components {
   .story-stage, .story-still {
-    --open: 0;
     --along: 0;
+    --progress: 0;
     --margin: clamp(1.25rem, 5vw, 4.5rem);
     --rail: clamp(5rem, 12svh, 8rem);
     --head: 7.5rem;
@@ -13,8 +13,13 @@
   .story-panel {
     @apply absolute inset-0 bg-foreground;
     background-image: radial-gradient(ellipse at 74% 48%, #105857 0%, transparent 54%);
-    clip-path: circle(calc(var(--open) * 128%) at 74% 50%);
-    opacity: clamp(0, var(--open) * 2, 1);
+    clip-path: circle(0% at 74% 50%);
+    transition: clip-path .46s var(--ease-out-quint);
+  }
+  /* Finish the reveal between wheel ticks. Never leave the text half covered. */
+  .story-stage[data-touring=true] {
+    & .story-panel { clip-path: circle(125% at 74% 50%); }
+    & .story-orbit { opacity:0; scale:1.25; }
   }
   .story-orbit {
     position: absolute;
@@ -22,8 +27,7 @@
     top: 50.5%;
     width: min(49vw, 81svh);
     translate: -50% -50%;
-    opacity: clamp(0,1 - var(--open) * 1.8,1);
-    scale: calc(1 + var(--open) * 0.45);
+    transition:opacity .24s, scale .44s var(--ease-out-quint);
     & svg { overflow: visible; }
     & ellipse { stroke: rgb(0 139 131 / 32%); }
     & circle { fill: #fff; stroke: var(--color-lagoon); stroke-width: 1.6; }
@@ -36,10 +40,10 @@
       filter: blur(10px);
     }
   }
-  .story-hero { @apply absolute inset-0; }
-  .story-hero > * {
-    opacity: clamp(0,1.33 - var(--open) * 2.65,1);
-    translate: 0 calc(var(--open) * -6rem);
+  .story-hero {
+    @apply absolute inset-0;
+    transition: opacity .24s .12s, translate .4s var(--ease-out-quint);
+    &[inert] { opacity:0; translate:0 -1.5rem; transition-delay:0s; }
   }
   .story-copy {
     position: absolute;
@@ -128,24 +132,30 @@
   }
   .story-treatments {
     @apply absolute inset-x-0 bottom-20 text-white;
-    opacity: clamp(0, var(--open) * 3.8 - 2.12, 1);
+    transition:opacity .22s .1s;
+    &[inert] { opacity:0; transition-delay:0s; }
   }
   .story-title {
     @apply mb-5 flex items-center gap-5 text-sm font-medium text-seafoam tabular-nums lg:mb-8 lg:text-base;
     & span { @apply flex items-center gap-5; }
-    & span::after { content: ""; @apply h-px w-14 bg-seafoam/50; }
+    & span::after {
+      content: "";
+      @apply h-0.5 w-14 rounded-full bg-seafoam/25;
+      background-image:linear-gradient(var(--color-seafoam),var(--color-seafoam));
+      background-repeat:no-repeat;
+      background-size:calc(var(--progress) * 100%) 100%;
+    }
   }
   .story-treatment {
     @apply flex max-w-140 flex-col items-start gap-4 lg:gap-6;
     grid-area: 1 / 1;
-    transition: opacity 0.35s, translate 0.65s var(--ease-out-quint), visibility 0.35s;
+    transition: opacity .18s, translate .38s var(--ease-out-quint), visibility .18s;
     & h3 { font-size: min(4.85vw, 9svh, 5rem); }
-    & h3, & .story-summary { transition: translate .8s var(--ease-out-quint); }
-    & .story-summary { @apply text-white/85; }
+    & .story-summary { @apply text-white/85; transition: translate .4s var(--ease-out-quint); }
   }
-  .story-treatment[data-state="active"] { transition-delay: .12s; }
-  .story-treatment[data-state="before"] { @apply invisible opacity-0; translate: 0 -3rem; }
-  .story-treatment[data-state="after"] { @apply invisible opacity-0; translate: 0 3rem; }
+  .story-treatment[data-state="active"] { transition-delay: .05s; }
+  .story-treatment[data-state="before"] { @apply invisible opacity-0; translate: 0 -1.25rem; }
+  .story-treatment[data-state="after"] { @apply invisible opacity-0; translate: 0 1.25rem; }
   .story-treatment[data-state="after"] .story-summary { translate:0 2rem; }
   .story-controls {
     @apply mt-8 flex items-center gap-2;
@@ -156,7 +166,8 @@
   .story-smile {
     @apply absolute inset-x-6 bottom-2;
     aspect-ratio: 1000 / 120;
-    opacity: clamp(0, var(--open) * 5 - 4, 1);
+    transition:opacity .28s .1s;
+    &[inert] { opacity:0; transition-delay:0s; }
     & path { stroke: rgb(255 255 255 / 0.28); stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
     & .story-smile-done {
       stroke: var(--color-seafoam);

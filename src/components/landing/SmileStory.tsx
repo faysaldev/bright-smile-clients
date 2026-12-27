@@ -20,8 +20,11 @@ interface Props {
   stories: PublicTestimonial[];
 }
 
-// Measured in screens of scrolling: the opening, then one for each treatment
-const OPENING = 0.6;
+// The intro uses a fraction of a treatment. Read the actual sticky travel
+// so wheel, touch, keyboard, scrollbar and jump buttons share one timeline.
+const OPENING = 0.4;
+const stepSize = (height: number, stage: HTMLElement, count: number) =>
+  (height - stage.clientHeight) / (OPENING + count);
 
 const menuNames: Record<string, string> = {
   "teeth-whitening": "Teeth whitening",
@@ -32,7 +35,6 @@ const menuNames: Record<string, string> = {
 const menuName = (service: PublicService) => menuNames[service.slug] ?? service.title;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 const getTreatmentView = ({ slug, title }: PublicService) => getView(`${slug} ${title}`);
 
 /** Where the teeth sit in the opening, and beside the treatment text. */
@@ -54,12 +56,12 @@ const getPlaces = ({ width, ratio }: CanvasSize) =>
 export default function SmileStory({ treatments, stories }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const scene = useRef<TeethFrame & { open: number }>({ view: "hero", progress: 0, open: 0 });
+  const scene = useRef<TeethFrame & { index: number }>({ index: -1, view: "hero", progress: 0 });
   const rotation = useRef(0);
   const drag = useRef({ x: 0, angle: 0 });
   const [active, setActive] = useState(-1);
   const count = treatments.length;
-  const screens = count ? 1 + OPENING + count + 0.1 : 1;
+  const travel = count ? OPENING + count : 0;
   // Reduced motion and very small windows get the same content without the pinning
   const isStill = useMediaQuery(
     "(prefers-reduced-motion: reduce), (max-height: 539px), (max-width: 1023px) and (max-height: 639px), (max-width: 359px)",
@@ -68,23 +70,25 @@ export default function SmileStory({ treatments, stories }: Props) {
   const onScroll = useCallback(
     (rect: DOMRect) => {
       const stage = stageRef.current;
-      if (!stage?.clientHeight) return;
-      const offset = -rect.top / stage.clientHeight;
-      const open = clamp(offset / OPENING);
+      if (!stage) return;
+      const size = stepSize(rect.height, stage, treatments.length);
+      if (size <= 0) return;
+      const offset = -rect.top / size;
       const place = offset - OPENING;
-      const index =
-        open < 0.56 ? -1 : Math.min(treatments.length - 1, Math.max(0, Math.floor(place)));
+      const index = place < 0 ? -1 : Math.min(treatments.length - 1, Math.floor(place));
+      const progress = index < 0 ? clamp(offset / OPENING) : clamp(place - index);
+      const previous = scene.current;
+      if (previous.progress === progress && previous.index === index) return;
 
-      stage.style.setProperty("--open", open.toFixed(4));
-      // The dot rides along the smile from the first treatment to the last
-      const along = clamp((place - 0.55) / Math.max(1, treatments.length - 1));
+      const along = clamp((place - 0.5) / Math.max(1, treatments.length - 1));
       stage.style.setProperty("--along", along.toFixed(4));
+      stage.style.setProperty("--progress", progress.toFixed(4));
       scene.current = {
-        open,
+        index,
         view: index < 0 ? "hero" : getTreatmentView(treatments[index]),
-        progress: index < 0 ? open : clamp((place - index) / 0.85),
+        progress,
       };
-      setActive(index);
+      if (previous.index !== index) setActive(index);
     },
     [treatments],
   );
@@ -92,16 +96,12 @@ export default function SmileStory({ treatments, stories }: Props) {
 
   const getFrame = useCallback(() => ({
     ...scene.current,
-    rotation: rotation.current * (1 - scene.current.open),
+    rotation: scene.current.index < 0 ? rotation.current * (1 - scene.current.progress) : 0,
   }), []);
   const getLayout = useCallback((size: CanvasSize) => {
     const [hero, treatment] = getPlaces(size);
-    const { open } = scene.current;
-    return {
-      x: mix(hero.x, treatment.x, open),
-      y: mix(hero.y, treatment.y, open),
-      scale: mix(hero.scale, treatment.scale, open),
-    };
+    // Let the damped camera finish the move even when scrolling stops.
+    return scene.current.index < 0 ? hero : treatment;
   }, []);
 
   const goTo = (index: number) => {
@@ -112,9 +112,11 @@ export default function SmileStory({ treatments, stories }: Props) {
     const section = sectionRef.current;
     const stage = stageRef.current;
     if (!section || !stage) return;
-    const top = section.getBoundingClientRect().top + window.scrollY;
+    const rect = section.getBoundingClientRect();
+    const top = rect.top + window.scrollY;
+    const size = stepSize(rect.height, stage, treatments.length);
     window.scrollTo({
-      top: top + (index < 0 ? 0 : OPENING + index + 0.55) * stage.clientHeight,
+      top: top + (index < 0 ? 0 : OPENING + index + 0.5) * size,
       behavior: "smooth",
     });
   };
@@ -126,9 +128,9 @@ export default function SmileStory({ treatments, stories }: Props) {
       aria-label="Dental care and treatments"
       ref={sectionRef}
       className="relative"
-      style={{ height: `${screens * 100}svh` }}
+      style={{ height: `calc(100svh + ${travel} * clamp(280px, 52svh, 520px))` }}
     >
-      <div ref={stageRef} className="story-stage">
+      <div ref={stageRef} className="story-stage" data-touring={active >= 0}>
         <div className="story-panel" />
         <SmileOrbit />
         <TeethScene

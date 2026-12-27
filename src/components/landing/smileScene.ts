@@ -340,6 +340,16 @@ export const createSmileScene = (
   let startedAt: number | null = null;
   let previousTime = 0;
   let isFirstLayout = true;
+  let slowFrames = 0;
+  let quality = 1;
+
+  // Limit the cost of the transparent, antialiased canvas on high-DPI
+  // screens. Keep the camera in CSS pixels at every render resolution.
+  const resizeBuffer = () => {
+    const { width, height } = size;
+    const ratio = Math.min(window.devicePixelRatio, 1.5, Math.sqrt(1_600_000 / (width * height)));
+    renderer.setDrawingBufferSize(width, height, ratio * quality);
+  };
 
   const applyTooth = (tooth: Tooth, elapsed: number) => {
     const { place, group, material, isUpper } = tooth;
@@ -386,10 +396,20 @@ export const createSmileScene = (
   const render = (time: number) => {
     startedAt ??= time;
     const elapsed = (time - startedAt) / 1000;
-    const delta = Math.min(0.05, (time - previousTime) / 1000);
+    const interval = time - previousTime;
+    // Ignore pauses between interactions. Only scale down after sustained
+    // slow frames, and never resize back and forth during a gesture.
+    if (quality === 1 && !still) {
+      slowFrames = interval > 36 && interval < 250 ? slowFrames + 1 : 0;
+      if (slowFrames >= 5) {
+        quality = 0.72;
+        resizeBuffer();
+      }
+    }
+    const delta = Math.min(0.1, interval / 1000);
     previousTime = time;
     // Frame rate independent smoothing
-    const ease = still ? 1 : 1 - Math.exp(-delta * 5.5);
+    const ease = still ? 1 : 1 - Math.exp(-delta * 8);
 
     for (const key of Object.keys(pose) as (keyof Pose)[]) {
       pose[key] += (target[key] - pose[key]) * ease;
@@ -461,9 +481,9 @@ export const createSmileScene = (
     },
     setLayout: (next) => Object.assign(layout, next),
     resize: (width, height) => {
+      if (!width || !height || (size.width === width && size.height === height)) return;
       size = { width, height };
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 2));
-      renderer.setSize(width, height, false);
+      resizeBuffer();
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     },

@@ -70,7 +70,7 @@ The project leverages a cutting-edge stack to ensure speed, scalability, and mai
 - **Framework**: [Next.js 16 (App Router)](https://nextjs.org/) for optimized server-side rendering and routing.
 - **State Management**: [Redux Toolkit](https://redux-toolkit.js.org/) with `Redux-Persist` for robust auth and booking state management.
 - **Styling**: [Tailwind CSS V4](https://tailwindcss.com/) + `tw-animate-css` for a utility-first, highly performant design system.
-- **Animations**: [GSAP](https://gsap.com/) for micro-animations and [Lenis](https://github.com/darkroomengineering/lenis) for premium smooth scrolling.
+- **Motion** uses native browser scrolling, CSS transitions, and scroll-linked Three.js treatment previews.
 - **UI Components**: [Shadcn UI](https://ui.shadcn.com/) and [Lucide React](https://lucide.dev/) for consistent, accessible interfaces.
 - **Form Handling**: Integrated validation with clear user feedback via [Sonner](https://sonner.stevenberard.com/) toasts.
 

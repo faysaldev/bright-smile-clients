@@ -39,7 +39,10 @@ export default function ServicesPage({ services }: { services: PublicService[] }
                   <li key={service._id}>
                     <Link
                       href={`/services/${service.slug}`}
-                      onMouseEnter={() => setActive(index)}
+                      onPointerMove={(event) => {
+                        // A stationary cursor can enter a different row while the page scrolls.
+                        if (!selected && event.pointerType === "mouse") setActive(index);
+                      }}
                       onFocus={() => setActive(index)}
                       className="group flex items-start lg:items-center gap-3 py-4 sm:gap-5 lg:py-5"
                     >
@@ -62,9 +65,14 @@ export default function ServicesPage({ services }: { services: PublicService[] }
             </ul>
             <div className="hidden self-center lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block">
               {showModel ? <TreatmentScene name={preview.slug + " " + preview.title} /> : <div className="model-stage" />}
-              <div key={preview._id} className="rise mx-auto mt-7 max-w-110 text-center">
-                <p className="text-xl font-medium tracking-tight">{preview.title}</p>
-                <p className="mt-2 text-mute">{getSummary(preview.description)}</p>
+              <div className="mx-auto mt-7 grid max-w-110 text-center">
+                {services.map((service) => (
+                  <div key={service._id} aria-hidden={service !== preview}
+                    className="col-start-1 row-start-1 transition-[opacity,translate] duration-300 ease-out-quint aria-hidden:translate-y-2 aria-hidden:opacity-0 aria-hidden:pointer-events-none">
+                    <p className="text-xl font-medium tracking-tight">{service.title}</p>
+                    <p className="mt-2 text-mute">{getSummary(service.description)}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </>

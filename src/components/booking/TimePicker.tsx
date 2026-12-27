@@ -53,7 +53,7 @@ export default function TimePicker({
   const firstDay = addDays(new Date(), page * DAYS_SHOWN);
 
   return (
-    <div className="rise flex flex-col gap-6">
+    <div className="booking-time flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -71,7 +71,7 @@ export default function TimePicker({
           Later days
         </button>
       </div>
-      <div role="group" aria-label="Day" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      <div key={page} role="group" aria-label="Day" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
         {Array.from({ length: DAYS_SHOWN }, (_, index) => {
           const item = addDays(firstDay, index);
           const value = toDayString(item);
@@ -86,7 +86,7 @@ export default function TimePicker({
               aria-label={`${formatAppointmentDay(value)}${isClosed ? ", closed" : ""}`}
               onClick={() => onChange(value, "")}
               className={cn(
-                "min-h-21 rounded-[14px] transition-colors duration-300 disabled:cursor-not-allowed",
+                "min-h-21 rounded-[14px] disabled:cursor-not-allowed",
                 isChosen
                   ? "bg-accent text-white"
                   : isClosed
@@ -123,7 +123,7 @@ export default function TimePicker({
                 No free time is left on this day. Choose another day.
               </p>
             ) : (
-              <div className="mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
+              <div key={day} className="booking-slots mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
                 {currentData
                   ? allSlots.map((slot) => {
                       const isFull = !openSlots.includes(slot);
@@ -136,7 +136,7 @@ export default function TimePicker({
                           aria-label={isFull ? `${slot}, not free` : slot}
                           onClick={() => onChange(day!, slot)}
                           className={cn(
-                            "min-h-12 rounded-full font-semibold transition-colors duration-300 disabled:cursor-not-allowed",
+                            "min-h-12 rounded-full font-semibold disabled:cursor-not-allowed",
                             slot === timeSlot
                               ? "bg-accent text-white"
                               : isFull

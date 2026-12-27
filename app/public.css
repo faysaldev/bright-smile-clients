@@ -107,14 +107,67 @@
 @keyframes reading { from { scale:0 1; } to { scale:1 1; } }
 
 @layer components {
+  .booking-page {
+    overflow-anchor: none;
+    & .page-title > span { animation:booking-value .36s var(--ease-out-quint); }
+    & [aria-current="step"] { @apply font-semibold text-accent; }
+    & .booking-paper { animation:booking-value .4s var(--ease-out-quint); }
+    & .booking-value { animation:booking-value .28s var(--ease-out-quint); }
+    & .booking-next {
+      transition:opacity .2s, background-color .2s, scale .18s;
+      & svg { transition:translate .24s var(--ease-out-quint); }
+      &:enabled:hover svg { translate:3px 0; }
+    }
+  }
+  .booking-transition {
+    min-width:0;
+    overflow:clip;
+    overflow-clip-margin:8px;
+  }
+  .booking-track {
+    @apply block h-1.5 overflow-hidden rounded-full bg-line;
+    &::before {
+      content:"";
+      @apply block size-full rounded-full bg-accent;
+      transform-origin:left;
+      transform:scaleX(0);
+      transition:transform .36s var(--ease-out-quint);
+    }
+    &[data-filled=true]::before { transform:scaleX(1); }
+  }
   .booking-choice {
+    transition:background-color .2s, border-color .2s, box-shadow .2s, scale .17s;
+    &:active { scale:.99; }
+    & img { transition:scale .4s var(--ease-out-quint); }
+    @media (hover:hover) {
+      &:hover img { scale:1.035; }
+    }
     & .choice-tick {
       @apply grid size-6 shrink-0 place-items-center rounded-full border border-mute/70 bg-white text-transparent transition-colors;
     }
+    & .choice-tick svg {
+      scale:.5;
+      opacity:0;
+      transition:scale .25s cubic-bezier(.2,1.65,.4,1), opacity .14s;
+    }
     &[aria-pressed=true] {
       @apply bg-pale/60 ring-1 ring-accent;
+      & .choice-tick svg { opacity:1; scale:1; }
       & .choice-tick { @apply border-accent bg-accent text-white; }
     }
   }
+  .booking-time {
+    & button { transition: color .18s, background-color .18s, scale .18s; }
+    & button:enabled:active { scale:.96; }
+    & [aria-label="Day"], & .booking-slots { animation:booking-value .24s var(--ease-out-quint); }
+  }
+  .booking-success {
+    & .drop { animation:site-drop .55s cubic-bezier(.22,1.12,.36,1) both; }
+    & > :not(:first-child) { animation:booking-value .38s .12s var(--ease-out-quint) backwards; }
+  }
   [aria-label="Dentist"] .choice-tick { @apply absolute top-3 right-3; }
+}
+
+@keyframes booking-value {
+  from { opacity:0; transform:translateY(9px); }
 }

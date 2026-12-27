@@ -51,9 +51,11 @@ export default function TeethScene({
     let isVisible = false;
     let isStopped = false;
     let lastInput = 0;
+    let startedAt: number | undefined;
     // Only render continuously during movement or playback. Give
     // the damped camera and the delayed teeth time to settle after input.
     const wake = () => {
+      if (!isVisible || document.hidden) return;
       lastInput = performance.now();
       schedule();
     };
@@ -62,16 +64,17 @@ export default function TeethScene({
 
     const draw = (time: number) => {
       frame = 0;
+      if (!scene || !isVisible || document.hidden) return;
       const { clientWidth: width, clientHeight: height } = canvas;
-      // The canvas has no size for a moment while the page is being left
-      if (!scene || !isVisible || document.hidden || !height) return;
+      if (!width || !height) return;
 
       const { view, progress, rotation, playing } = getFrame(time);
       scene.setTarget(view, reducedMotion ? 0.72 : progress, rotation);
       scene.setLayout(getLayout({ width, ratio: width / height }));
       scene.render(time);
       if (playing) lastInput = time;
-      if (!reducedMotion && time - lastInput < 2100) schedule();
+      startedAt ??= time;
+      if (!reducedMotion && (time - startedAt < 2000 || time - lastInput < 1200)) schedule();
     };
     const schedule = () => {
       if (!frame && !isStopped) frame = requestAnimationFrame(draw);
@@ -82,6 +85,7 @@ export default function TeethScene({
       wake();
     };
     const onPointer = (event: PointerEvent) => {
+      if (!isVisible) return;
       if (event.pointerType !== "mouse") {
         if (scrollDriven) wake();
         return;
