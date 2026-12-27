@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus, Star } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
@@ -38,7 +39,7 @@ export default function StoriesPage() {
           onClick={() => setEditing("new")}
           className="site-button site-button-sm bg-accent text-white"
         >
-          Add story
+          <Plus size={18} aria-hidden="true" /> Add story
         </button>
       </PageHeader>
       {!stories?.length ? (
@@ -54,10 +55,16 @@ export default function StoriesPage() {
             const isHidden = status === "inactive";
             return (
               <li key={_id} className="admin-panel flex flex-col gap-5 p-6">
+                {Number.isFinite(story.rating) && (
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+                    <Star size={18} fill="currentColor" aria-hidden="true" />
+                    {story.rating} <span className="sr-only">out of</span><span aria-hidden="true">/</span> 5
+                  </p>
+                )}
                 <blockquote className="line-clamp-6 text-lg leading-snug">“{text}”</blockquote>
                 <div className="mt-auto flex items-center gap-3">
                   {avatar && (
-                    <Image src={avatar} alt="" width={48} height={48} className="size-12 rounded-xl object-cover" />
+                    <Image src={avatar} alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
                   )}
                   <p className="min-w-0">
                     <strong className="block font-semibold">{name}</strong>

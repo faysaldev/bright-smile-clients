@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock3, Hospital } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import FormError from "@/src/components/admin/FormError";
@@ -51,6 +52,7 @@ export default function ClinicSettingsForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <SettingsSection
+        icon={Hospital}
         title="Clinic details"
         text="Shown at the bottom of every page of the website, on the contact page and on the booking PDF."
       >
@@ -90,6 +92,7 @@ export default function ClinicSettingsForm() {
         </div>
       </SettingsSection>
       <SettingsSection
+        icon={Clock3}
         title="Opening hours"
         text="Patients read these on the website. The times they can book come from the schedule of each doctor."
       >

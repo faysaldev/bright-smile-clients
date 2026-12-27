@@ -1,5 +1,6 @@
 "use client";
 
+import { CalendarOff } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import FormError from "@/src/components/admin/FormError";
@@ -147,7 +148,7 @@ export default function ScheduleForm({
       onSubmit={handleSubmit}
       className={cn("grid items-start gap-5", isWide && "xl:grid-cols-[minmax(0,1fr)_24rem]")}
     >
-      <fieldset className={cn(panel, isWide && "py-2")}>
+      <fieldset className={cn(panel, isWide && "px-4 py-2 sm:px-6")}>
         <legend className="sr-only">Working days</legend>
         {days.map(({ day, isOn, startTime, endTime }) => (
           <div
@@ -164,7 +165,7 @@ export default function ScheduleForm({
               {WEEKDAYS[day]}
             </label>
             {isOn ? (
-              <span className="flex items-center gap-2">
+              <span className="flex max-w-full items-center gap-1 whitespace-nowrap sm:gap-2">
                 <TimeSelect
                   label={`${WEEKDAYS[day]} starts at`}
                   value={startTime}
@@ -178,14 +179,14 @@ export default function ScheduleForm({
                 />
               </span>
             ) : (
-              <span className="text-mute">Day off</span>
+              <span className="chip bg-sand text-mute">Day off</span>
             )}
           </div>
         ))}
       </fieldset>
       <div className="flex flex-col gap-5">
         <section className={cn(panel, "flex flex-col gap-4")}>
-          <h2 className="admin-heading">Days away</h2>
+          <h2 className="admin-heading flex items-center gap-2"><CalendarOff aria-hidden="true" size={21} className="text-accent" /> Days away</h2>
           {holidays.length > 0 && (
             <ul>
               {holidays.map((day) => (

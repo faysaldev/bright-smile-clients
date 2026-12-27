@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 
 /** Buttons that narrow a list, with a search field on the right. */
@@ -19,7 +20,7 @@ export default function Filters<T extends string>({
   searchLabel: string;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="staff-filters">
       <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <button
@@ -36,14 +37,27 @@ export default function Filters<T extends string>({
           </button>
         ))}
       </div>
+      <AdminSearch label={searchLabel} value={search} onChange={onSearch} />
+    </div>
+  );
+}
+
+export function AdminSearch({ label, value, onChange }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="admin-search">
+      <Search size={18} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-mute" />
       <input
         type="search"
-        aria-label={searchLabel}
-        placeholder={searchLabel}
-        value={search}
-        onChange={(event) => onSearch(event.target.value)}
-        className="field w-full sm:w-75"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="field"
       />
-    </div>
+    </label>
   );
 }

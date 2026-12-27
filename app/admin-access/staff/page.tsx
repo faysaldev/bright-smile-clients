@@ -1,5 +1,7 @@
 "use client";
 
+import PersonCell from "@/src/components/admin/PersonCell";
+import { UserRoundPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import Chip from "@/src/components/admin/Chip";
@@ -39,7 +41,7 @@ export default function StaffPage() {
           onClick={() => setIsAdding(true)}
           className="site-button site-button-sm bg-accent text-white"
         >
-          Add staff
+          <UserRoundPlus size={18} aria-hidden="true" /> Add staff
         </button>
       </PageHeader>
       {!staff?.length ? (
@@ -65,8 +67,10 @@ export default function StaffPage() {
               {staff.map((member) => (
                 <tr key={member._id}>
                   <td>
-                    <strong className="block font-semibold">{member.name}</strong>
-                    <span className="text-sm text-mute">{member.email}</span>
+                    <PersonCell name={member.name}>
+                      <strong className="block font-semibold">{member.name}</strong>
+                      <span className="text-sm text-mute">{member.email}</span>
+                    </PersonCell>
                   </td>
                   <td>{ROLE_LABELS[member.role]}</td>
                   <td>

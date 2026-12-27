@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useId, useLayoutEffect, useRef } from "react";
 
 /**
@@ -38,12 +39,12 @@ export default function Drawer({
       className={isCentered ? "drawer drawer-centered" : "drawer"}
     >
       <div className="flex min-h-full flex-col gap-6 p-[clamp(1.25rem,3vw,2rem)]">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id={titleId} className="text-2xl font-semibold tracking-tight">{title}</h2>
-          <button type="button" onClick={onClose} className="site-button site-button-sm bg-pale">
-            Close
+        <header className="flex items-center justify-between gap-4">
+          <h2 id={titleId} className="admin-heading text-[1.7rem]">{title}</h2>
+          <button type="button" onClick={onClose} className="site-button size-11 bg-white p-0" aria-label="Close">
+            <X size={19} aria-hidden="true" />
           </button>
-        </div>
+        </header>
         {children}
       </div>
     </dialog>

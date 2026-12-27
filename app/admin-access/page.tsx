@@ -1,6 +1,12 @@
 "use client";
 
+import PersonCell from "@/src/components/admin/PersonCell";
 import { useState } from "react";
+import Image from "next/image";
+import {
+  ArrowUpRight, CalendarDays, CalendarPlus, ChartNoAxesColumn, Check,
+  CircleDollarSign, Inbox, Mail, Star, UserRound, UserRoundPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import AddBookingForm from "@/src/components/admin/AddBookingForm";
@@ -17,7 +23,6 @@ import { useGetAllDoctorsQuery } from "@/src/redux/features/doctors/doctorsApi";
 import { useGetQueueQuery } from "@/src/redux/features/queue/queueApi";
 import type { Booking, Dashboard } from "@/src/lib/adminTypes";
 import { formatAppointmentWeekday } from "@/src/lib/appointmentDate";
-import { WEEKDAYS } from "@/src/lib/doctorSchedule";
 import { getErrorMessage } from "@/src/lib/errorMessage";
 import { getQueueTeeth } from "@/src/lib/queueTeeth";
 
@@ -33,32 +38,32 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`${WEEKDAYS[new Date().getDay()]} at the clinic`}>
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className="site-button site-button-sm bg-accent text-white"
-        >
-          Add booking
+      <PageHeader title="Clinic overview" subtitle={new Date().toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric",
+      })}>
+        <button type="button" onClick={() => setIsAdding(true)}
+          className="site-button bg-accent text-white">
+          <CalendarPlus aria-hidden="true" /> Add booking
         </button>
       </PageHeader>
-      <div className="flex flex-col gap-5">
+      <div className="overview">
+        {data && <Stats stats={data.stats} />}
         <Queues />
         {data ? (
           <>
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="overview-pair grid items-start xl:grid-cols-2 xl:items-stretch">
               <NeedsAnswer unconfirmed={data.unconfirmed} />
-              <section aria-labelledby="week" className="admin-panel flex flex-col gap-6 p-6">
-                <h2 id="week" className="admin-heading">Patients seen this week</h2>
+              <section aria-labelledby="week" className="admin-panel flex w-full flex-col gap-6 p-5 sm:p-6">
+                <h2 id="week" className="admin-heading flex items-center gap-3">
+                  <ChartNoAxesColumn className="text-accent" size={22} aria-hidden="true" />
+                  Patients seen this week
+                </h2>
                 <WeekChart week={data.week} />
               </section>
             </div>
-            <Stats stats={data.stats} />
             <NextBookings bookings={data.nextBookings} />
           </>
-        ) : (
-          <ListState isError={isError} onRetry={refetch} />
-        )}
+        ) : <ListState isError={isError} onRetry={refetch} />}
       </div>
       {isAdding && (
         <Drawer title="Add a booking" onClose={() => setIsAdding(false)}>
@@ -73,23 +78,28 @@ function Queues() {
   const { data: doctors } = useGetAllDoctorsQuery();
   if (!doctors?.length) return null;
   return (
-    <section aria-label="The queues now" className="rounded-3xl bg-foam p-[clamp(1.25rem,3vw,2rem)]">
-      <div className="grid gap-8 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
-        {doctors.map(({ _id, name }) => (
-          <DoctorQueue key={_id} doctorId={_id} name={name} />
+    <section aria-label="The queues now" className="queue-overview lagoon-deep">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="admin-heading flex items-center gap-3">
+          <span className="queue-signal" aria-hidden="true" />Live queue
+        </h2>
+        <Link href="/admin-access/queue" className="site-button site-button-sm bg-seafoam text-foreground">
+          Open live queue <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="grid gap-6 sm:grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
+        {doctors.map(({ _id, name, image }) => (
+          <DoctorQueue key={_id} doctorId={_id} name={name} image={image} />
         ))}
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[15px]">Teal is with the doctor, white is waiting, dashed has not arrived.</p>
-        <Link href="/admin-access/queue" className="site-button site-button-sm bg-foreground text-white">
-          Open live queue
-        </Link>
+      <div className="queue-key">
+        <span>With doctor</span><span>Waiting</span><span>Not here yet</span><span>Done</span>
       </div>
     </section>
   );
 }
 
-function DoctorQueue({ doctorId, name }: { doctorId: string; name: string }) {
+function DoctorQueue({ doctorId, name, image }: { doctorId: string; name: string; image?: string }) {
   const { data: queue, isError } = useGetQueueQuery(doctorId, {
     pollingInterval: 15000,
     refetchOnMountOrArgChange: true,
@@ -99,22 +109,27 @@ function DoctorQueue({ doctorId, name }: { doctorId: string; name: string }) {
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="truncate text-lg font-semibold tracking-tight">{name}</h2>
-        <p className={isLate ? "shrink-0 text-sm font-semibold text-wine" : "shrink-0 text-sm text-mute"}>
-          {isLate
-            ? `${queue.delayMinutes} minutes late`
-            : queue && (queue.isWorkingDay ? "On time" : "Day off")}
-        </p>
+      <div className="mb-3 flex items-center gap-3">
+        <div className="staff-avatar relative overflow-hidden bg-foam">
+          {image ? <Image src={image} alt="" fill sizes="40px" className="object-cover object-top" />
+            : <UserRound size={19} aria-hidden="true" />}
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-medium tracking-tight">{name}</h3>
+          <p className={isLate ? "text-sm text-amber" : "text-sm text-mist"}>
+            {isError ? "Connection lost" : isLate ? `${queue.delayMinutes} minutes late`
+              : queue ? (queue.isWorkingDay ? "On time" : "Day off") : "Loading…"}
+          </p>
+        </div>
       </div>
       <QueueTeeth
         label={`The queue of ${name}`}
-        className="h-21 [--tooth:2.9rem]"
+        className="h-19 [--tooth:2.45rem]"
         teeth={queue ? getQueueTeeth(queue, 8) : []}
-        fill={patients ? 0 : 7}
+        fill={8}
       />
       {(isError || patients === 0) && (
-        <p className="text-sm text-mute">
+        <p className="text-sm text-mist">
           {isError ? "This queue did not load." : "No patients today."}
         </p>
       )}
@@ -137,10 +152,13 @@ function NeedsAnswer({ unconfirmed }: { unconfirmed: Booking[] }) {
   };
 
   return (
-    <section aria-labelledby="needs-answer" className="admin-panel p-6">
-      <h2 id="needs-answer" className="admin-heading">Needs an answer</h2>
+    <section aria-labelledby="needs-answer" className="admin-panel p-5 sm:p-6">
+      <h2 id="needs-answer" className="admin-heading flex items-center gap-3">
+        <Inbox size={22} className="text-accent" aria-hidden="true" />Needs an answer
+        <span className="chip bg-pale text-accent">{unconfirmed.length + open.length}</span>
+      </h2>
       {!unconfirmed.length && !open.length ? (
-        <p className="mt-3 text-mute">Every booking is confirmed and every message is answered.</p>
+        <p className="mt-6 flex items-start gap-3 text-mute"><Check size={20} className="shrink-0 text-accent" aria-hidden="true" />Every booking is confirmed and every message is answered.</p>
       ) : (
         <ul className="mt-3">
           {unconfirmed.slice(0, 3).map((booking) => (
@@ -161,7 +179,7 @@ function NeedsAnswer({ unconfirmed }: { unconfirmed: Booking[] }) {
             </AnswerRow>
           ))}
           {open.slice(0, 2).map(({ _id, name, subject }) => (
-            <AnswerRow key={_id} name={name} detail={subject}>
+            <AnswerRow isMessage key={_id} name={name} detail={subject}>
               <Link
                 href={`/admin-access/contact?message=${_id}`}
                 aria-label={`Read and answer the message from ${name}`}
@@ -178,19 +196,24 @@ function NeedsAnswer({ unconfirmed }: { unconfirmed: Booking[] }) {
 }
 
 function AnswerRow({
+  isMessage,
   name,
   detail,
   children,
 }: {
+  isMessage?: boolean;
   name: string;
   detail: string;
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center justify-between gap-4 border-t border-line py-3.5">
-      <p className="min-w-0">
-        <strong className="block truncate font-semibold">{name}</strong>
-        <span className="block truncate text-sm text-mute">{detail}</span>
+    <li className="flex flex-wrap items-center gap-3 border-t border-line py-3 last:pb-0">
+      <span className="staff-avatar hidden bg-pale sm:grid">
+        {isMessage ? <Mail size={18} aria-label="Message" /> : <CalendarDays size={18} aria-label="Booking" />}
+      </span>
+      <p className="min-w-0 flex-1 basis-30">
+        <strong className="block font-medium">{name}</strong>
+        <span className="block text-sm text-mute">{detail}</span>
       </p>
       {children}
     </li>
@@ -199,24 +222,22 @@ function AnswerRow({
 
 function Stats({ stats }: { stats: Dashboard["stats"] }) {
   const items = [
-    ["Bookings this month", stats.bookings],
-    ["New patients this month", stats.newPatients],
-    ["Estimated income this month", `$${stats.estimatedIncome.toLocaleString("en-US")}`],
-    ["Average rating", stats.averageRating ?? "None yet"],
+    { label: "Bookings this month", value: stats.bookings, icon: CalendarDays },
+    { label: "New patients this month", value: stats.newPatients, icon: UserRoundPlus },
+    { label: "Est. income this month", value: `$${stats.estimatedIncome.toLocaleString("en-US")}`, icon: CircleDollarSign },
+    { label: "Average rating", value: stats.averageRating ?? "None yet", icon: Star },
   ];
   return (
-    <section aria-label="This month" className="admin-panel p-6">
-      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-        {items.map(([label, value]) => (
-          <div key={label} className="flex flex-col justify-between">
-            <dt className="text-sm text-mute">{label}</dt>
-            <dd className="mt-1 text-[1.75rem] leading-9 font-semibold tracking-tight">{value}</dd>
+    <section aria-label="This month">
+      <dl className="overview-stats admin-panel">
+        {items.map(({ label, value, icon: Icon }) => (
+          <div key={label}>
+            <dt><Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm text-mute">
-        Income counts the lowest price of each completed visit.
-      </p>
+      <p className="mt-2 px-1 text-xs text-mute">Income counts the lowest price of each completed visit.</p>
     </section>
   );
 }
@@ -224,7 +245,10 @@ function Stats({ stats }: { stats: Dashboard["stats"] }) {
 function NextBookings({ bookings }: { bookings: Booking[] }) {
   return (
     <section aria-labelledby="next-bookings" className="mt-2">
-      <h2 id="next-bookings" className="admin-heading mb-3">Next bookings</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="next-bookings" className="admin-heading">Next bookings</h2>
+        <Link className="page-link text-sm text-accent" href="/admin-access/booking">All bookings <ArrowUpRight size={17} aria-hidden="true" /></Link>
+      </div>
       {bookings.length === 0 ? (
         <p className="admin-panel p-6 text-mute">Nobody is booked yet.</p>
       ) : (
@@ -242,7 +266,9 @@ function NextBookings({ bookings }: { bookings: Booking[] }) {
             <tbody>
               {bookings.map((booking) => (
                 <tr key={booking._id}>
-                  <td className="font-semibold">{booking.patientInfo.name}</td>
+                  <td className="font-semibold">
+                    <PersonCell name={booking.patientInfo.name}>{booking.patientInfo.name}</PersonCell>
+                  </td>
                   <td>{booking.serviceId?.title ?? "Deleted treatment"}</td>
                   <td>{booking.doctorId?.name ?? "Deleted doctor"}</td>
                   <td>{formatWhen(booking)}</td>

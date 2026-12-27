@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { PenLine } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import Chip from "@/src/components/admin/Chip";
@@ -30,7 +32,7 @@ export default function ArticlesPage() {
     <>
       <PageHeader title="Articles">
         <Link href="/admin-access/blog/new" className="site-button site-button-sm bg-accent text-white">
-          Write an article
+          <PenLine size={18} aria-hidden="true" /> Write an article
         </Link>
       </PageHeader>
       <Filters
@@ -67,7 +69,14 @@ export default function ArticlesPage() {
             <tbody>
               {shown.map((article) => (
                 <tr key={article._id}>
-                  <td className="font-semibold">{article.title}</td>
+                  <td>
+                    <div className="flex items-center gap-3 font-semibold">
+                      {article.image && (
+                        <Image src={article.image} width={76} height={56} alt="" className="h-14 w-19 shrink-0 rounded-xl object-cover" />
+                      )}
+                      {article.title}
+                    </div>
+                  </td>
                   <td>{article.author.name}</td>
                   <td>{article.category}</td>
                   <td>

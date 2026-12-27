@@ -1,5 +1,6 @@
 "use client";
 
+import { UserRoundPlus, CalendarDays, UserRound } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import DoctorForm from "@/src/components/admin/DoctorForm";
@@ -24,7 +25,7 @@ export default function DoctorsPage() {
           onClick={() => setEditing("new")}
           className="site-button site-button-sm bg-accent text-white"
         >
-          Add doctor
+          <UserRoundPlus size={18} aria-hidden="true" /> Add doctor
         </button>
       </PageHeader>
       {!doctors?.length ? (
@@ -36,16 +37,18 @@ export default function DoctorsPage() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {doctors.map((doctor) => (
-            <li key={doctor._id} className="admin-panel flex flex-col overflow-hidden">
-              <div className="relative h-70 bg-pale">
-                {doctor.image && (
+            <li key={doctor._id} className="admin-panel group flex flex-col overflow-hidden">
+              <div className="relative grid h-70 place-items-center overflow-hidden bg-pale">
+                {doctor.image ? (
                   <Image
                     src={doctor.image}
                     alt=""
                     fill
                     sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover object-top"
+                    className="object-cover object-top transition-transform duration-700 ease-out-quint motion-safe:group-hover:scale-105"
                   />
+                ) : (
+                  <UserRound aria-hidden="true" size={72} className="text-accent" />
                 )}
               </div>
               <div className="flex flex-1 flex-col p-5">
@@ -57,7 +60,7 @@ export default function DoctorsPage() {
                     Works {formatWorkingDays(doctor.schedule.workingDays)}
                   </p>
                 )}
-                <div className="mt-auto flex gap-2 pt-4">
+                <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   <button
                     type="button"
                     aria-label={`Edit ${doctor.name}`}
@@ -70,9 +73,9 @@ export default function DoctorsPage() {
                     type="button"
                     aria-label={`Schedule of ${doctor.name}`}
                     onClick={() => setPlanning(doctor)}
-                    className="site-button site-button-sm bg-pale"
+                    className="site-button site-button-sm bg-foreground text-white"
                   >
-                    Schedule
+                    <CalendarDays size={16} aria-hidden="true" /> Schedule
                   </button>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MailOpen } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -60,7 +61,7 @@ function Messages() {
                   onClick={() => show(_id)}
                   className={cn(
                     "flex w-full items-start justify-between gap-4 px-5 py-4 text-left -outline-offset-3! transition-colors duration-300",
-                    _id === openId ? "bg-foam" : "hover:bg-sand",
+                    _id === openId ? "bg-pale inset-ring-2 inset-ring-accent" : "hover:bg-sand",
                   )}
                 >
                   <span className="min-w-0">
@@ -81,7 +82,8 @@ function Messages() {
           {open ? (
             <OpenMessage key={open._id} message={open} onClose={() => show()} />
           ) : (
-            <p className="admin-panel flex min-h-100 items-center justify-center p-8 text-center text-mute max-lg:hidden">
+            <p className="admin-panel flex min-h-100 flex-col gap-4 items-center justify-center p-8 text-center text-mute max-lg:hidden">
+              <MailOpen size={52} strokeWidth={1.4} aria-hidden="true" className="text-accent" />
               Choose a message to read it.
             </p>
           )}

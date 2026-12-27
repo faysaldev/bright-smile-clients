@@ -9,12 +9,12 @@ export default function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
-      <div>
+    <header className="staff-header flex flex-wrap items-center justify-between gap-5">
+      <div className="min-w-0">
         <h1 className="admin-title">{title}</h1>
-        {subtitle && <p className="mt-1 text-mute">{subtitle}</p>}
+        {subtitle && <p className="mt-2 text-[15px] text-mute">{subtitle}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+      {children && <div className="flex max-w-full flex-wrap items-center gap-2.5">{children}</div>}
     </header>
   );
 }

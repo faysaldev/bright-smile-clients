@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardList, Plus } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import Drawer from "@/src/components/admin/Drawer";
@@ -40,7 +41,7 @@ export default function SavedSetsPage() {
       <PageHeader title="My saved sets" subtitle="Only you see these. One tap adds all the medicines.">
         {medicines.data && <MedicineSearch medicines={medicines.data} usual={usual} />}
         <button type="button" disabled={!medicines.data} onClick={() => setEditing("new")} className="site-button site-button-sm bg-accent text-white">
-          New set
+          <Plus size={18} aria-hidden="true" /> New set
         </button>
       </PageHeader>
       {!sets.data?.length || !medicines.data ? (
@@ -59,7 +60,10 @@ export default function SavedSetsPage() {
             const missing = set.medicines.length - items.length;
             return (
               <li key={set._id} className="admin-panel flex flex-col gap-4 p-6">
-                <h2 className="admin-heading wrap-break-word">{set.name}</h2>
+                <h2 className="admin-heading flex items-center gap-3 wrap-break-word">
+                  <ClipboardList size={22} aria-hidden="true" className="shrink-0 text-accent" />
+                  {set.name}
+                </h2>
                 <ul className="flex-1">
                   {items.map((item) => (
                     <li key={item.medicineId} className="border-t py-2.5 text-[15px] leading-snug">

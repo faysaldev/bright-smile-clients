@@ -1,5 +1,6 @@
 "use client";
 
+import { Monitor } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import ListState from "@/src/components/admin/ListState";
@@ -20,7 +21,7 @@ export default function QueuePage() {
     <>
       <PageHeader title="Live queue">
         <Link href="/waiting-room" target="_blank" className="site-button site-button-sm bg-white">
-          Waiting room screen
+          <Monitor size={18} aria-hidden="true" /> Waiting room screen
         </Link>
         {!isDoctor && !!doctors?.length && (
           <label className="flex items-center gap-3">

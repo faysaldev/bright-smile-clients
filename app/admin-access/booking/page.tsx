@@ -1,5 +1,7 @@
 "use client";
 
+import PersonCell from "@/src/components/admin/PersonCell";
+import { CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import AddBookingForm from "@/src/components/admin/AddBookingForm";
@@ -86,7 +88,7 @@ export default function BookingsPage() {
           onClick={() => setIsAdding(true)}
           className="site-button site-button-sm bg-accent text-white"
         >
-          Add booking
+          <CalendarPlus size={18} aria-hidden="true" /> Add booking
         </button>
       </PageHeader>
       <Filters
@@ -126,14 +128,16 @@ export default function BookingsPage() {
                 return (
                   <tr key={_id}>
                     <td>
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(_id)}
-                        className="block max-w-full text-left font-semibold underline-offset-4 hover:underline"
-                      >
-                        {patientInfo.name}
-                      </button>
-                      <span className="text-sm text-mute">{patientInfo.email || patientInfo.phone}</span>
+                      <PersonCell name={patientInfo.name}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenId(_id)}
+                          className="block max-w-full text-left font-semibold underline-offset-4 hover:underline"
+                        >
+                          {patientInfo.name}
+                        </button>
+                        <span className="text-sm text-mute">{patientInfo.email || patientInfo.phone}</span>
+                      </PersonCell>
                     </td>
                     <td>
                       <span className="block">{booking.serviceId?.title ?? "Deleted treatment"}</span>

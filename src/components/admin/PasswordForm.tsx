@@ -1,5 +1,6 @@
 "use client";
 
+import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import FormError from "@/src/components/admin/FormError";
@@ -36,6 +37,7 @@ export default function PasswordForm() {
   return (
     <form onSubmit={handleSubmit}>
       <SettingsSection
+        icon={LockKeyhole}
         title="Your password"
         text="Use at least 8 characters, with a letter and a number."
       >

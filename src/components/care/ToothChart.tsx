@@ -1,3 +1,4 @@
+import { MoveHorizontal } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 
 const RIGHT = [8, 7, 6, 5, 4, 3, 2, 1];
@@ -20,12 +21,17 @@ export default function ToothChart({
     );
 
   return (
-    <div className="overflow-x-auto rounded-[18px]" role="group" aria-label="Teeth">
-      <div className="flex min-w-155 flex-col gap-2 bg-foam p-4.5">
-        <div aria-hidden="true" className="h-4.5 rounded-t-[10px] bg-seafoam" />
-        <Row teeth={UPPER} chosen={value} onToggle={toggle} isUpper />
-        <Row teeth={LOWER} chosen={value} onToggle={toggle} />
-        <div aria-hidden="true" className="h-4.5 rounded-b-[10px] bg-seafoam" />
+    <div className="@container min-w-0">
+      <p className="mb-2 flex items-center gap-2 text-sm text-mute @min-[620px]:hidden">
+        <MoveHorizontal size={18} aria-hidden="true" /> Scroll sideways to see all teeth
+      </p>
+      <div className="overflow-x-auto rounded-[18px]" role="group" aria-label="Teeth">
+        <div className="flex min-w-155 flex-col gap-2 bg-foam p-4.5">
+          <div aria-hidden="true" className="h-4.5 rounded-t-[10px] bg-seafoam" />
+          <Row teeth={UPPER} chosen={value} onToggle={toggle} isUpper />
+          <Row teeth={LOWER} chosen={value} onToggle={toggle} />
+          <div aria-hidden="true" className="h-4.5 rounded-b-[10px] bg-seafoam" />
+        </div>
       </div>
     </div>
   );

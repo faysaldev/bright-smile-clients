@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { LogOut, Menu, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,17 +16,26 @@ import {
   getMenuPages,
   isPageOpen,
   ROLE_LABELS,
+  type PageIcon,
 } from "@/src/lib/staffAccess";
-import { cn } from "@/src/lib/utils";
 
 const LOGIN_PAGE = "/admin-access/login";
+
+// The access list remains the source of truth for links and permissions.
+const groupFor: Record<PageIcon, string> = {
+  dashboard: "Clinic", queue: "Clinic", bookings: "Clinic", patients: "Clinic",
+  schedule: "Clinic", sets: "Clinic", messages: "Clinic",
+  medicines: "Management", doctors: "Management", staff: "Management",
+  treatments: "Website", articles: "Website", stories: "Website",
+  activity: "Workspace", settings: "Workspace",
+};
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const user = useAppSelector(selectCurrentUser);
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const router = useRouter();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menu = useRef<HTMLDialogElement>(null);
   const isLoginPage = pathname === LOGIN_PAGE;
   const isAllowed = !!user && canOpenPage(user.role, pathname);
 
@@ -49,79 +59,86 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     }
   }, [user, isLoginPage, isAllowed, router]);
 
-  if (isLoginPage) return user ? null : children;
+  useEffect(() => {
+    const wide = matchMedia("(min-width: 64rem)");
+    const close = () => menu.current?.close();
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+
+  if (isLoginPage) return user ? null : <div className="staff">{children}</div>;
   if (!isAllowed) return null;
 
-  return (
-    <div className="min-h-dvh bg-sand lg:flex print:block print:bg-white">
-      <a
-        href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold"
-      >
-        Skip to content
-      </a>
-      <div className="flex shrink-0 flex-col gap-4 bg-foreground px-3 py-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-58 lg:gap-6 lg:overflow-y-auto print:hidden">
-        <div className="flex items-center justify-between px-2 lg:px-3 lg:py-2">
-          <Link
-            href={getHomePage(user.role)}
-            className="flex min-h-11 items-center"
-          >
-            <Image src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-38" />
-          </Link>
-          <button
-            type="button"
-            aria-expanded={isMenuOpen}
-            aria-controls="staff-menu"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="site-button site-button-sm bg-white text-foreground lg:hidden"
-          >
-            {isMenuOpen ? "Close" : "Menu"}
-          </button>
-        </div>
-        <div
-          id="staff-menu"
-          className={cn("flex-1 flex-col gap-6 lg:flex", isMenuOpen ? "flex" : "hidden")}
-        >
-          <nav aria-label="Staff menu" className="flex flex-1 flex-col gap-0.5">
-            {getMenuPages(user.role).map(({ label, href, icon }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={isPageOpen(href, pathname) ? "page" : undefined}
-                onClick={() => setIsMenuOpen(false)}
-                className="menu-item"
-              >
+  const groups = new Map<string, ReturnType<typeof getMenuPages>>();
+  for (const page of getMenuPages(user.role)) {
+    const group = groupFor[page.icon];
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group)?.push(page);
+  }
+  const close = () => menu.current?.close();
+  const brand = (
+    <Link href={getHomePage(user.role)} onClick={close} className="flex min-h-11 items-center">
+      <Image priority src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-38" />
+    </Link>
+  );
+  const navigation = (
+    <>
+      <div className="flex items-center justify-between px-3">
+        {brand}
+        <button type="button" className="rail-control lg:hidden" aria-label="Close menu" onClick={close}>
+          <X size={21} aria-hidden="true" />
+        </button>
+      </div>
+      <nav aria-label="Staff menu" className="staff-links">
+        {[...groups].map(([group, pages]) => (
+          <div key={group}>
+            <p className="mb-1 px-3 text-xs font-medium text-mist">{group}</p>
+            {pages.map(({ label, href, icon }) => (
+              <Link key={href} href={href} className="menu-item" onClick={close}
+                aria-current={isPageOpen(href, pathname) ? "page" : undefined}>
                 <MenuIcon name={icon} />
                 <span className="flex-1">{label}</span>
                 {icon === "messages" && unread > 0 && (
-                  <span className="text-[13px] font-semibold">
-                    {unread}
-                    <span className="sr-only"> not read</span>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-foreground">
+                    {unread}<span className="sr-only"> not read</span>
                   </span>
                 )}
               </Link>
             ))}
-          </nav>
-          <div className="flex items-center justify-between gap-3 px-3">
-            <p className="min-w-0">
-              <span className="block truncate text-[15px] font-semibold">{user.name}</span>
-              <span className="text-[13px] text-mist">{ROLE_LABELS[user.role]}</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => dispatch(logout())}
-              className="min-h-11 shrink-0 text-sm underline underline-offset-4"
-            >
-              Log out
-            </button>
           </div>
-        </div>
+        ))}
+      </nav>
+      <div className="flex items-center gap-2.5 border-t border-white/15 pt-4 pl-2">
+        <span className="staff-avatar bg-foam" aria-hidden="true">{user.name.slice(0, 1)}</span>
+        <p className="min-w-0 flex-1 text-sm">
+          <span className="block truncate font-medium">{user.name}</span>
+          <span className="text-xs text-mist">{ROLE_LABELS[user.role]}</span>
+        </p>
+        <button type="button" onClick={() => dispatch(logout())} aria-label="Log out" title="Log out" className="rail-control">
+          <LogOut size={19} aria-hidden="true" />
+        </button>
       </div>
-      <main
-        id="content"
-        tabIndex={-1}
-        className="min-w-0 flex-1 p-[clamp(1.25rem,3vw,2.5rem)] outline-none print:p-0"
-      >
+    </>
+  );
+
+  return (
+    <div className="staff staff-workspace">
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-60 focus:rounded-xl focus:bg-white focus:p-3">
+        Skip to content
+      </a>
+      <aside className="staff-rail hidden lg:flex print:hidden">{navigation}</aside>
+      <div className="flex items-center justify-between bg-foreground px-5 py-3 text-white lg:hidden print:hidden">
+        {brand}
+        <button type="button" aria-haspopup="dialog" aria-controls="staff-menu"
+          onClick={() => menu.current?.showModal()} className="site-button site-button-sm bg-white/10">
+          <Menu size={18} aria-hidden="true" /> Menu
+        </button>
+      </div>
+      <dialog ref={menu} id="staff-menu" aria-label="Staff navigation" className="staff-rail print:hidden"
+        onClick={(event) => { if (event.target === menu.current && event.clientX > event.currentTarget.offsetWidth) close(); }}>
+        {navigation}
+      </dialog>
+      <main id="content" tabIndex={-1} className="staff-content min-w-0 flex-1 outline-none">
         {children}
       </main>
     </div>

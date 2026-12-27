@@ -1,5 +1,6 @@
 "use client";
 
+import { History, NotebookTabs } from "lucide-react";
 import { use, useState } from "react";
 import Link from "next/link";
 import Drawer from "@/src/components/admin/Drawer";
@@ -39,7 +40,7 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
       </PageHeader>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="admin-panel p-[clamp(1.25rem,2.5vw,1.75rem)] max-xl:order-2">
-          <h2 className="admin-heading mb-4">Visits</h2>
+          <h2 className="admin-heading mb-4 flex items-center gap-2"><History size={21} aria-hidden="true" className="text-accent" /> Visits</h2>
           {visits.length === 0 ? (
             <p className="text-mute">No visits yet.</p>
           ) : (
@@ -49,7 +50,7 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
         <div className="flex min-w-0 flex-col gap-5">
           <section className="admin-panel p-[clamp(1.25rem,2.5vw,1.75rem)]">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="admin-heading">Health notes</h2>
+              <h2 className="admin-heading flex items-center gap-2"><NotebookTabs size={21} aria-hidden="true" className="text-accent" /> Health notes</h2>
               {isDoctor && <button type="button" onClick={() => setIsEditing(true)} className="site-button site-button-sm bg-pale">Edit</button>}
             </div>
             <dl className="mt-3 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 text-[15px] wrap-break-word *:[dt]:text-mute">

@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
 import Chip from "@/src/components/admin/Chip";
@@ -23,7 +24,7 @@ export default function TreatmentsPage() {
           onClick={() => setEditing("new")}
           className="site-button site-button-sm bg-accent text-white"
         >
-          Add treatment
+          <Plus size={18} aria-hidden="true" /> Add treatment
         </button>
       </PageHeader>
       {!treatments?.length ? (
@@ -38,15 +39,15 @@ export default function TreatmentsPage() {
             const { _id, slug, title, priceRange, duration, status } = treatment;
             const isHidden = status === "inactive";
             return (
-              <li key={_id} className="admin-panel flex gap-4 p-4 sm:gap-5">
-                <div className="flex w-26 shrink-0 items-center rounded-xl bg-accent p-2 sm:w-38">
-                  <Image src={getTeethImage(`${slug} ${title}`)} alt="" sizes="150px" className="h-auto w-full" />
+              <li key={_id} className="admin-panel group flex gap-4 p-4 max-[380px]:flex-col sm:gap-5">
+                <div className="flex w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-radial-[at_50%_25%] from-pale to-seafoam p-2 max-[380px]:w-full sm:w-38">
+                  <Image src={getTeethImage(`${slug} ${title}`)} alt="" sizes="150px" className="h-auto w-full max-w-38 drop-shadow-md transition-transform duration-700 ease-out-quint motion-safe:group-hover:scale-105" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <h2 className="text-xl leading-snug font-semibold tracking-tight wrap-break-word">{title}</h2>
                   <p className="mt-1 font-medium">{priceRange}</p>
                   <p className="text-mute">{duration}</p>
-                  <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
                     <Chip tone={isHidden ? "calm" : "good"}>{isHidden ? "Hidden" : "Visible"}</Chip>
                     <button
                       type="button"

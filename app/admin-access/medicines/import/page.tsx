@@ -86,7 +86,7 @@ export default function ImportPage() {
           }}
           className={cn(
             "flex flex-col items-center gap-5 rounded-3xl border-2 border-dashed border-accent px-6 py-14 text-center transition-colors duration-300",
-            isOver ? "bg-seafoam" : "bg-white",
+            isOver ? "bg-seafoam" : "bg-white hover:bg-pale",
           )}
         >
           <span className="flex size-16 items-center justify-center rounded-[20px] bg-foam text-accent">

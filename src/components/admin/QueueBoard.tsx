@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock3, Megaphone, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -87,21 +88,21 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
 
       <section
         aria-label="With the doctor"
-        className="flex flex-col gap-8 rounded-3xl bg-foam p-[clamp(1.25rem,3vw,2rem)]"
+        className="flex flex-col gap-8 rounded-3xl border border-foreground/10 bg-linear-to-br from-pale via-foam to-seafoam/60 p-[clamp(1rem,3vw,2rem)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-6">
-          <div aria-live="polite" className="flex min-w-0 flex-1 basis-80 items-center gap-6">
+          <div aria-live="polite" className="flex min-w-0 flex-1 basis-80 flex-wrap items-center gap-4 sm:gap-6">
             <p
               data-testid="now-serving"
-              className="text-[clamp(6rem,11vw,10rem)] leading-[0.8] font-semibold tracking-tighter text-accent tabular-nums"
+              className="text-[clamp(4.25rem,11vw,9rem)] leading-[0.8] font-semibold tracking-tighter text-accent tabular-nums"
             >
               {current?.serial ?? <span aria-label="Nobody">0</span>}
             </p>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1 basis-38">
               {current ? (
                 <>
-                  <p className="text-[15px]">With the doctor</p>
-                  <p className="mt-1 text-2xl font-semibold tracking-tight">{current.patientInfo.name}</p>
+                  <p className="text-sm font-medium">With the doctor</p>
+                  <p className="mt-1 text-[clamp(1.5rem,2vw,2rem)] leading-tight font-semibold tracking-tight">{current.patientInfo.name}</p>
                   <p className="mt-1">{current.service}</p>
                   <p className="mt-1 text-[15px] text-mute">
                     {current.patientInfo.isNewPatient && "First visit. "}
@@ -131,13 +132,14 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
               )}
             </div>
           </div>
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:min-w-100">
+          <div className="flex w-full flex-col gap-3 sm:w-100">
             <button
               type="button"
               disabled={isBusy || !next}
               onClick={() => run(callNext({ doctorId, currentId }))}
-              className="site-button min-h-18 bg-accent text-xl text-white"
+              className="site-button min-h-16 bg-accent text-lg text-white sm:text-xl"
             >
+              {next && <Megaphone size={20} aria-hidden="true" />}
               {next
                 ? `Call number ${next.serial}, ${next.patientInfo.name.split(" ")[0]}`
                 : "Nobody is waiting"}
@@ -178,7 +180,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          Doctor is running late by
+          <span className="flex items-center gap-2"><Clock3 size={18} aria-hidden="true" /> Doctor is running late by</span>
           <select
             value={queue.delayMinutes}
             disabled={isDelaying}
@@ -197,7 +199,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
           onClick={() => setIsAdding(true)}
           className="site-button site-button-sm bg-foreground text-white"
         >
-          Add walk in patient
+          <UserRoundPlus size={17} aria-hidden="true" /> Add walk in patient
         </button>
       </div>
 
@@ -235,7 +237,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                         <strong className="block font-semibold">{patientInfo.name}</strong>
                       )}
                       <span className="block text-sm text-mute">{service}, {patientInfo.phone}</span>
-                      <span className="block text-sm text-mute lg:hidden">{getTime(patient)}</span>
+                      <span className="block text-sm text-mute xl:hidden">{getTime(patient)}</span>
                     </td>
                     <td>{getTime(patient)}</td>
                     <td><Chip tone={STATUS[queueStatus].tone}>{STATUS[queueStatus].label}</Chip></td>

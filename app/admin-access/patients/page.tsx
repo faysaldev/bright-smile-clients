@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSearch } from "@/src/components/admin/Filters";
+import PersonCell from "@/src/components/admin/PersonCell";
 import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import ListState from "@/src/components/admin/ListState";
@@ -23,14 +25,7 @@ export default function PatientsPage() {
   return (
     <>
       <PageHeader title="Patients" subtitle={isAdmin ? "Everyone with a booking at the clinic" : "Everyone with a booking with you"}>
-        <input
-          type="search"
-          aria-label="Search by name or phone"
-          placeholder="Search by name or phone"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="field w-full sm:w-75"
-        />
+        <AdminSearch label="Search by name or phone" value={search} onChange={setSearch} />
       </PageHeader>
       {!list?.patients.length ? (
         <ListState
@@ -55,8 +50,10 @@ export default function PatientsPage() {
               {list.patients.map((patient) => (
                 <tr key={patient._id}>
                   <td>
-                    <strong className="block font-semibold">{patient.name}</strong>
-                    <span className="text-sm text-mute">{patient.phone}</span>
+                    <PersonCell name={patient.name}>
+                      <strong className="block font-semibold">{patient.name}</strong>
+                      <span className="text-sm text-mute">{patient.phone}</span>
+                    </PersonCell>
                   </td>
                   <td>{formatAge(patient.dateOfBirth) || <span className="text-mute">No age</span>}</td>
                   <td><AllergyChip {...patient} /></td>

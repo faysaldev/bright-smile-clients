@@ -30,7 +30,7 @@ export default function PrescriptionPage({ params }: { params: Promise<{ id: str
   const { patient, patientId, isCurrent, replacedBy, corrects, correctionReason, canCorrect, share } = prescription;
   const firstName = getFirstName(patient.name);
   return (
-    <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] print:block">
+    <div className="staff-section grid items-start gap-7 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] print:block">
       <div className="flex min-w-0 flex-col gap-5 print:hidden">
         <span className={`flex size-14 items-center justify-center rounded-full ${isCurrent ? "bg-seafoam" : "bg-amber text-brown"}`}>
           <CareIcon name={isCurrent ? "check" : "warn"} size={28} />

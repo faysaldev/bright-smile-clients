@@ -88,7 +88,7 @@ export default function ActivityPage() {
                         details
                       )}
                     </p>
-                    <span className="text-mute">{AREAS[module]?.label ?? module}</span>
+                    <span className="chip self-start bg-pale text-accent">{AREAS[module]?.label ?? module}</span>
                   </li>
                 ))}
               </ul>

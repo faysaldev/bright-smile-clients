@@ -155,9 +155,10 @@ export default function ArticleEditor({ article }: { article?: Article }) {
             Title
             <textarea
               rows={1}
+              placeholder="Article title"
               value={title}
               onChange={(event) => setTitle(event.target.value.replace(/\n/g, " "))}
-              className="mt-2 block field-sizing-content w-full resize-none text-[clamp(1.75rem,3vw,2.625rem)] leading-[1.1] font-semibold tracking-tight text-foreground"
+              className="mt-2 block rounded-lg field-sizing-content placeholder:text-mute/80 w-full resize-none text-[clamp(1.75rem,3vw,2.625rem)] leading-[1.1] font-semibold tracking-tight text-foreground"
             />
           </label>
           <ArticleText value={content} onChange={setContent} />

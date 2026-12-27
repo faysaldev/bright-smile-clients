@@ -331,7 +331,7 @@ export default function PrescriptionForm({
 
         <aside
           aria-label="Preview"
-          className="flex flex-col gap-2.5 rounded-[22px] bg-seafoam p-3 xl:sticky xl:top-5 xl:max-h-[calc(100dvh-2.5rem)]"
+          className="flex flex-col gap-2.5 rounded-3xl border border-foreground/10 bg-linear-to-b from-seafoam to-foam p-3 xl:sticky xl:top-5 xl:max-h-[calc(100dvh-2.5rem)]"
         >
           <h2 className="admin-heading px-2.5 pt-2.5 pb-1.5">What {firstName} gets</h2>
           <div className="min-h-0 overflow-y-auto rounded-[14px]">
@@ -373,7 +373,7 @@ function Step({
     <section aria-label={title} className="admin-panel flex flex-col gap-5 p-[clamp(1rem,2.5vw,1.75rem)]">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
-          <p className="text-sm text-mute">Step {number}</p>
+          <p className="mb-2 inline-flex rounded-full bg-pale px-3 py-1 text-sm font-semibold text-accent">Step {number}</p>
           <h2 className="mt-0.5 text-[28px] leading-tight font-[450] tracking-[-0.035em]">{title}</h2>
         </div>
         {status && <p role="status" className="rounded-full bg-foam px-4 py-2 text-[15px] font-medium">{status}</p>}

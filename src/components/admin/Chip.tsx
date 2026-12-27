@@ -18,5 +18,5 @@ export default function Chip({
   tone: ChipTone;
   children: React.ReactNode;
 }) {
-  return <span className={cn("chip", TONES[tone])}>{children}</span>;
+  return <span data-tone={tone} className={cn("chip", TONES[tone])}>{children}</span>;
 }

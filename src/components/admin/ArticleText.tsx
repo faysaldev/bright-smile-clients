@@ -85,7 +85,7 @@ export default function ArticleText({
 
   return (
     <div className="editor">
-      <div className="sticky top-3 z-10 my-6 flex flex-col gap-2 rounded-xl bg-sand p-1.5">
+      <div className="sticky top-3 z-10 my-6 flex flex-col gap-2 rounded-2xl border border-line bg-pale p-2 shadow-xs">
         <div role="toolbar" aria-label="Text style" className="flex flex-wrap gap-1.5">
           {TOOLS.map(({ label, format, value: on }) => (
             <button

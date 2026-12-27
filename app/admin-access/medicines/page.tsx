@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -95,7 +96,7 @@ export default function MedicinesPage() {
     <>
       <PageHeader title="Medicines and tests" subtitle="Every doctor searches this list when they write a prescription">
         <button type="button" disabled={!items} onClick={() => setEditing("new")} className="site-button site-button-sm bg-white">
-          Add a {one}
+          <Plus size={18} aria-hidden="true" /> Add a {one}
         </button>
         <Link href="/admin-access/medicines/import" className="site-button site-button-sm bg-accent text-white">
           <CareIcon name="upload" size={18} />
@@ -117,7 +118,7 @@ export default function MedicinesPage() {
           setSearch(value);
           startAgain();
         }}
-        searchLabel={type === "medicines" ? "Search brand, generic or company" : "Search tests"}
+        searchLabel={type === "medicines" ? "Brand, generic or company" : "Search tests"}
       />
       {!!items?.length && (
         <div className="mb-4 flex min-h-12 flex-wrap items-center justify-between gap-3">
