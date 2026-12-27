@@ -4,7 +4,7 @@ import { useRef } from "react";
 import CareIcon, { getFormIcon } from "@/src/components/care/CareIcon";
 import DoseEditor from "@/src/components/care/DoseEditor";
 import type { DraftMedicine, Medicine } from "@/src/lib/careTypes";
-import { describeDoseAndDays, getMissing } from "@/src/lib/doses";
+import { describeDoseAndDays, describeMedicine, formatMedicine, getMissing } from "@/src/lib/doses";
 import { cn } from "@/src/lib/utils";
 
 /** The allergy a doctor has not accepted yet, or empty. */
@@ -22,7 +22,7 @@ export default function MedicineList({
   onChange,
 }: {
   items: DraftMedicine[];
-  /** The clinic list, for allergy warnings */
+  /** The clinic list, for allergy warnings and cautions */
   medicines: Medicine[];
   openId: string | null;
   onOpen: (id: string | null) => void;
@@ -44,10 +44,11 @@ export default function MedicineList({
   return (
     <ul ref={list} tabIndex={-1} aria-label="Chosen medicines" className="outline-none">
       {items.map((item) => {
-        const { medicineId: id, name, strength, form, group } = item;
+        const { medicineId: id, form } = item;
         const isOpen = id === openId;
         const missing = getMissing(item);
         const allergy = getOpenAllergy(item, medicines);
+        const caution = isOpen && medicines.find(({ _id }) => _id === id)?.caution;
         return (
           <li key={id} className="flex flex-col gap-4.5 border-t py-4">
             <button
@@ -61,9 +62,9 @@ export default function MedicineList({
                 <CareIcon name={getFormIcon(form)} size={26} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[19px] leading-snug font-medium tracking-tight wrap-break-word">{name} {strength}</span>
+                <span className="block text-[19px] leading-snug font-medium tracking-tight wrap-break-word">{formatMedicine(item)}</span>
                 {isOpen ? (
-                  <span className="mt-0.5 block text-[15px] text-mute">{form}, {group}</span>
+                  <span className="mt-0.5 block text-[15px] text-mute">{describeMedicine(item)}</span>
                 ) : (
                   <span className={cn("mt-0.5 block text-[15px]", missing ? "font-medium text-wine" : "text-mute")}>
                     {missing || describeDoseAndDays(item)}
@@ -83,6 +84,7 @@ export default function MedicineList({
                 </div>
               </div>
             )}
+            {caution && <p className="rounded-2xl bg-amber p-4 text-brown"><strong className="font-semibold">Caution.</strong> {caution}</p>}
             {isOpen && (
               <DoseEditor
                 medicine={item}

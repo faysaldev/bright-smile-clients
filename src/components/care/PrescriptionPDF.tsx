@@ -14,9 +14,11 @@ import { formatTime } from "@/src/lib/appointmentDate";
 import type { PaperPrescription } from "@/src/lib/careTypes";
 import {
   capitalize,
+  describeMedicine,
   formatAge,
   formatDays,
   formatLongDate,
+  formatMedicine,
   formatNextVisit,
   formatTeeth,
   getTotal,
@@ -111,8 +113,8 @@ export default function PrescriptionPDF({
               {medicines.map((item) => (
                 <View key={item.medicineId} style={styles.row} wrap={false}>
                   <View style={{ width: WIDTHS[0] }}>
-                    <Text style={styles.bold}>{item.name} {item.strength}</Text>
-                    <Text style={styles.mute}>{item.form}</Text>
+                    <Text style={styles.bold}>{formatMedicine(item)}</Text>
+                    <Text style={styles.mute}>{describeMedicine(item)}</Text>
                   </View>
                   {[
                     ...item.times.map((isOn) => (isOn ? capitalize(item.amount) : "No")),

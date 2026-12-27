@@ -55,6 +55,7 @@ export const baseApi = createApi({
     "Queue",
     "Staff",
     "Medicine",
+    "SavedMedicine",
     "MedicalTest",
     "Patient",
     "Prescription",

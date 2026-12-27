@@ -64,19 +64,12 @@ export default function CorrectPrescriptionPage({ params }: { params: Promise<{ 
       }}
       lists={{
         ...lists,
-        // A test may have been hidden since it was signed
+        // A test may have been deleted since it was signed
         tests: [
           ...lists.tests,
           ...tests
             .filter(({ testId }) => !lists.tests.some(({ _id }) => _id === testId))
-            .map(({ testId, name, place, preparation }) => ({
-              _id: testId,
-              name,
-              kind: place === "Outside lab" ? ("Lab" as const) : ("Imaging" as const),
-              place: place as "Outside lab" | "At the clinic",
-              preparation,
-              isActive: false,
-            })),
+            .map(({ testId, name }) => ({ _id: testId, name, group: "", priority: "", category: "", purpose: "" })),
         ],
       }}
       onSign={async (input, reason) => {

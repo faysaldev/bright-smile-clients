@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import type { CareLists } from "@/src/components/care/PrescriptionForm";
 import {
+  useGetAllergyWarningsQuery,
   useGetMedicalTestsQuery,
   useGetMedicinesQuery,
 } from "@/src/redux/features/catalog/catalogApi";
@@ -8,25 +10,34 @@ import {
   useGetUsualDosesQuery,
 } from "@/src/redux/features/prescriptions/prescriptionsApi";
 
+// Shows the list at once, and asks in the background whether it has changed
+const CHECK_AGAIN = { refetchOnMountOrArgChange: 60 };
+
 /** Everything a doctor can choose from, checked against a patient's allergies. */
 export const useCareLists = (patientId?: string) => {
   const queries = [
-    useGetMedicinesQuery({ patientId }, { skip: !patientId }),
-    useGetMedicalTestsQuery(),
+    useGetMedicinesQuery(undefined, CHECK_AGAIN),
+    useGetMedicalTestsQuery(undefined, CHECK_AGAIN),
     useGetDoseSetsQuery(),
     useGetUsualDosesQuery(),
+    useGetAllergyWarningsQuery(patientId ?? "", { skip: !patientId, refetchOnMountOrArgChange: true }),
   ] as const;
-  const [medicines, tests, sets, usual] = queries;
+  const [{ data: list }, { data: tests }, { data: sets }, { data: usual }, { currentData: warnings }] = queries;
+
+  const medicines = useMemo(
+    () =>
+      warnings &&
+      list?.map((medicine) => {
+        const allergy = warnings[medicine.generic];
+        return allergy ? { ...medicine, allergy } : medicine;
+      }),
+    [list, warnings],
+  );
 
   return {
     lists:
-      medicines.data && tests.data && sets.data && usual.data
-        ? ({
-            medicines: medicines.data,
-            tests: tests.data,
-            sets: sets.data,
-            usual: usual.data,
-          } satisfies CareLists)
+      medicines && tests && sets && usual
+        ? ({ medicines, tests, sets, usual } satisfies CareLists)
         : undefined,
     isError: queries.some(({ isError }) => isError),
     refetch: () => {

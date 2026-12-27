@@ -19,7 +19,7 @@ const patientsApi = baseApi.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `/patients/${id}/health`, method: "PUT", body }),
       transformResponse: getData<Patient>,
       // The medicine list says which ones the patient is allergic to
-      invalidatesTags: ["Patient", "Medicine", "Queue"],
+      invalidatesTags: ["Patient", "Queue"],
     }),
     addTestFile: builder.mutation<unknown, { patientId: string; form: FormData }>({
       query: ({ patientId, form }) => ({

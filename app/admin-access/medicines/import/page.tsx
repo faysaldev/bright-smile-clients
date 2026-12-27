@@ -1,95 +1,172 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import FormError from "@/src/components/admin/FormError";
-import ListState from "@/src/components/admin/ListState";
 import PageHeader from "@/src/components/admin/PageHeader";
-import ImportCheck from "@/src/components/care/ImportCheck";
+import CareIcon from "@/src/components/care/CareIcon";
 import {
-  useGetMedicalTestsQuery,
-  useGetMedicinesQuery,
+  type ImportResult,
+  useImportListMutation,
 } from "@/src/redux/features/catalog/catalogApi";
-import { readExcel } from "@/src/lib/excel";
-import { LISTS, type ListType } from "@/src/lib/importList";
+import { getErrorMessage } from "@/src/lib/errorMessage";
+import { LISTS, type ListType, type ReadList, readList } from "@/src/lib/importList";
+import { cn } from "@/src/lib/utils";
 
-const MAX_ROWS = 5000;
+const ROWS_AT_ONCE = 1000;
+const SKIPPED_SHOWN = 20;
 
-// This page is built ahead of time, so only the browser knows its search params
-export default function ImportPage() {
-  return (
-    <Suspense>
-      <ImportList />
-    </Suspense>
-  );
+interface FileState extends ImportResult {
+  name: string;
+  type?: ListType;
+  total: number;
+  skipped: ReadList["skipped"];
+  isDone: boolean;
+  error: string;
 }
 
-function ImportList() {
-  const type: ListType = useSearchParams().get("list") === "tests" ? "tests" : "medicines";
-  const { many, fields } = LISTS[type];
-  const medicines = useGetMedicinesQuery(undefined, { skip: type !== "medicines" });
-  const tests = useGetMedicalTestsQuery(undefined, { skip: type !== "tests" });
-  const { data: existing, isError, refetch } = type === "medicines" ? medicines : tests;
-  const [file, setFile] = useState<{ name: string; rows: string[][] } | null>(null);
-  const [error, setError] = useState("");
-  const [isReading, setIsReading] = useState(false);
+const format = (number: number, type: ListType) =>
+  `${number.toLocaleString("en-US")} ${number === 1 ? LISTS[type].one : LISTS[type].many}`;
 
-  const open = async (chosen: File | undefined) => {
-    if (!chosen) return;
-    setError("");
-    setIsReading(true);
+export default function ImportPage() {
+  const [files, setFiles] = useState<FileState[]>([]);
+  const [isBusy, setIsBusy] = useState(false);
+  const [isOver, setIsOver] = useState(false);
+  const [importRows] = useImportListMutation();
+
+  const importFile = async (file: File) => {
+    const state: FileState = { name: file.name, total: 0, added: 0, updated: 0, same: 0, skipped: [], isDone: false, error: "" };
+    const show = () => setFiles((all) => [...all.slice(0, -1), { ...state }]);
+    setFiles((all) => [...all, { ...state }]);
     try {
-      const rows = await readExcel(chosen);
-      const count = rows.slice(1).filter((row) => row.some(Boolean)).length;
-      if (!rows[0]?.some(Boolean)) throw new Error("Row 1 is empty. Put the column titles there, such as Name.");
-      if (!count) throw new Error("There is nothing below the column titles.");
-      if (count > MAX_ROWS) throw new Error(`This list has ${count} rows. Import at most ${MAX_ROWS} at a time.`);
-      setFile({ name: chosen.name, rows });
+      const { type, items, skipped } = await readList(file);
+      Object.assign(state, { type, total: items.length, skipped });
+      show();
+      for (let at = 0; at < items.length; at += ROWS_AT_ONCE) {
+        const result = await importRows({ type, items: items.slice(at, at + ROWS_AT_ONCE) }).unwrap();
+        state.added += result.added;
+        state.updated += result.updated;
+        state.same += result.same;
+        show();
+      }
+      state.isDone = true;
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "This file could not be opened.");
+      state.error =
+        failure instanceof Error
+          ? failure.message
+          : `${getErrorMessage(failure, "The import stopped. Check your connection.")} You can import the same file again, nothing is added twice.`;
     }
-    setIsReading(false);
+    show();
   };
 
-  if (!existing) return <ListState isError={isError} onRetry={refetch} />;
-  if (file) {
-    return <ImportCheck type={type} file={file} existing={existing} onCancel={() => setFile(null)} />;
-  }
+  const start = async (chosen: File[]) => {
+    if (isBusy || !chosen.length) return;
+    setIsBusy(true);
+    setFiles([]);
+    for (const file of chosen) await importFile(file);
+    setIsBusy(false);
+  };
 
   return (
     <>
-      <PageHeader title={`Import ${many}`} subtitle="Nothing is saved until you have checked the list">
+      <PageHeader title="Import medicines and tests" subtitle="Choose your CSV file and everything in it is added">
         <Link href="/admin-access/medicines" className="site-button site-button-sm bg-white">Back to the list</Link>
       </PageHeader>
-      <section className="admin-panel flex max-w-3xl flex-col items-start gap-6 p-[clamp(1.25rem,3vw,2rem)]">
-        <div>
-          <h2 className="admin-heading">Choose your Excel file</h2>
-          <p className="mt-2 text-mute">
-            Put the column titles in row 1. We look for {fields.map(({ label }) => label.toLowerCase()).join(", ")}, and you can match other titles yourself.
-          </p>
+      <div className="flex max-w-3xl flex-col gap-4">
+        <section
+          aria-label="Choose a file"
+          onDragOver={(event) => {
+            event.preventDefault();
+            setIsOver(true);
+          }}
+          onDragLeave={() => setIsOver(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setIsOver(false);
+            start([...event.dataTransfer.files]);
+          }}
+          className={cn(
+            "flex flex-col items-center gap-5 rounded-3xl border-2 border-dashed border-accent px-6 py-14 text-center transition-colors duration-300",
+            isOver ? "bg-seafoam" : "bg-white",
+          )}
+        >
+          <span className="flex size-16 items-center justify-center rounded-[20px] bg-foam text-accent">
+            <CareIcon name="upload" size={30} />
+          </span>
+          <div>
+            <h2 className="admin-heading">Drop your files here</h2>
+            <p className="mt-2 text-mute text-balance">
+              CSV or Excel. We see by the column titles whether it holds medicines or tests, and you can choose both at once.
+            </p>
+          </div>
+          <label
+            className={cn(
+              "site-button relative bg-accent text-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+              isBusy ? "opacity-60" : "cursor-pointer",
+            )}
+          >
+            {isBusy ? "Importing" : "Choose files"}
+            <input
+              type="file"
+              multiple
+              accept=".csv,.xlsx"
+              disabled={isBusy}
+              onChange={(event) => {
+                start([...(event.target.files ?? [])]);
+                event.target.value = "";
+              }}
+              className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-default"
+            />
+          </label>
+        </section>
+        <div role="status" className="flex flex-col gap-4">
+          {files.map((file, index) => <FileResult key={index} file={file} />)}
         </div>
-        <label className="site-button relative cursor-pointer bg-accent text-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
-          {isReading ? "Opening" : "Choose a file"}
-          <input
-            type="file"
-            accept=".xlsx"
-            disabled={isReading}
-            onChange={(event) => {
-              open(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-            className="absolute inset-0 cursor-pointer opacity-0"
-          />
-        </label>
-        <FormError message={error} />
-        <p>
-          No list yet?{" "}
-          <a href={`/lists/${type}.xlsx`} download className="font-semibold text-accent underline underline-offset-4">
-            Download an empty Excel file
-          </a>
+        <p className="text-[15px] text-mute">
+          A row that is already in the list is updated, never added twice. Starting a new list? Download the empty file for{" "}
+          <a href="/lists/medicines.csv" download className="font-semibold text-accent underline underline-offset-4">medicines</a> or{" "}
+          <a href="/lists/tests.csv" download className="font-semibold text-accent underline underline-offset-4">tests</a>.
         </p>
-      </section>
+      </div>
     </>
+  );
+}
+
+function FileResult({ file: { name, type, total, added, updated, same, skipped, isDone, error } }: { file: FileState }) {
+  const done = added + updated + same;
+  return (
+    <section className="admin-panel flex flex-col gap-3 p-5.5">
+      <p className="text-sm text-mute wrap-break-word">{name}</p>
+      <h2 className="admin-heading">
+        {error
+          ? "This file is not finished"
+          : !type
+            ? "Reading the file"
+            : isDone
+              ? added
+                ? `${format(added, type)} added`
+                : "Nothing new to add"
+              : `Adding ${format(total, type)}`}
+      </h2>
+      {type && !isDone && !error && (
+        <progress aria-label={`Importing ${name}`} max={total} value={done} className="h-2.5 w-full overflow-hidden rounded-full accent-accent" />
+      )}
+      {error && <p className="text-wine">{error}</p>}
+      {type && (updated > 0 || (isDone && same > 0)) && (
+        <p>
+          {[updated && `${format(updated, type)} updated`, same && `${same.toLocaleString("en-US")} already in the list`].filter(Boolean).join(", ")}.
+        </p>
+      )}
+      {type && skipped.length > 0 && (
+        <details className="rounded-2xl bg-amber px-4 py-3 text-brown">
+          <summary className="cursor-pointer font-medium">
+            {skipped.length} {skipped.length === 1 ? "row was" : "rows were"} left out
+          </summary>
+          <ul className="mt-2">
+            {skipped.slice(0, SKIPPED_SHOWN).map(({ row, reason }) => <li key={row}>Row {row}: {reason}</li>)}
+            {skipped.length > SKIPPED_SHOWN && <li>And {skipped.length - SKIPPED_SHOWN} more</li>}
+          </ul>
+        </details>
+      )}
+    </section>
   );
 }

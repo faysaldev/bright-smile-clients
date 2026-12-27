@@ -2,34 +2,81 @@ import type {
   Dose,
   DraftMedicine,
   Medicine,
-  MedicineForm,
+  MedicineLabel,
   NextVisit,
 } from "@/src/lib/careTypes";
 
 export const TIMES = ["Morning", "Noon", "Night"] as const;
 const TIME_WORDS = ["in the morning", "at noon", "at night"];
 
-const AMOUNTS: Record<MedicineForm, string[]> = {
+type FormKind =
+  | "Tablet"
+  | "Capsule"
+  | "Liquid"
+  | "Mouthwash"
+  | "Gel"
+  | "Drops"
+  | "Spray"
+  | "Inhaler"
+  | "Injection"
+  | "Suppository"
+  | "Powder"
+  | "Other";
+
+// The first match counts. "Powder for Suspension" is taken as a liquid.
+const FORM_KINDS: [RegExp, FormKind][] = [
+  [/tablet/i, "Tablet"],
+  [/capsule/i, "Capsule"],
+  [/injection|infusion|ampoule|vial/i, "Injection"],
+  [/drop/i, "Drops"],
+  [/mouth\s?wash|rinse/i, "Mouthwash"],
+  [/syrup|suspension|oral solution|elixir/i, "Liquid"],
+  [/inhaler/i, "Inhaler"],
+  [/spray/i, "Spray"],
+  [/suppository/i, "Suppository"],
+  [/gel|paste|cream|ointment/i, "Gel"],
+  [/powder|sachet/i, "Powder"],
+];
+
+/** "Tablet (Delayed Release)" is taken like any other tablet. */
+export const getFormKind = (form: string): FormKind =>
+  FORM_KINDS.find(([pattern]) => pattern.test(form))?.[1] ?? "Other";
+
+const AMOUNTS: Record<FormKind, string[]> = {
   Tablet: ["½ tablet", "1 tablet", "2 tablets"],
   Capsule: ["1 capsule", "2 capsules"],
-  Syrup: ["2.5 ml", "5 ml", "10 ml"],
+  Liquid: ["2.5 ml", "5 ml", "10 ml"],
   Mouthwash: ["5 ml", "10 ml", "15 ml"],
   Gel: ["Thin layer", "Pea size"],
-  Cream: ["Thin layer", "Pea size"],
-  Drops: ["1 drop", "2 drops", "3 drops"],
+  Drops: ["0.5 ml", "1 ml", "2 drops", "5 drops"],
   Spray: ["1 spray", "2 sprays"],
+  Inhaler: ["1 puff", "2 puffs"],
   Injection: ["1 injection"],
+  Suppository: ["1 suppository"],
   Powder: ["1 sachet", "2 sachets"],
   Other: ["1 dose"],
 };
 
-export const getAmounts = (form: MedicineForm) => AMOUNTS[form] ?? AMOUNTS.Other;
+export const getAmounts = (form: string) => AMOUNTS[getFormKind(form)];
 
-const FIRST_AMOUNT: Partial<Record<MedicineForm, string>> = {
+const FIRST_AMOUNT: Partial<Record<FormKind, string>> = {
   Tablet: "1 tablet",
-  Syrup: "5 ml",
+  Liquid: "5 ml",
   Mouthwash: "10 ml",
+  // Mostly for children, by weight, so the doctor always chooses
+  Drops: "",
 };
+
+/** "Napa 500 mg" */
+export const formatMedicine = ({ name, strength }: MedicineLabel) =>
+  `${name} ${strength}`.trim();
+
+/** "Paracetamol, tablet" */
+export const describeMedicine = ({ generic, form }: MedicineLabel) =>
+  generic ? `${generic}, ${form.toLowerCase()}` : form;
+
+/** The files number the priorities to sort them, as in "1 Core". */
+export const formatPriority = (priority: string) => priority.replace(/^\d+\s*/, "");
 
 const joinWords = (words: string[]) =>
   words.length > 1
@@ -78,10 +125,11 @@ export const getMissing = ({ amount, times, days }: Dose) => {
 export const startDose = (medicine: Medicine, usual?: Dose): DraftMedicine => ({
   medicineId: medicine._id,
   name: medicine.name,
+  generic: medicine.generic,
   strength: medicine.strength,
   form: medicine.form,
-  group: medicine.group,
-  amount: usual?.amount ?? FIRST_AMOUNT[medicine.form] ?? getAmounts(medicine.form)[0],
+  manufacturer: medicine.manufacturer,
+  amount: usual?.amount ?? FIRST_AMOUNT[getFormKind(medicine.form)] ?? getAmounts(medicine.form)[0],
   times: usual?.times ?? [false, false, false],
   food: usual?.food ?? "After food",
   days: usual?.days ?? null,

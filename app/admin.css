@@ -70,7 +70,12 @@
     @apply m-0 ml-auto h-dvh max-h-none w-full max-w-120 bg-white p-0 text-foreground;
     overscroll-behavior: contain;
   }
+  .drawer-centered { @apply m-auto h-auto max-h-dvh max-w-3xl; min-height: min(100dvh, 46rem); }
+  @media (min-width: 48rem) {
+    .drawer-centered { @apply rounded-3xl; max-height: calc(100dvh - 3rem); min-height: min(calc(100dvh - 3rem), 46rem); }
+  }
   .drawer[open] { animation: drawer-in 0.5s var(--ease-out-quint); }
+  .drawer-centered[open] { animation-name: drawer-up; }
   .drawer::backdrop { background: rgb(10 54 59 / 0.55); }
 
   .admin-check { @apply size-5.5 shrink-0; accent-color: var(--accent); }
@@ -87,6 +92,10 @@
     content: attr(data-placeholder);
     pointer-events: none;
   }
+}
+
+@keyframes drawer-up {
+  from { transform: translateY(32px); opacity: 0; }
 }
 
 @keyframes drawer-in {

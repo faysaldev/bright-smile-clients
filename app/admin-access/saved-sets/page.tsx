@@ -5,6 +5,7 @@ import Link from "next/link";
 import Drawer from "@/src/components/admin/Drawer";
 import ListState from "@/src/components/admin/ListState";
 import PageHeader from "@/src/components/admin/PageHeader";
+import MedicineSearch from "@/src/components/care/MedicineSearch";
 import SaveSetForm from "@/src/components/care/SaveSetForm";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import { useGetMedicinesQuery } from "@/src/redux/features/catalog/catalogApi";
@@ -15,9 +16,9 @@ import {
 import { useGetQueueQuery } from "@/src/redux/features/queue/queueApi";
 import { useAppSelector } from "@/src/redux/hooks";
 import type { DoseSet, Medicine } from "@/src/lib/careTypes";
-import { describeDoseAndDays, getFirstName, startDose } from "@/src/lib/doses";
+import { describeDoseAndDays, formatMedicine, getFirstName, startDose } from "@/src/lib/doses";
 
-/** Hidden medicines are left out, so saving the set also cleans it up. */
+/** Deleted medicines are left out, so saving the set also cleans it up. */
 const getItems = (set: DoseSet, medicines: Medicine[]) =>
   set.medicines.flatMap((dose) => {
     const medicine = medicines.find(({ _id }) => _id === dose.medicineId);
@@ -37,6 +38,7 @@ export default function SavedSetsPage() {
   return (
     <>
       <PageHeader title="My saved sets" subtitle="Only you see these. One tap adds all the medicines.">
+        {medicines.data && <MedicineSearch medicines={medicines.data} usual={usual} />}
         <button type="button" disabled={!medicines.data} onClick={() => setEditing("new")} className="site-button site-button-sm bg-accent text-white">
           New set
         </button>
@@ -61,7 +63,7 @@ export default function SavedSetsPage() {
                 <ul className="flex-1">
                   {items.map((item) => (
                     <li key={item.medicineId} className="border-t py-2.5 text-[15px] leading-snug">
-                      <strong className="block font-semibold">{item.name} {item.strength}</strong>
+                      <strong className="block font-semibold">{formatMedicine(item)}</strong>
                       <span className="text-mute">{describeDoseAndDays(item)}</span>
                     </li>
                   ))}

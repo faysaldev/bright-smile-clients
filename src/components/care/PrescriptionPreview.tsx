@@ -3,6 +3,7 @@ import type { MedicalTest, Patient, PrescriptionDraft } from "@/src/lib/careType
 import {
   describeDoseAndDays,
   formatAge,
+  formatMedicine,
   formatNextVisit,
   formatTeeth,
   getMissing,
@@ -31,7 +32,7 @@ export default function PrescriptionPreview({
         <ol className="flex flex-col gap-3">
           {draft.medicines.map((item) => (
             <li key={item.medicineId}>
-              <strong className="font-semibold">{item.name} {item.strength}</strong>
+              <strong className="font-semibold">{formatMedicine(item)}</strong>
               <br />
               {getMissing(item) || `${describeDoseAndDays(item)}.`}
             </li>

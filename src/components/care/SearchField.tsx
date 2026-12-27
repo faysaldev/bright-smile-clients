@@ -5,12 +5,14 @@ export default function SearchField({
   placeholder,
   value,
   onChange,
+  autoFocus,
   children,
 }: {
   label: string;
   placeholder: string;
   value: string;
   onChange: (value: string) => void;
+  autoFocus?: boolean;
   /** A button at the end */
   children?: React.ReactNode;
 }) {
@@ -22,6 +24,7 @@ export default function SearchField({
         aria-label={label}
         placeholder={placeholder}
         autoComplete="off"
+        autoFocus={autoFocus}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className="min-h-11.5 min-w-0 flex-1 rounded-full bg-transparent pr-2 pl-12 text-[17px]"

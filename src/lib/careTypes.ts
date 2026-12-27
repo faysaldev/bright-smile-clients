@@ -1,49 +1,45 @@
-export const FORMS = [
-  "Tablet",
-  "Capsule",
-  "Syrup",
-  "Mouthwash",
-  "Gel",
-  "Cream",
-  "Drops",
-  "Spray",
-  "Injection",
-  "Powder",
-  "Other",
-] as const;
-export const KINDS = ["Imaging", "Lab"] as const;
-export const PLACES = ["At the clinic", "Outside lab"] as const;
 export const FOODS = ["Before food", "After food", "Any time"] as const;
 export const NEXT_VISITS = ["3 days", "1 week", "1 month", "If needed"] as const;
 
-export type MedicineForm = (typeof FORMS)[number];
 export type Food = (typeof FOODS)[number];
 export type NextVisit = (typeof NEXT_VISITS)[number];
 
-export interface MedicineInput {
+/** What a prescription says about a medicine. */
+export interface MedicineLabel {
+  /** Brand name */
   name: string;
+  /** Not on prescriptions from before the clinic had generic names */
+  generic?: string;
+  /** Empty for a few, such as some mouthwashes */
   strength: string;
-  form: MedicineForm;
-  group: string;
+  form: string;
+  manufacturer?: string;
 }
 
-export interface Medicine extends MedicineInput {
+/** The same columns as the file the clinic imports. */
+export interface Medicine extends Required<MedicineLabel> {
   _id: string;
-  isActive: boolean;
-  /** The patient's allergy that speaks against it, when asked for a patient. */
+  category: string;
+  priority: string;
+  use: string;
+  caution: string;
+  type: string;
+  source: string;
+  /** Set when a doctor added it for themselves */
+  doctorId: string | null;
+  /** The name of that doctor, for admins */
+  addedBy?: string;
+  /** The patient's allergy that speaks against it, when writing for a patient */
   allergy?: string | null;
 }
 
-export interface MedicalTestInput {
-  name: string;
-  kind: (typeof KINDS)[number];
-  place: (typeof PLACES)[number];
-  preparation: string;
-}
-
-export interface MedicalTest extends MedicalTestInput {
+export interface MedicalTest {
   _id: string;
-  isActive: boolean;
+  name: string;
+  group: string;
+  priority: string;
+  category: string;
+  purpose: string;
 }
 
 /** How to take one medicine. */
@@ -57,7 +53,7 @@ export interface Dose {
   days: number | null;
 }
 
-export interface DraftMedicine extends Dose, MedicineInput {
+export interface DraftMedicine extends Dose, MedicineLabel {
   /** The allergy the doctor was warned about and accepted. */
   acceptedAllergy?: string;
 }
@@ -139,8 +135,9 @@ export interface PaperPrescription {
   doctor: { name: string; specialty: string; registrationNumber: string };
   teeth: number[];
   problem: string;
-  medicines: (Dose & Omit<MedicineInput, "group"> & { days: number })[];
-  tests: { testId: string; name: string; place: string; preparation: string }[];
+  medicines: (Dose & MedicineLabel & { days: number })[];
+  /** Older prescriptions also say where, and how to prepare */
+  tests: { testId: string; name: string; place?: string; preparation?: string }[];
   advice: string;
   nextVisit: NextVisit;
   signedAt: string;

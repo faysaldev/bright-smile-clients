@@ -12,9 +12,11 @@ import type { getClinicInfo } from "@/src/lib/clinicSettings";
 import {
   capitalize,
   formatLongDate,
+  formatMedicine,
   formatShortDate,
   formatTeeth,
   getFirstName,
+  getFormKind,
   getLastDay,
   getReturnDay,
   TIMES,
@@ -101,9 +103,10 @@ export default function PatientPrescription({
                         <ul className="mt-3">
                           {items.map((item) => (
                             <li key={item.medicineId} className="border-t py-2.5 last:pb-0">
-                              <p className="font-semibold wrap-break-word">{item.name} {item.strength}</p>
+                              <p className="font-semibold wrap-break-word">{formatMedicine(item)}</p>
+                              {item.generic && <p className="text-sm text-mute">{item.generic}</p>}
                               <p className="text-sm text-mute">
-                                {item.form === "Mouthwash" ? `Rinse with ${item.amount}, do not swallow` : capitalize(item.amount)}
+                                {getFormKind(item.form) === "Mouthwash" ? `Rinse with ${item.amount}, do not swallow` : capitalize(item.amount)}
                                 {foods.size > 1 && `, ${describeFood(item.food)}`}
                               </p>
                             </li>
@@ -129,10 +132,12 @@ export default function PatientPrescription({
                         <strong className="font-semibold">{name}</strong>
                         {/\btooth\b/i.test(name) && teeth.length > 0 && `, ${formatTeeth(teeth).toLowerCase()}`}
                       </p>
-                      <p className="text-sm text-mute">
-                        {place}.{preparation && ` ${preparation}.`}
-                        {place === "Outside lab" && " Show them this page."}
-                      </p>
+                      {place && (
+                        <p className="text-sm text-mute">
+                          {place}.{preparation && ` ${preparation}.`}
+                          {place === "Outside lab" && " Show them this page."}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -201,10 +206,10 @@ function WhenToStop({ medicines, signedAt }: { medicines: Medicines; signedAt: s
       <h2 className="admin-heading">When to stop</h2>
       <p className="mt-1 text-sm text-mute">If you start on {formatLongDate(signedAt)}</p>
       <ul className="mt-3 grid gap-x-8 gap-y-3.5 md:grid-cols-2">
-        {[...medicines].sort((a, b) => a.days - b.days).map(({ medicineId, name, strength, days }) => (
-          <li key={medicineId}>
+        {[...medicines].sort((a, b) => a.days - b.days).map(({ days, ...item }) => (
+          <li key={item.medicineId}>
             <p className="flex justify-between gap-3 text-[15px]">
-              <span className="min-w-0 wrap-break-word">{name} {strength}</span>
+              <span className="min-w-0 wrap-break-word">{formatMedicine(item)}</span>
               <strong className="shrink-0 font-semibold">After {formatShortDate(getLastDay(signedAt, days))}</strong>
             </p>
             <div aria-hidden="true" className="mt-2 flex gap-1">

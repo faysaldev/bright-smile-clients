@@ -1,7 +1,6 @@
 // three already ships this small unzip tool, so no extra package is needed
 import { unzipSync } from "three/examples/jsm/libs/fflate.module.js";
 
-const MAX_FILE = 5 * 1024 * 1024;
 const MAX_UNZIPPED = 60 * 1024 * 1024;
 
 const parse = (bytes: Uint8Array | undefined) =>
@@ -43,9 +42,8 @@ const round = (value: number) => String(Number(value.toPrecision(12)));
 /** The first sheet of an .xlsx file as rows of text. Empty rows stay empty. */
 export const readExcel = async (file: File): Promise<string[][]> => {
   if (!/\.xlsx$/i.test(file.name)) {
-    throw new Error("Choose an Excel file that ends in .xlsx. In Excel, use Save as to make one.");
+    throw new Error("Choose a CSV file, or an Excel file that ends in .xlsx.");
   }
-  if (file.size > MAX_FILE) throw new Error("This file is over 5 MB. Split it into smaller lists.");
 
   let unzipped = 0;
   let files: Record<string, Uint8Array>;

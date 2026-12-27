@@ -5,9 +5,11 @@ import { getClinicInfo } from "@/src/lib/clinicSettings";
 import {
   capitalize,
   describeDoseAndDays,
+  describeMedicine,
   formatAge,
   formatDays,
   formatLongDate,
+  formatMedicine,
   formatNextVisit,
   formatTeeth,
   getTotal,
@@ -72,8 +74,8 @@ export default function PrescriptionPaper({
               {medicines.map((item) => (
                 <tr key={item.medicineId} className="break-inside-avoid border-b align-top">
                   <th scope="row" className="py-3 pr-3 font-semibold">
-                    {item.name} {item.strength}
-                    <span className="block font-normal text-mute">{item.form}</span>
+                    {formatMedicine(item)}
+                    <span className="block font-normal text-mute">{describeMedicine(item)}</span>
                   </th>
                   {TIMES.map((time, index) => (
                     <td key={time} className="py-3 pr-3">
@@ -90,7 +92,8 @@ export default function PrescriptionPaper({
           <ul className="flex flex-col border-t-2 border-foreground md:hidden print:hidden">
             {medicines.map((item) => (
               <li key={item.medicineId} className="border-b py-3">
-                <strong className="font-semibold">{item.name} {item.strength}</strong>
+                <strong className="font-semibold">{formatMedicine(item)}</strong>
+                <span className="block text-mute">{describeMedicine(item)}</span>
                 <span className="block">{describeDoseAndDays(item)}.</span>
                 {getTotal(item) && <span className="block text-mute">{getTotal(item)} in total</span>}
               </li>

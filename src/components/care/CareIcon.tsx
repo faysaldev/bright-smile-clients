@@ -1,4 +1,4 @@
-import type { MedicineForm } from "@/src/lib/careTypes";
+import { getFormKind } from "@/src/lib/doses";
 
 const PATHS = {
   search: "M10.500 4a6.500 6.500 0 100 13 6.500 6.500 0 000-13zM15.500 15.500L20 20",
@@ -21,36 +21,46 @@ const PATHS = {
   down: "M12 4v11M7 11l5 5 5-5M5 20h14",
   print: "M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z",
   mail: "M3 6h18v12H3zM3 7l9 7 9-7",
+  star: "M12 3.5l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z",
   drop: "M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z",
   needle: "M18 2l4 4M20 4l-5 5M9 7l8 8-6 6H7l-3-3v-4zM4 20l-2 2M12 10l-2 2M15 13l-2 2",
 };
 
 export type CareIconName = keyof typeof PATHS;
 
-const FORM_ICONS: Record<MedicineForm, CareIconName> = {
+const FORM_ICONS: Record<ReturnType<typeof getFormKind>, CareIconName> = {
   Tablet: "tablet",
   Capsule: "capsule",
-  Syrup: "bottle",
+  Liquid: "bottle",
   Mouthwash: "bottle",
   Gel: "tube",
-  Cream: "tube",
   Drops: "drop",
   Spray: "bottle",
+  Inhaler: "bottle",
   Injection: "needle",
+  Suppository: "capsule",
   Powder: "tablet",
   Other: "tablet",
 };
 
-export const getFormIcon = (form: MedicineForm) => FORM_ICONS[form] ?? "tablet";
+export const getFormIcon = (form: string) => FORM_ICONS[getFormKind(form)];
 
-export default function CareIcon({ name, size = 22 }: { name: CareIconName; size?: number }) {
+export default function CareIcon({
+  name,
+  size = 22,
+  isFilled,
+}: {
+  name: CareIconName;
+  size?: number;
+  isFilled?: boolean;
+}) {
   return (
     <svg
       aria-hidden="true"
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={isFilled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
       strokeLinecap="round"

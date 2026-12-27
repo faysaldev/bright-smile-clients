@@ -2,14 +2,19 @@
 
 import { useId, useLayoutEffect, useRef } from "react";
 
-/** A panel that slides in from the right. Render it only while it is open. */
+/**
+ * A panel that slides in from the right, or a wide window in the middle. Render
+ * it only while it is open.
+ */
 export default function Drawer({
   title,
   onClose,
+  isCentered,
   children,
 }: {
   title: string;
   onClose: () => void;
+  isCentered?: boolean;
   children: React.ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,7 +35,7 @@ export default function Drawer({
         event.preventDefault();
         onClose();
       }}
-      className="drawer"
+      className={isCentered ? "drawer drawer-centered" : "drawer"}
     >
       <div className="flex min-h-full flex-col gap-6 p-[clamp(1.25rem,3vw,2rem)]">
         <div className="flex items-center justify-between gap-4">

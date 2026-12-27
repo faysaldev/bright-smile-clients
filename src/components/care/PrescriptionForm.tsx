@@ -241,19 +241,13 @@ export default function PrescriptionForm({
             status={`${draft.medicines.length || "No"} ${draft.medicines.length === 1 ? "medicine" : "medicines"}`}
           >
             {!patient.allergiesChecked && <AllergyQuestion patient={patient} onAnswered={() => setError("")} />}
-            {medicines.length === 0 ? (
-              <p className="rounded-[18px] bg-pale px-5 py-8 text-center">
-                The clinic list is empty. Ask the super admin to import the medicines.
-              </p>
-            ) : (
-              <MedicineSearch
-                medicines={medicines}
-                usual={usual}
-                chosen={draft.medicines.map(({ medicineId }) => medicineId)}
-                patientName={firstName}
-                onPick={pick}
-              />
-            )}
+            <MedicineSearch
+              medicines={medicines}
+              usual={usual}
+              chosen={draft.medicines.map(({ medicineId }) => medicineId)}
+              patientName={firstName}
+              onPick={pick}
+            />
             {asking && (
               <div role="alert" className="flex flex-wrap items-start gap-4 rounded-[20px] bg-rose p-5">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-[14px] bg-wine text-white">
@@ -264,7 +258,7 @@ export default function PrescriptionForm({
                     {firstName} is allergic to {asking.allergy?.toLowerCase()}
                   </h3>
                   <p className="mt-1">
-                    {asking.name} is in the group {asking.group.toLowerCase()}, so it has not been added.
+                    {asking.name} is {asking.generic.toLowerCase()}, so it has not been added.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button type="button" autoFocus onClick={() => setAsking(null)} className="site-button bg-wine text-white">
