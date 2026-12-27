@@ -33,23 +33,23 @@ export default function LatestArticles({ posts }: { posts: PublicPost[] }) {
       <ul className="mt-12 grid gap-4 lg:mt-14 lg:grid-cols-2">
         {posts.map(({ _id, slug, title, excerpt, category, image, publishDate }) => (
           <li key={_id} className="flex">
-            <Link href={`/blog/${slug}`} className="panel group grid w-full gap-5 bg-pale p-2 sm:grid-cols-2">
-              <span className="relative min-h-56 overflow-hidden rounded-[0.875rem] bg-foreground sm:min-h-80">
+            <Link href={`/blog/${slug}`} className="group flex w-full flex-col gap-5">
+              <span className="relative aspect-[2.05] overflow-hidden rounded-[1.25rem] bg-pale">
                 <Image
                   src={image || getTeethImage(`${category} ${title}`)}
                   alt=""
                   fill
-                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 45vw, 92vw"
+                  sizes="(min-width: 1024px) 45vw, 92vw"
                   className={cn(
                     "transition-[scale] duration-700 ease-out-quint group-hover:scale-103",
                     image ? "object-cover" : "object-contain p-6",
                   )}
                 />
               </span>
-              <span className="flex flex-col gap-3 px-3 pb-4 sm:py-4 sm:pl-0">
+              <span className="flex flex-col gap-3 pb-4">
                 <span className="text-sm text-mute">{publishDate ? formatDate(publishDate) : category}</span>
                 <h3 className="text-2xl leading-tight tracking-tight">{title}</h3>
-                <span className="line-clamp-4 text-mute">{excerpt}</span>
+                <span className="line-clamp-2 text-mute">{excerpt}</span>
                 <span className="mt-auto flex items-center gap-2 pt-3 font-medium">
                   Read more
                   <Arrow className="transition-transform duration-500 ease-out-quint group-hover:translate-x-1" />

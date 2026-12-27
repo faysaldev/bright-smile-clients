@@ -1,54 +1,47 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
+import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
 import { Eyebrow } from "@/src/components/site/icons";
 import type { PublicTestimonial } from "@/src/lib/publicData";
-import { getSummary } from "@/src/lib/treatments";
-import { cn } from "@/src/lib/utils";
-
-const SHOWN = 3;
-// Two rows of the twelve columns, so words and faces take turns
-const WORDS = ["lg:col-span-5", "lg:order-3 lg:col-span-4", "lg:order-5 lg:col-span-5"];
-const FACES = ["lg:order-2 lg:col-span-3", "lg:order-4 lg:col-span-4", "lg:order-6 lg:col-span-3"];
 
 export default function PatientStories({ stories }: { stories: PublicTestimonial[] }) {
+  const [current, setCurrent] = useState(0);
+  const index = current % stories.length;
+  const { name, role, text, avatar, _id } = stories[index];
+
   return (
-    <section id="stories" className="section scroll-mt-10">
-      <Eyebrow className="justify-center">Patient stories</Eyebrow>
-      <h2 className="headline text-center">What patients say</h2>
-      <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:mt-14 lg:grid-cols-12">
-        {stories.slice(0, SHOWN).map(({ _id, name, role, text, avatar }, index) => (
-          <li key={_id} className="contents">
-            <figure
-              className={cn(
-                "panel flex flex-col justify-between gap-8 p-6 sm:p-7",
-                index === 1 ? "bg-seafoam" : "bg-pale",
-                avatar ? WORDS[index] : "md:col-span-2 lg:col-span-12",
-              )}
-            >
-              <blockquote>
-                <svg viewBox="0 0 32 24" fill="var(--color-lagoon)" aria-hidden="true" className="mb-5 h-5 w-7">
-                  <path d="M0 24V13C0 5 4 1 12 0v5C8 6 7 8 7 11h5v13H0Zm18 0V13C18 5 22 1 30 0v5c-4 1-5 3-5 6h5v13H18Z" />
-                </svg>
-                <p className="text-xl leading-snug text-pretty">{getSummary(text)}</p>
-              </blockquote>
-              <figcaption>
-                <span className="block font-medium">{name}</span>
-                <span className={cn("text-sm", index !== 1 && "text-mute")}>{role}</span>
+    <section id="stories" aria-label="Patient stories" className="section scroll-mt-16 bg-pale">
+      <div className="mx-auto grid max-w-320 items-center gap-8 md:grid-cols-[0.7fr_1.3fr] md:gap-[7vw]">
+        <div className="relative aspect-square w-28 overflow-hidden rounded-full bg-foam md:aspect-4/5 md:w-full md:rounded-[45%_45%_1.5rem_1.5rem]">
+          {avatar ? (
+            <Image key={_id} src={avatar} fill alt="" sizes="(min-width: 768px) 32vw, 112px"
+              className="rise object-cover object-[50%_25%]" />
+          ) : <Quote aria-hidden="true" className="absolute inset-1/4 size-1/2 text-lagoon" />}
+        </div>
+        <div>
+          <Eyebrow>Patient stories</Eyebrow>
+          <div aria-live="polite" aria-atomic="true">
+            <figure key={_id} className="rise">
+              <blockquote className="my-7 text-[clamp(1.5rem,2.6vw,2.75rem)] leading-[1.18] tracking-[-0.04em]">“{text}”</blockquote>
+              <figcaption className="flex flex-col">
+                <span className="text-lg font-medium">{name}</span>
+                <span className="text-mute">{role}</span>
               </figcaption>
             </figure>
-            {avatar && (
-              <div className={cn("panel relative min-h-75 overflow-hidden", FACES[index])}>
-                <Image
-                  src={avatar}
-                  alt={name}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 45vw, 92vw"
-                  className="object-cover object-[60%_20%]"
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+          </div>
+          {stories.length > 1 && (
+            <div className="story-switch mt-8 flex items-center gap-4">
+              <button type="button" aria-label="Previous patient story"
+                onClick={() => setCurrent((index + stories.length - 1) % stories.length)}><ArrowLeft size={20} /></button>
+              <span className="text-sm tabular-nums">{index + 1} / {stories.length}</span>
+              <button type="button" aria-label="Next patient story"
+                onClick={() => setCurrent((index + 1) % stories.length)}><ArrowRight size={20} /></button>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

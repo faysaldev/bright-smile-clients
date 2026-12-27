@@ -25,7 +25,7 @@ export default function HomePage({
   posts: PublicPost[];
 }) {
   return (
-    <>
+    <div className="landing">
       <SmileStory treatments={treatments} stories={testimonials} />
       {treatments.length > 0 && <SmileEdge above="bg-foreground" band="bg-lagoon" />}
       <PhotoCards />
@@ -34,6 +34,6 @@ export default function HomePage({
       {doctors.length > 0 && <TeamTiles doctors={doctors} />}
       {testimonials.length > 0 && <PatientStories stories={testimonials} />}
       {posts.length > 0 && <LatestArticles posts={posts} />}
-    </>
+    </div>
   );
 }

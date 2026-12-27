@@ -35,6 +35,7 @@ export type SmileView =
   | "general";
 
 interface Pose {
+  roll: number;
   turn: number; // left and right, in radians
   tilt: number; // up and down
   zoom: number;
@@ -54,6 +55,7 @@ interface Pose {
 }
 
 const REST: Pose = {
+  roll: 0,
   turn: 0,
   tilt: 0.06,
   zoom: 1,
@@ -128,10 +130,11 @@ const getPose = (view: SmileView, progress: number): Pose => {
     default:
       return {
         ...REST,
-        turn: progress * -0.55,
-        tilt: 0.06 + progress * 0.14,
+        turn: 0.49 - progress * 0.94,
+        roll: 0.13 * (1 - progress),
+        tilt: -0.11 + progress * 0.31,
         zoom: 1 + progress * 0.06,
-        open: 2.5 + progress * 10,
+        open: 4.1 + progress * 8,
       };
   }
 };
@@ -169,7 +172,7 @@ interface Tooth {
 }
 
 export interface SmileScene {
-  setTarget: (view: SmileView, progress: number) => void;
+  setTarget: (view: SmileView, progress: number, rotation?: number) => void;
   setPointer: (x: number, y: number) => void;
   /** Where the model sits in the canvas, from -0.5 to 0.5. */
   setLayout: (layout: { x: number; y: number; scale: number }) => void;
@@ -426,7 +429,7 @@ export const createSmileScene = (
     cutPlane.constant = pose.focusX + MathUtils.lerp(60, 0, pose.cut);
 
     model.position.set(-pose.focusX, -pose.focusY - 8.6 * (1 - pose.lower), 22);
-    const holderTurn = pose.turn + pointer.currentX * 0.22;
+    const holderTurn = pose.turn + pointer.currentX * 0.16;
     const holderTilt = pose.tilt + pointer.currentY * 0.12;
     const distance = 190 / (pose.zoom * currentLayout.scale);
     camera.position.set(
@@ -435,6 +438,7 @@ export const createSmileScene = (
       Math.cos(holderTurn) * distance * Math.cos(holderTilt),
     );
     camera.lookAt(0, 0, 0);
+    camera.rotateZ(pose.roll);
     camera.setViewOffset(
       size.width,
       size.height,
@@ -447,8 +451,9 @@ export const createSmileScene = (
   };
 
   return {
-    setTarget: (view, progress) => {
+    setTarget: (view, progress, rotation = 0) => {
       target = getPose(view, progress);
+      target.turn += rotation;
     },
     setPointer: (x, y) => {
       pointer.x = x;

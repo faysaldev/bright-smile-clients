@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Arrow } from "@/src/components/site/icons";
+import { CalendarDays, Clock3, Phone, MessageCircle } from "lucide-react";
 import type { getClinicInfo } from "@/src/lib/clinicSettings";
 import { cn } from "@/src/lib/utils";
 
@@ -50,18 +50,18 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
 
   return (
     <header>
-      <div className="gutter absolute inset-x-0 top-0 z-10 hidden h-11 items-center gap-8 bg-seafoam text-sm lg:flex">
-        <a href={clinic.phoneHref} className="font-medium underline-offset-4 hover:underline">
-          Call {clinic.phone}
+      <div className="gutter absolute inset-x-0 top-0 z-10 hidden h-10 items-center gap-8 bg-foam text-[13px] lg:flex">
+        <a href={clinic.phoneHref} className="flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+          <Phone size={15} aria-hidden="true" /> {clinic.phone}
         </a>
-        <p>{days}, {hours}</p>
+        <p className="flex items-center gap-2"><Clock3 size={15} aria-hidden="true" /> {days}, {hours}</p>
         <a
           href={clinic.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto font-medium underline-offset-4 hover:underline"
+          className="ml-auto flex items-center gap-2 font-medium underline-offset-4 hover:underline"
         >
-          Chat on WhatsApp
+          <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp
         </a>
       </div>
       {/* Tapping anywhere outside the open menu closes it */}
@@ -72,7 +72,9 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
         aria-label="Main"
         className={cn(
           "main-nav fixed top-3 z-50 flex min-h-15 items-center justify-between gap-4 rounded-full pr-2 pl-5",
-          isAtTop && !open ? "main-nav-top bg-background lg:pl-0" : "bg-white shadow-[0_2px_16px_rgb(10_54_59/0.14)]",
+          isAtTop && !open
+            ? cn("main-nav-top lg:px-0", pathname === "/" ? "bg-transparent" : "bg-background")
+            : "bg-white shadow-[0_2px_16px_rgb(10_54_59/0.14)]",
         )}
       >
         <Link href="/" onClick={close} className="flex min-h-11 items-center rounded-lg">
@@ -96,8 +98,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
           href="/booking"
           className="site-button site-button-sm hidden bg-foreground text-white lg:inline-flex"
         >
-          Book an appointment
-          <Arrow />
+          <CalendarDays size={17} aria-hidden="true" /> Book an appointment
         </Link>
         <button
           type="button"

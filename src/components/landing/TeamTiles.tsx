@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Eyebrow } from "@/src/components/site/icons";
 import type { PublicDoctor } from "@/src/lib/publicData";
-import { countOf } from "@/src/lib/utils";
+import BookLink from "@/src/components/site/BookLink";
+import { ArrowUpRight } from "lucide-react";
 
 const SHOWN = 3;
 
@@ -23,22 +24,16 @@ export default function TeamTiles({ doctors }: { doctors: PublicDoctor[] }) {
           <Arrow />
         </Link>
       </div>
-      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
-        <li className="panel flex min-h-72 flex-col justify-between gap-8 bg-seafoam p-6">
-          <p className="text-3xl leading-tight tracking-tight">
-            {countOf(doctors.length, "dentist")}. You choose who you see.
-          </p>
-          <p>Every free time in the booking belongs to one dentist, so you know who is waiting for you.</p>
-        </li>
+      <ul className="mt-10 grid gap-6 md:grid-cols-3 lg:mt-14">
         {doctors.slice(0, SHOWN).map(({ _id, name, role, image }) => (
           <li key={_id}>
-            <Link href="/specialist" className="photo-card group aspect-4/5 bg-foreground lg:aspect-3/4">
+            <BookLink doctorId={_id} className="photo-card group aspect-4/5 bg-foreground lg:aspect-[.93]">
               {image && (
                 <Image
                   src={image}
                   alt=""
                   fill
-                  sizes="(min-width: 1024px) 24vw, (min-width: 640px) 45vw, 92vw"
+                  sizes="(min-width: 1024px) 31vw, (min-width: 640px) 45vw, 92vw"
                   className="photo-card-picture object-[50%_20%]"
                 />
               )}
@@ -47,8 +42,12 @@ export default function TeamTiles({ doctors }: { doctors: PublicDoctor[] }) {
                   <span className="block text-xl tracking-tight">{name}</span>
                   <span className="block text-sm">{role}</span>
                 </span>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-foreground transition-colors group-hover:bg-seafoam">
+                  <ArrowUpRight size={21} aria-hidden="true" />
+                  <span className="sr-only">Book with {name}</span>
+                </span>
               </span>
-            </Link>
+            </BookLink>
           </li>
         ))}
       </ul>

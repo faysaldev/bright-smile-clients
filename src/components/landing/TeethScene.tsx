@@ -6,6 +6,7 @@ import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 
 export interface TeethFrame {
   view: SmileView;
+  rotation?: number;
   /** How far the treatment is, from 0 to 1. */
   progress: number;
 }
@@ -23,23 +24,34 @@ export default function TeethScene({
   getFrame,
   getLayout,
   fallback,
+  scrollDriven = false,
 }: {
+  scrollDriven?: boolean;
   getFrame: (time: number) => TeethFrame;
   getLayout: (size: CanvasSize) => { x: number; y: number; scale: number };
   fallback: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isBroken, setIsBroken] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "broken">("loading");
+  const isBroken = status === "broken";
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || isBroken) return;
 
     let scene: SmileScene | null = null;
     let frame = 0;
     let isVisible = false;
     let isStopped = false;
+    let lastInput = 0;
+    // The landing model only needs continuous frames while moving. Give
+    // the damped camera and the delayed teeth time to settle after input.
+    const wake = () => {
+      lastInput = performance.now();
+      schedule();
+    };
+    const lost = () => setStatus("broken");
 
     const draw = (time: number) => {
       frame = 0;
@@ -47,11 +59,11 @@ export default function TeethScene({
       // The canvas has no size for a moment while the page is being left
       if (!scene || !isVisible || document.hidden || !height) return;
 
-      const { view, progress } = getFrame(time);
-      scene.setTarget(view, reducedMotion ? 0.72 : progress);
+      const { view, progress, rotation } = getFrame(time);
+      scene.setTarget(view, reducedMotion ? 0.72 : progress, rotation);
       scene.setLayout(getLayout({ width, ratio: width / height }));
       scene.render(time);
-      if (!reducedMotion) schedule();
+      if (!reducedMotion && (!scrollDriven || time - lastInput < 2100)) schedule();
     };
     const schedule = () => {
       if (!frame && !isStopped) frame = requestAnimationFrame(draw);
@@ -59,18 +71,22 @@ export default function TeethScene({
     const resize = () => {
       if (!canvas.clientHeight) return;
       scene?.resize(canvas.clientWidth, canvas.clientHeight);
-      schedule();
+      wake();
     };
     const onPointer = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse") {
+        if (scrollDriven) wake();
+        return;
+      }
       scene?.setPointer(
         (event.clientX / window.innerWidth) * 2 - 1,
         (event.clientY / window.innerHeight) * 2 - 1,
       );
+      wake();
     };
     const visibility = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
-      schedule();
+      wake();
     });
     const sizes = new ResizeObserver(resize);
 
@@ -81,35 +97,49 @@ export default function TeethScene({
         scene = createSmileScene(canvas, { still: reducedMotion });
         visibility.observe(canvas);
         sizes.observe(canvas);
-        document.addEventListener("visibilitychange", schedule);
+        canvas.addEventListener("webglcontextlost", lost);
+        document.addEventListener("visibilitychange", wake);
+        if (scrollDriven) {
+          window.addEventListener("scroll", wake, { passive: true });
+          window.addEventListener("keydown", wake);
+          window.addEventListener("click", wake);
+        }
         if (!reducedMotion) {
           window.addEventListener("pointermove", onPointer, { passive: true });
         }
         resize();
-        canvas.dataset.ready = "true";
+        setStatus("ready");
       })
-      .catch(() => setIsBroken(true));
+      .catch(() => setStatus("broken"));
 
     return () => {
       isStopped = true;
       cancelAnimationFrame(frame);
       visibility.disconnect();
       sizes.disconnect();
-      document.removeEventListener("visibilitychange", schedule);
+      canvas.removeEventListener("webglcontextlost", lost);
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("keydown", wake);
+      window.removeEventListener("click", wake);
       window.removeEventListener("pointermove", onPointer);
       scene?.dispose();
     };
-  }, [getFrame, getLayout, reducedMotion]);
+  }, [getFrame, getLayout, isBroken, reducedMotion, scrollDriven]);
 
   if (isBroken) return fallback;
 
   // A new canvas each time, because a disposed one cannot be drawn on again
   return (
-    <canvas
-      key={String(reducedMotion)}
-      ref={canvasRef}
-      aria-hidden="true"
-      className="absolute inset-0 size-full"
-    />
+    <>
+      <canvas
+        key={String(reducedMotion)}
+        ref={canvasRef}
+        data-ready={status === "ready" || undefined}
+        aria-hidden="true"
+        className="absolute inset-0 size-full"
+      />
+      {scrollDriven && status === "loading" && fallback}
+    </>
   );
 }
