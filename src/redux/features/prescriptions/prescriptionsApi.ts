@@ -2,6 +2,7 @@ import { baseApi } from "@/src/redux/baseApi/baseApi";
 import type {
   Dose,
   DoseSet,
+  OpenedPrescription,
   Prescription,
   PrescriptionStart,
 } from "@/src/lib/careTypes";
@@ -52,6 +53,26 @@ const prescriptionsApi = baseApi.injectEndpoints({
       transformResponse: getData<{ _id: string }>,
       invalidatesTags: [...SIGNED],
     }),
+    /** For patients, who have no login. */
+    openPrescription: builder.mutation<OpenedPrescription, { token: string; digits: string }>({
+      query: ({ token, digits }) => ({
+        url: `/prescriptions/open/${encodeURIComponent(token)}`,
+        method: "POST",
+        body: { digits },
+      }),
+      transformResponse: getData<OpenedPrescription>,
+    }),
+    emailPrescription: builder.mutation<unknown, { id: string; email: string }>({
+      query: ({ id, email }) => ({
+        url: `/prescriptions/${id}/email`,
+        method: "POST",
+        body: { email },
+      }),
+    }),
+    unlockPrescription: builder.mutation<unknown, string>({
+      query: (id) => ({ url: `/prescriptions/${id}/unlock`, method: "POST" }),
+      invalidatesTags: ["Prescription"],
+    }),
     getDoseSets: builder.query<DoseSet[], void>({
       query: () => "/dose-sets",
       transformResponse: getData<DoseSet[]>,
@@ -78,6 +99,9 @@ export const {
   useGetUsualDosesQuery,
   useSignPrescriptionMutation,
   useCorrectPrescriptionMutation,
+  useOpenPrescriptionMutation,
+  useEmailPrescriptionMutation,
+  useUnlockPrescriptionMutation,
   useGetDoseSetsQuery,
   useSaveDoseSetMutation,
   useDeleteDoseSetMutation,

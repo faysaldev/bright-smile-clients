@@ -101,6 +101,38 @@ export const formatTeeth = (teeth: number[]) =>
 export const formatNextVisit = (nextVisit: NextVisit) =>
   nextVisit === "If needed" ? "Only if needed" : `In ${nextVisit}`;
 
+export const formatLongDate = (moment: string | Date) =>
+  new Date(moment).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+export const formatShortDate = (moment: Date) =>
+  moment.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+const addDays = (moment: string, days: number) => {
+  const date = new Date(moment);
+  date.setDate(date.getDate() + days);
+  return date;
+};
+
+/** The last day of a medicine that is started on the day it was signed. */
+export const getLastDay = (signedAt: string, days: number) =>
+  addDays(signedAt, days - 1);
+
+/** Around when to come back, or null when it is only if needed. */
+export const getReturnDay = (signedAt: string, nextVisit: NextVisit) => {
+  if (nextVisit === "If needed") return null;
+  if (nextVisit !== "1 month") return addDays(signedAt, nextVisit === "3 days" ? 3 : 7);
+  const date = new Date(signedAt);
+  const day = date.getDate();
+  date.setMonth(date.getMonth() + 1);
+  // January 31 and one month is the last day of February, not March
+  if (date.getDate() !== day) date.setDate(0);
+  return date;
+};
+
 export const getFirstName = (name: string) => name.trim().split(/\s+/)[0];
 
 /** Full years on a day, or null when the date of birth is not known. */

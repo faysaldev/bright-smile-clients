@@ -158,6 +158,11 @@ export default function TrackPage({
               {message.title}
             </h1>
             <p className="max-w-160 text-[clamp(1.25rem,2vw,1.625rem)] leading-snug">{message.text}</p>
+            {isKnown && data.prescriptionToken && (
+              <Link href={`/p/${data.prescriptionToken}`} className="site-button min-h-14 bg-accent text-white">
+                Open my prescription
+              </Link>
+            )}
             {isInLine && !!data.delayMinutes && (
               <p className="w-fit rounded-xl bg-white px-4 py-3 font-semibold">
                 The doctor is running about {formatWait(data.delayMinutes)} late.

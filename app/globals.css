@@ -83,3 +83,10 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 }
+
+@page { size: A4; margin: 14mm; }
+
+@media print {
+  html, body { background: #fff; }
+  [data-sonner-toaster] { display: none; }
+}

@@ -53,14 +53,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   if (!isAllowed) return null;
 
   return (
-    <div className="min-h-dvh bg-sand lg:flex">
+    <div className="min-h-dvh bg-sand lg:flex print:block print:bg-white">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold"
       >
         Skip to content
       </a>
-      <div className="flex shrink-0 flex-col gap-4 bg-foreground px-3 py-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-58 lg:gap-6 lg:overflow-y-auto">
+      <div className="flex shrink-0 flex-col gap-4 bg-foreground px-3 py-4 text-white lg:sticky lg:top-0 lg:h-dvh lg:w-58 lg:gap-6 lg:overflow-y-auto print:hidden">
         <div className="flex items-center justify-between px-2 lg:px-3 lg:py-2">
           <Link
             href={getHomePage(user.role)}
@@ -120,7 +120,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <main
         id="content"
         tabIndex={-1}
-        className="min-w-0 flex-1 p-[clamp(1.25rem,3vw,2.5rem)] outline-none"
+        className="min-w-0 flex-1 p-[clamp(1.25rem,3vw,2.5rem)] outline-none print:p-0"
       >
         {children}
       </main>

@@ -49,6 +49,8 @@ export interface Tracking {
   phase: "today" | "upcoming" | "past";
   status: string;
   queueStatus: QueueStatus;
+  /** The secret part of the prescription link, once it is signed */
+  prescriptionToken?: string | null;
   nowServing?: number | null;
   delayMinutes?: number;
   peopleAhead?: number;

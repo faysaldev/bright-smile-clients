@@ -21,7 +21,40 @@ const patientsApi = baseApi.injectEndpoints({
       // The medicine list says which ones the patient is allergic to
       invalidatesTags: ["Patient", "Medicine", "Queue"],
     }),
+    addTestFile: builder.mutation<unknown, { patientId: string; form: FormData }>({
+      query: ({ patientId, form }) => ({
+        url: `/patients/${patientId}/files`,
+        method: "POST",
+        body: form,
+      }),
+      invalidatesTags: ["Patient"],
+    }),
+    shareTestFile: builder.mutation<
+      unknown,
+      { patientId: string; id: string; isShared: boolean }
+    >({
+      query: ({ patientId, id, isShared }) => ({
+        url: `/patients/${patientId}/files/${id}`,
+        method: "PUT",
+        body: { isShared },
+      }),
+      invalidatesTags: ["Patient"],
+    }),
+    deleteTestFile: builder.mutation<unknown, { patientId: string; id: string }>({
+      query: ({ patientId, id }) => ({
+        url: `/patients/${patientId}/files/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Patient"],
+    }),
   }),
 });
 
-export const { useGetPatientsQuery, useGetPatientQuery, useSaveHealthMutation } = patientsApi;
+export const {
+  useGetPatientsQuery,
+  useGetPatientQuery,
+  useSaveHealthMutation,
+  useAddTestFileMutation,
+  useShareTestFileMutation,
+  useDeleteTestFileMutation,
+} = patientsApi;

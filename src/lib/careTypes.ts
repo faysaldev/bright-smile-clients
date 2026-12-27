@@ -106,7 +106,20 @@ export interface Visit {
   } | null;
 }
 
+export interface TestFile {
+  _id: string;
+  appointmentId: string;
+  name: string;
+  format: "jpg" | "png" | "pdf";
+  /** Shown on the patient's own prescription page */
+  isShared: boolean;
+  createdAt: string;
+  /** Stops working after two hours */
+  url: string;
+}
+
 export interface PatientRecord extends Patient {
+  files: TestFile[];
   visits: Visit[];
 }
 
@@ -120,21 +133,41 @@ export interface PrescriptionStart {
   prescriptionId: string | null;
 }
 
-export interface Prescription {
-  _id: string;
-  patientId: string;
-  doctorId: string;
-  appointmentId: string;
+/** Everything on the printed page, for staff and for the patient. */
+export interface PaperPrescription {
   patient: { name: string; dateOfBirth: string; allergies: string[] };
   doctor: { name: string; specialty: string; registrationNumber: string };
-  service: string;
   teeth: number[];
   problem: string;
-  medicines: (DraftMedicine & { days: number })[];
+  medicines: (Dose & Omit<MedicineInput, "group"> & { days: number })[];
   tests: { testId: string; name: string; place: string; preparation: string }[];
   advice: string;
   nextVisit: NextVisit;
   signedAt: string;
+}
+
+/** What a patient sees after opening the private link. */
+export interface OpenedPrescription extends PaperPrescription {
+  doctorId: string;
+  isCorrected: boolean;
+  files: Pick<TestFile, "_id" | "name" | "format" | "url">[];
+}
+
+export interface Prescription extends PaperPrescription {
+  _id: string;
+  patientId: string;
+  doctorId: string;
+  appointmentId: string;
+  service: string;
+  medicines: (DraftMedicine & { days: number })[];
+  /** How to give it to the patient. Null for a copy that was replaced. */
+  share: {
+    url: string;
+    lockedUntil: string | null;
+    phone: string;
+    email: string;
+    isOnQueuePage: boolean;
+  } | null;
   serial: number | null;
   visitDate: string | null;
   isCurrent: boolean;

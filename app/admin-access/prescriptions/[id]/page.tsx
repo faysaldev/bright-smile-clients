@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import ListState from "@/src/components/admin/ListState";
 import CareIcon from "@/src/components/care/CareIcon";
+import GivePrescription from "@/src/components/care/GivePrescription";
 import PrescriptionPaper from "@/src/components/care/PrescriptionPaper";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import { useGetPrescriptionQuery } from "@/src/redux/features/prescriptions/prescriptionsApi";
@@ -26,21 +27,23 @@ export default function PrescriptionPage({ params }: { params: Promise<{ id: str
   const isDoctor = useAppSelector(selectCurrentUser)?.role === "doctor";
   if (!prescription) return <ListState isError={isError} onRetry={refetch} />;
 
-  const { patient, patientId, isCurrent, replacedBy, corrects, canCorrect } = prescription;
+  const { patient, patientId, isCurrent, replacedBy, corrects, correctionReason, canCorrect, share } = prescription;
   const firstName = getFirstName(patient.name);
   return (
-    <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-5">
+    <div className="grid items-start gap-7 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] print:block">
+      <div className="flex min-w-0 flex-col gap-5 print:hidden">
         <span className={`flex size-14 items-center justify-center rounded-full ${isCurrent ? "bg-seafoam" : "bg-amber text-brown"}`}>
           <CareIcon name={isCurrent ? "check" : "warn"} size={28} />
         </span>
         <div>
           <h1 className="admin-title">
-            {isCurrent ? `${firstName}’s prescription is signed` : "This copy was replaced"}
+            {isCurrent ? `${firstName}’s prescription is ready` : "This copy was replaced"}
           </h1>
           <p className="mt-2 text-mute">
             {isCurrent
-              ? `It is saved in the record of ${patient.name} and cannot be changed.`
+              ? share?.isOnQueuePage
+                ? `It is signed, and already on the queue page of ${patient.name}.`
+                : `It is signed and saved in the record of ${patient.name}.`
               : "A corrected copy took its place. This one stays here for the record."}
           </p>
         </div>
@@ -50,20 +53,22 @@ export default function PrescriptionPage({ params }: { params: Promise<{ id: str
           )}
           <Link href={`/admin-access/patients/${patientId}`} className="site-button bg-white">Patient record</Link>
         </div>
+        {share && <GivePrescription prescription={prescription} share={share} />}
         {isDoctor && isCurrent && <NextPatient prescription={prescription} />}
         {canCorrect && (
           <p>
-            Something wrong?{" "}
+            Something wrong? A signed prescription cannot be edited.{" "}
             <Link href={`/admin-access/prescriptions/${id}/correct`} className="font-semibold text-accent underline underline-offset-4">Make a corrected copy</Link>
           </p>
         )}
         {corrects && (
           <p>
+            This is a corrected copy. {correctionReason.replace(/[.\s]*$/, ".")}{" "}
             <Link href={`/admin-access/prescriptions/${corrects}`} className="font-semibold text-accent underline underline-offset-4">See what it said before</Link>
           </p>
         )}
       </div>
-      <PrescriptionPaper prescription={prescription} />
+      <PrescriptionPaper prescription={prescription} shareUrl={share?.url} isCorrected={!!corrects} />
     </div>
   );
 }

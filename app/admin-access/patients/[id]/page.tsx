@@ -7,6 +7,7 @@ import ListState from "@/src/components/admin/ListState";
 import PageHeader from "@/src/components/admin/PageHeader";
 import AllergyChip from "@/src/components/care/AllergyChip";
 import HealthForm from "@/src/components/care/HealthForm";
+import TestFiles from "@/src/components/care/TestFiles";
 import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import { useGetPatientQuery } from "@/src/redux/features/patients/patientsApi";
 import { useAppSelector } from "@/src/redux/hooks";
@@ -45,22 +46,25 @@ export default function PatientPage({ params }: { params: Promise<{ id: string }
             <ol>{visits.map((visit) => <VisitRow key={visit._id} visit={visit} />)}</ol>
           )}
         </section>
-        <section className="admin-panel p-[clamp(1.25rem,2.5vw,1.75rem)]">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="admin-heading">Health notes</h2>
-            {isDoctor && <button type="button" onClick={() => setIsEditing(true)} className="site-button site-button-sm bg-pale">Edit</button>}
-          </div>
-          <dl className="mt-3 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 text-[15px] wrap-break-word *:[dt]:text-mute">
-            <dt>Allergies</dt>
-            <dd className={allergies.length ? "font-semibold text-wine" : undefined}>{orNone(allergies.map(capitalize).join(", "))}</dd>
-            <dt>Conditions</dt>
-            <dd className="whitespace-pre-line">{orNone(conditions)}</dd>
-            <dt>Takes daily</dt>
-            <dd className="whitespace-pre-line">{orNone(dailyMedicines)}</dd>
-            <dt>Pregnant</dt>
-            <dd>{isPregnant ? "Yes" : allergiesChecked ? "No" : "Not asked yet"}</dd>
-          </dl>
-        </section>
+        <div className="flex min-w-0 flex-col gap-5">
+          <section className="admin-panel p-[clamp(1.25rem,2.5vw,1.75rem)]">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="admin-heading">Health notes</h2>
+              {isDoctor && <button type="button" onClick={() => setIsEditing(true)} className="site-button site-button-sm bg-pale">Edit</button>}
+            </div>
+            <dl className="mt-3 grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-3 text-[15px] wrap-break-word *:[dt]:text-mute">
+              <dt>Allergies</dt>
+              <dd className={allergies.length ? "font-semibold text-wine" : undefined}>{orNone(allergies.map(capitalize).join(", "))}</dd>
+              <dt>Conditions</dt>
+              <dd className="whitespace-pre-line">{orNone(conditions)}</dd>
+              <dt>Takes daily</dt>
+              <dd className="whitespace-pre-line">{orNone(dailyMedicines)}</dd>
+              <dt>Pregnant</dt>
+              <dd>{isPregnant ? "Yes" : allergiesChecked ? "No" : "Not asked yet"}</dd>
+            </dl>
+          </section>
+          <TestFiles patient={patient} />
+        </div>
       </div>
       {isEditing && (
         <Drawer title="Health notes" onClose={() => setIsEditing(false)}>
