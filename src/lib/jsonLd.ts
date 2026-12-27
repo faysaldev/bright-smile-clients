@@ -16,8 +16,8 @@ export function getDentalClinicJsonLd(clinic: {
     name: clinic.clinicName,
     description: siteConfig.description,
     url: siteConfig.url,
-    logo: `${siteConfig.url}/logo-bg.png`,
-    image: `${siteConfig.url}/logo-bg.png`,
+    logo: siteConfig.logo,
+    image: siteConfig.ogImage,
     telephone: clinic.phone,
     email: clinic.contactEmail,
     address: clinic.address,
@@ -39,18 +39,18 @@ export function getBlogPostJsonLd(post: {
     headline: post.title,
     description: post.description,
     url: post.url,
-    image: post.image || `${siteConfig.url}/logo-bg.png`,
+    image: post.image || siteConfig.ogImage,
     datePublished: post.publishDate || new Date().toISOString(),
     author: {
       "@type": "Person",
-      name: post.authorName || "BrightSmile Dental",
+      name: post.authorName || siteConfig.name,
     },
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
       logo: {
         "@type": "ImageObject",
-        url: `${siteConfig.url}/logo-bg.png`,
+        url: siteConfig.logo,
       },
     },
   };

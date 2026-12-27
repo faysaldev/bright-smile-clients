@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "Privacy policy",
   description:
-    "What personal information BrightSmile Dental collects when you book, how it is used, and your rights.",
+    "What personal information Smile Cue collects when you book, how it is used, and your rights.",
   path: "/privacy",
 });
 

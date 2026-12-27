@@ -12,7 +12,7 @@ export const MAP_EMBED_PREFIX = "https://www.google.com/maps/embed";
 
 // Shown while settings load or if the API cannot be reached
 const fallbackSettings: ClinicSettings = {
-  clinicName: "BrightSmile Dental",
+  clinicName: "Smile Cue",
   contactEmail: "hello@brightsmile.com",
   phone: "(123) 456-7890",
   address: "123 Dental Ave, Suite 100, New York, NY 10001",
@@ -32,6 +32,10 @@ const formatHours = (hours: string) =>
 /** Turns the API settings into display values for the public site. */
 export const getClinicInfo = (settings?: Partial<ClinicSettings>) => {
   const info = { ...fallbackSettings, ...settings };
+  // Existing installs can still return the original default clinic name.
+  if (/^bright\s*smile(?: dental(?: clinic)?)?$/i.test(info.clinicName.trim())) {
+    info.clinicName = fallbackSettings.clinicName;
+  }
   const hours = { ...fallbackSettings.openingHours, ...settings?.openingHours };
   return {
     ...info,

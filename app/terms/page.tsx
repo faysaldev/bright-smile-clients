@@ -4,7 +4,7 @@ import { buildPageMetadata } from "@/src/lib/metadata";
 export const metadata = buildPageMetadata({
   title: "Terms of service",
   description:
-    "The terms for using the BrightSmile Dental website, booking and cancelling appointments, and paying.",
+    "The terms for using the Smile Cue website, booking and cancelling appointments, and paying.",
   path: "/terms",
 });
 
@@ -16,7 +16,7 @@ export default function TermsPage() {
       sections={[
         {
           title: "Acceptance of terms",
-          text: "By accessing and using the BrightSmile Dental website and services, you agree to be bound by these terms and conditions.",
+          text: "By accessing and using the Smile Cue website and services, you agree to be bound by these terms and conditions.",
         },
         {
           title: "Appointments",
@@ -28,7 +28,7 @@ export default function TermsPage() {
         },
         {
           title: "Limitation of liability",
-          text: "BrightSmile Dental provides information on this website for general purposes. Individual treatment outcomes may vary.",
+          text: "Smile Cue provides information on this website for general purposes. Individual treatment outcomes may vary.",
         },
         {
           title: "Contact",

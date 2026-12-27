@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "Our dentists",
   description:
-    "Meet the dentists at BrightSmile Dental, see what each one does, and book with the one you choose.",
+    "Meet the dentists at Smile Cue, see what each one does, and book with the one you choose.",
   path: "/specialist",
 });
 

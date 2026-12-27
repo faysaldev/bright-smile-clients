@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "Contact us",
   description:
-    "Call, write on WhatsApp or send a message to BrightSmile Dental. See the opening hours and the address.",
+    "Call, write on WhatsApp or send a message to Smile Cue. See the opening hours and the address.",
   path: "/contact",
 });
 

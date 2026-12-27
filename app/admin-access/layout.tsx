@@ -3,7 +3,7 @@ import AdminShell from "@/src/components/admin/AdminShell";
 import SavedLoginGate from "@/src/Provider/SavedLoginGate";
 
 export const metadata: Metadata = {
-  title: "Staff | BrightSmile",
+  title: "Staff",
   description: "For the staff of the clinic",
   robots: { index: false },
 };

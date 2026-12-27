@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const { title } = post;
   const description = post.excerpt || title;
-  const image = post.image || "/logo-bg.png";
+  const alt = post.image ? title : siteConfig.imageAlt;
   return {
     title,
     description,
@@ -31,10 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: getUrl(slug),
       type: "article",
+      siteName: siteConfig.name,
       publishedTime: post.publishDate,
-      images: [{ url: image, alt: title }],
+      images: [{ url: post.image || siteConfig.ogImage, alt }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: post.image || siteConfig.twitterImage, alt }],
+    },
   };
 }
 

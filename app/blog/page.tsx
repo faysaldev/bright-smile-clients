@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "Straight answers about teeth",
   description:
-    "Short articles from the dentists at BrightSmile Dental about braces, checkups and looking after your teeth.",
+    "Short articles from the dentists at Smile Cue about braces, checkups and looking after your teeth.",
   path: "/blog",
 });
 

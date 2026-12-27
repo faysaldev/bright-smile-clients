@@ -58,12 +58,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <div className="flex items-center justify-between px-2 lg:px-3 lg:py-2">
           <Link
             href={getHomePage(user.role)}
-            className="flex min-h-11 items-center gap-2.5 text-lg font-semibold"
+            className="flex min-h-11 items-center"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-white">
-              <Image src="/logo-mark.png" alt="" width={28} height={28} className="size-7 object-contain" />
-            </span>
-            BrightSmile
+            <Image src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-38" />
           </Link>
           <button
             type="button"

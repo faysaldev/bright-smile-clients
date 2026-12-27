@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 const SITE_URL = "https://bright-smile-fm.vercel.app";
-const SITE_NAME = "BrightSmile Dental";
+const SITE_NAME = "Smile Cue";
 const DEFAULT_DESCRIPTION =
   "Book a dentist online, get your serial number and follow the queue from your phone. Whitening, aligners, implants and root canal treatment.";
 
@@ -9,7 +9,10 @@ export const siteConfig = {
   url: SITE_URL,
   name: SITE_NAME,
   description: DEFAULT_DESCRIPTION,
-  ogImage: `${SITE_URL}/logo-bg.png`,
+  logo: `${SITE_URL}/logo-mark.png`,
+  ogImage: `${SITE_URL}/opengraph-image.png`,
+  twitterImage: `${SITE_URL}/twitter-image.png`,
+  imageAlt: "Smile Cue — Your smile, your turn.",
 } as const;
 
 /**
@@ -18,6 +21,15 @@ export const siteConfig = {
  */
 export const sharedMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon.svg", sizes: "any", type: "image/svg+xml" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180" },
+    other: { rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#008B83" },
+  },
   title: {
     default: `${SITE_NAME}: Book a dentist online`,
     template: `%s | ${SITE_NAME}`,
@@ -25,10 +37,9 @@ export const sharedMetadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   keywords: [
     // Brand
-    "BrightSmile Dental",
-    "BrightSmile",
+    SITE_NAME,
     "dental by faysal",
-    "bright smile dentist",
+    "Smile Cue dentist",
     // Core services
     "dental clinic",
     "dentist",
@@ -84,28 +95,7 @@ export const sharedMetadata: Metadata = {
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: `${SITE_NAME}: Book a dentist online`,
-    description: DEFAULT_DESCRIPTION,
-    images: [
-      {
-        url: "/logo-bg.png",
-        width: 1200,
-        height: 630,
-        alt: SITE_NAME,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME}: Book a dentist online`,
-    description: DEFAULT_DESCRIPTION,
-    images: ["/logo-bg.png"],
-  },
+  ...socialMetadata(`${SITE_NAME}: Book a dentist online`, DEFAULT_DESCRIPTION, SITE_URL),
   robots: {
     index: true,
     follow: true,
@@ -122,40 +112,46 @@ export const sharedMetadata: Metadata = {
   },
 };
 
+function socialMetadata(title: string, description: string, url: string): Metadata {
+  return {
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url,
+      images: [{
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: siteConfig.imageAlt,
+      }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: siteConfig.twitterImage, alt: siteConfig.imageAlt }],
+    },
+  };
+}
+
 /** Helper to build page-level metadata with OG overrides. */
 export function buildPageMetadata({
   title,
   description,
   path = "",
-  ogImageAlt,
 }: {
   title: string;
   description: string;
   path?: string;
-  ogImageAlt?: string;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: {
-      title,
-      description,
-      url,
-      images: [
-        {
-          url: "/logo-bg.png",
-          width: 1200,
-          height: 630,
-          alt: ogImageAlt || title,
-        },
-      ],
-    },
-    twitter: {
-      title,
-      description,
-      images: ["/logo-bg.png"],
-    },
+    ...socialMetadata(title, description, url),
   };
 }

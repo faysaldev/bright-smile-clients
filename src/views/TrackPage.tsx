@@ -136,9 +136,8 @@ export default function TrackPage({
   return (
     <div className="flex min-h-svh flex-col justify-between gap-10 bg-sky p-[clamp(1rem,4vw,3.5rem)]">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="flex min-h-11 items-center gap-2.5 text-[1.1875rem] font-semibold tracking-tight">
-          <Image src="/logo-mark.png" alt="" width={34} height={34} />
-          BrightSmile
+        <Link href="/" className="flex min-h-11 items-center">
+          <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-40" />
         </Link>
         {isKnown && (
           <p>

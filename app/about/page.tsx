@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata = buildPageMetadata({
   title: "About us",
   description:
-    "How BrightSmile Dental works: you know the price before we start, your time counts, and you can stop us at any point.",
+    "How Smile Cue works: you know the price before we start, your time counts, and you can stop us at any point.",
   path: "/about",
 });
 

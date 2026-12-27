@@ -28,7 +28,7 @@ export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
         </h1>
         <div className="two-columns mt-14 items-end">
           <p className="lead max-w-120 lg:pb-18">
-            Dr. Elara Matthews started BrightSmile in 2009, with one aim: care
+            Dr. Elara Matthews started Smile Cue in 2009, with one aim: care
             that is easy to reach and free of fear. It is still how we decide
             things.
           </p>

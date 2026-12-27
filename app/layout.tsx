@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/src/components/common/LayoutWrapper";
@@ -16,6 +16,7 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = sharedMetadata;
+export const viewport: Viewport = { themeColor: "#0A363B" };
 
 export default async function RootLayout({
   children,

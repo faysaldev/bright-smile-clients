@@ -25,15 +25,8 @@ export default function Footer({
   return (
     <footer className="gutter bg-foreground pt-18 pb-8 text-white">
       <div className="grid gap-10 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href="/" className="flex flex-col items-start gap-3 self-start">
-          <Image
-            src="/logo-mark.png"
-            alt=""
-            width={40}
-            height={40}
-            className="rounded-[10px] bg-white p-1.5"
-          />
-          <span className="subhead">BrightSmile</span>
+        <Link href="/" className="flex min-h-11 w-fit items-center self-start">
+          <Image src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-48" />
         </Link>
         <nav aria-label="Footer">
           <ul className="space-y-1">

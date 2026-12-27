@@ -19,7 +19,7 @@ Bright Smile is a high-performance, aesthetically premium web application design
 ```json
 {
   "email": "faysaladmin@gmail.com",
-  "password": "Password123@"
+  "password": "password123"
 }
 ```
 
