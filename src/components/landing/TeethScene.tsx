@@ -7,6 +7,8 @@ import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 export interface TeethFrame {
   view: SmileView;
   rotation?: number;
+  /** True while a timed treatment is still playing. */
+  playing?: boolean;
   /** How far the treatment is, from 0 to 1. */
   progress: number;
 }
@@ -25,12 +27,16 @@ export default function TeethScene({
   getLayout,
   fallback,
   scrollDriven = false,
+  replayKey,
 }: {
   scrollDriven?: boolean;
+  replayKey?: string;
   getFrame: (time: number) => TeethFrame;
   getLayout: (size: CanvasSize) => { x: number; y: number; scale: number };
   fallback: React.ReactNode;
 }) {
+  const redraw = useRef<(() => void) | null>(null);
+  useEffect(() => { redraw.current?.(); }, [replayKey]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "broken">("loading");
   const isBroken = status === "broken";
@@ -45,12 +51,13 @@ export default function TeethScene({
     let isVisible = false;
     let isStopped = false;
     let lastInput = 0;
-    // The landing model only needs continuous frames while moving. Give
+    // Only render continuously during movement or playback. Give
     // the damped camera and the delayed teeth time to settle after input.
     const wake = () => {
       lastInput = performance.now();
       schedule();
     };
+    redraw.current = wake;
     const lost = () => setStatus("broken");
 
     const draw = (time: number) => {
@@ -59,11 +66,12 @@ export default function TeethScene({
       // The canvas has no size for a moment while the page is being left
       if (!scene || !isVisible || document.hidden || !height) return;
 
-      const { view, progress, rotation } = getFrame(time);
+      const { view, progress, rotation, playing } = getFrame(time);
       scene.setTarget(view, reducedMotion ? 0.72 : progress, rotation);
       scene.setLayout(getLayout({ width, ratio: width / height }));
       scene.render(time);
-      if (!reducedMotion && (!scrollDriven || time - lastInput < 2100)) schedule();
+      if (playing) lastInput = time;
+      if (!reducedMotion && time - lastInput < 2100) schedule();
     };
     const schedule = () => {
       if (!frame && !isStopped) frame = requestAnimationFrame(draw);
@@ -102,8 +110,8 @@ export default function TeethScene({
         if (scrollDriven) {
           window.addEventListener("scroll", wake, { passive: true });
           window.addEventListener("keydown", wake);
-          window.addEventListener("click", wake);
         }
+        window.addEventListener("click", wake);
         if (!reducedMotion) {
           window.addEventListener("pointermove", onPointer, { passive: true });
         }
@@ -114,6 +122,7 @@ export default function TeethScene({
 
     return () => {
       isStopped = true;
+      redraw.current = null;
       cancelAnimationFrame(frame);
       visibility.disconnect();
       sizes.disconnect();
@@ -139,7 +148,7 @@ export default function TeethScene({
         aria-hidden="true"
         className="absolute inset-0 size-full"
       />
-      {scrollDriven && status === "loading" && fallback}
+      {status === "loading" && fallback}
     </>
   );
 }

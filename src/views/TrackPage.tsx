@@ -1,5 +1,6 @@
 "use client";
 
+import { Eyebrow } from "@/src/components/site/icons";
 import Image from "next/image";
 import Link from "next/link";
 import QueueTeeth, { type QueueTooth } from "@/src/components/site/QueueTeeth";
@@ -134,8 +135,8 @@ export default function TrackPage({
   }
 
   return (
-    <div className="flex min-h-svh flex-col justify-between gap-10 bg-foam [--gum:var(--color-lagoon)] p-[clamp(1rem,4vw,3.5rem)]">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+    <div className="lagoon-light gutter flex min-h-svh flex-col gap-8 py-7 lg:py-10">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-foreground/20 pb-6">
         <Link href="/" className="flex min-h-11 items-center">
           <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-40" />
         </Link>
@@ -148,50 +149,55 @@ export default function TrackPage({
         )}
       </header>
 
-      <div role="status" className="space-y-4">
-        {message ? (
-          <>
-            <h1
-              key={message.title}
-              className="rise max-w-[12ch] text-[clamp(2.75rem,9vw,8.5rem)] leading-none font-semibold tracking-[-0.035em]"
-            >
-              {message.title}
-            </h1>
-            <p className="max-w-160 text-[clamp(1.25rem,2vw,1.625rem)] leading-snug">{message.text}</p>
-            {isKnown && data.prescriptionToken && (
-              <Link href={`/p/${data.prescriptionToken}`} className="site-button min-h-14 bg-accent text-white">
-                Open my prescription
-              </Link>
-            )}
-            {isInLine && !!data.delayMinutes && (
-              <p className="w-fit rounded-xl bg-white px-4 py-3 font-semibold">
-                The doctor is running about {formatWait(data.delayMinutes)} late.
-              </p>
-            )}
-          </>
-        ) : (
-          <p className="lead">Loading your place in the queue</p>
-        )}
-      </div>
+      <div className={isKnown ? "my-auto grid items-center gap-9 lg:grid-cols-[.9fr_1.1fr] lg:gap-[5vw]" : "my-auto"}>
+        <div role="status" className="space-y-5">
+          <Eyebrow>Your place in the queue</Eyebrow>
+          {message ? (
+            <>
+              <h1
+                key={message.title}
+                className="rise page-title max-w-[14ch]"
+              >
+                {message.title}
+              </h1>
+              <p className="max-w-125 text-xl leading-snug text-mute">{message.text}</p>
+              {isKnown && data.prescriptionToken && (
+                <Link href={`/p/${data.prescriptionToken}`} className="site-button min-h-14 bg-accent text-white">
+                  Open my prescription
+                </Link>
+              )}
+              {isInLine && !!data.delayMinutes && (
+                <p className="w-fit rounded-xl bg-white px-4 py-3 font-semibold">
+                  The doctor is running about {formatWait(data.delayMinutes)} late.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="lead">Loading your place in the queue</p>
+          )}
+        </div>
 
-      <div className="space-y-5">
-        {hasPlace && data.serial !== null && (
-          <QueueTeeth
-            teeth={getTeeth(data)}
-            fill={TEETH_SHOWN}
-            className="h-[calc(var(--tooth)*1.86)] [--tooth:clamp(4.25rem,9vw,8.5rem)]"
-          />
+        {isKnown && (
+          <div className="lagoon-deep page-enter queue-demo space-y-7 rounded-3xl p-5 sm:p-10">
+            {hasPlace && data.serial !== null && (
+              <QueueTeeth
+                teeth={getTeeth(data)}
+                fill={TEETH_SHOWN}
+                className="h-[calc(var(--tooth)*1.86)] [--tooth:clamp(2.25rem,9vw,4.75rem)]! lg:[--tooth:4.5vw]!"
+              />
+            )}
+            <dl className="grid grid-cols-2 gap-5">
+              {facts.map(([label, value]) => (
+                <div key={label} className="border-t border-white/25 pt-3">
+                  <dt className="text-mist">{label}</dt>
+                  <dd className="mt-1 text-2xl leading-tight font-medium tracking-tight tabular-nums sm:text-4xl">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         )}
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {facts.map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-mute">{label}</dt>
-              <dd className="mt-1 text-[1.75rem] leading-tight font-medium tabular-nums sm:text-[2rem]">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       <p className="text-sm text-mute">

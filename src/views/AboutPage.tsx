@@ -1,20 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
-import teeth from "@/src/assets/teeth/teeth-side.webp";
+import { Clock3, Hand, MessagesSquare } from "lucide-react";
+import mirror from "@/src/assets/photos/patient-mirror.webp";
+import patient from "@/src/assets/photos/patient-smile.webp";
+import { Arrow, Eyebrow } from "@/src/components/site/icons";
+import TeamTiles from "@/src/components/landing/TeamTiles";
 import BookingBanner from "@/src/components/site/BookingBanner";
-import PageSweep from "@/src/components/site/PageSweep";
+import PageTitle from "@/src/components/site/PageTitle";
 import type { PublicDoctor } from "@/src/lib/publicData";
 
 const PROMISES = [
   {
+    icon: MessagesSquare,
     title: "You know before we start",
     text: "We show you what we see, explain the options and tell you the price. Nothing begins until you say yes.",
   },
   {
+    icon: Clock3,
     title: "Your time counts too",
     text: "Real appointment times, a live queue on your phone, and an honest note when the doctor is running late.",
   },
   {
+    icon: Hand,
     title: "You can stop us",
     text: "Raise a hand and we stop. No explanation needed.",
   },
@@ -22,69 +29,46 @@ const PROMISES = [
 
 export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
   return (
-    <>
-      <section className="page-top isolate relative">
-        <PageSweep />
-        <h1 className="display-lg rise max-w-300">
-          Good dentistry should not feel like a test of courage.
-        </h1>
-        <div className="two-columns mt-14 items-center">
-          <p className="lead max-w-120">
-            Dr. Elara Matthews started Smile Cue in 2009, with one aim: care
-            that is easy to reach and free of fear. It is still how we decide
-            things.
-          </p>
-          <div className="panel bg-lagoon p-[8%]">
-            <Image
-              src={teeth}
-              alt=""
-              priority
-              sizes="(min-width: 1024px) 45vw, 90vw"
-              className="w-full"
-            />
+    <div className="landing">
+      <section className="page-top lagoon-light grid items-center gap-10 lg:grid-cols-2 lg:gap-[5vw]">
+        <div>
+          <Eyebrow>About Smile Cue</Eyebrow>
+          <PageTitle accent="your pace.">Your visit,</PageTitle>
+          <div className="page-enter">
+            <p className="lead mt-6 max-w-115 text-mute">
+              Dr. Elara Matthews started Smile Cue in 2009 to make a trip to the dentist feel less daunting.
+              We start by listening, whether you’re here for a checkup or coming back after years away.
+            </p>
+            <Link href="/specialist" className="site-button mt-8 bg-foreground text-white">
+              Meet our dentists <Arrow />
+            </Link>
           </div>
         </div>
+        <div className="page-image aspect-[1.1]">
+          <Image src={mirror} fill priority alt="A patient looking at her smile in the dentist’s mirror"
+            sizes="(min-width:1024px) 44vw,90vw" className="object-cover object-[40%_45%]" />
+        </div>
       </section>
-      <section className="section">
-        <h2 className="headline">What that means when you visit</h2>
-        <div className="mt-10">
-          {PROMISES.map(({ title, text }) => (
-            <div key={title} className="two-columns gap-y-3! border-t border-line py-8">
-              <h3 className="text-3xl leading-tight font-medium tracking-tight">{title}</h3>
-              <p className="lead text-mute">{text}</p>
+      <section className="section lagoon-deep grid items-center gap-10 lg:grid-cols-[.9fr_1fr] lg:gap-[7vw]">
+        <div className="page-image aspect-[1.12] max-lg:order-last lg:aspect-[.94]">
+          <Image src={patient} fill sizes="(min-width:1024px) 42vw,90vw"
+            className="object-cover object-[60%_40%]" alt="A patient smiling during a braces checkup" />
+        </div>
+        <div>
+          <h2 className="headline mb-9">What to expect when you visit</h2>
+          {PROMISES.map(({ title, text, icon: Icon }) => (
+            <div key={title} className="page-reveal flex gap-4 border-t border-white/25 py-5">
+              <Icon size={24} aria-hidden="true" className="mt-1 shrink-0 text-seafoam" />
+              <div>
+                <h3 className="subhead">{title}</h3>
+                <p className="mt-2 max-w-115 text-mist">{text}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
-      {doctors.length > 0 && (
-        <section className="section bg-foreground text-white">
-          <h2 className="headline">The people behind it</h2>
-          <ul className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {doctors.map((doctor) => (
-              <li key={doctor._id}>
-                <Link href="/specialist" className="group flex flex-col gap-4">
-                  <span className="relative aspect-4/5 overflow-hidden rounded-3xl bg-white/10">
-                    {doctor.image && (
-                      <Image
-                        src={doctor.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                        className="object-cover object-[50%_20%] transition-[scale] duration-700 ease-out-quint group-hover:scale-103"
-                      />
-                    )}
-                  </span>
-                  <span>
-                    <span className="subhead block">{doctor.name}</span>
-                    <span className="text-mist">{doctor.role}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <BookingBanner above={doctors.length > 0 ? "bg-foreground" : undefined} />
-    </>
+      {doctors.length > 0 && <TeamTiles doctors={doctors} />}
+      <BookingBanner above={doctors.length ? "bg-background" : "bg-foreground"} />
+    </div>
   );
 }

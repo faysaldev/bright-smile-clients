@@ -1,30 +1,35 @@
 "use client";
 
-import { useCallback, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import { RotateCcw } from "lucide-react";
 import TeethScene, { type CanvasSize } from "@/src/components/landing/TeethScene";
 import { getTeethImage, getView } from "@/src/lib/treatments";
+import SmileOrbit from "./SmileOrbit";
 
-const DELAY = 500;
+const DELAY = 380;
 const LENGTH = 5200;
+const getLayout = ({ ratio }: CanvasSize) => ({ x: 0, y: -.035, scale: Math.min(.78, ratio * .67) });
 
-const getLayout = ({ ratio }: CanvasSize) => ({ x: 0, y: 0, scale: Math.min(0.82, ratio * 0.82) });
-
-/** Shows one treatment on the 3D teeth. `name` decides which one. */
 export default function TreatmentScene({ name }: { name: string }) {
-  const startedAt = useRef<number | null>(null);
-  const getFrame = useCallback(
-    (time: number) => {
-      startedAt.current ??= time;
-      const progress = (time - startedAt.current - DELAY) / LENGTH;
-      return { view: getView(name), progress: Math.min(1, Math.max(0, progress)) };
-    },
-    [name],
-  );
+  // Keep the renderer mounted between treatments so the same teeth turn into place.
+  const view = getView(name);
+  const animation = useRef<{ view: typeof view; start?: number }>({ view });
+  useLayoutEffect(() => {
+    animation.current = { view };
+  }, [name, view]);
+  const getFrame = useCallback((time: number) => {
+    const clip = animation.current;
+    clip.start ??= time;
+    const progress = (time - clip.start - DELAY) / LENGTH;
+    return { view: clip.view, playing: progress < 1, progress: Math.min(1, Math.max(0, progress)) };
+  }, []);
 
   return (
-    <div className="relative min-h-90 lg:min-h-150">
+    <div className="model-stage">
+      <SmileOrbit />
       <TeethScene
+        replayKey={name}
         getFrame={getFrame}
         getLayout={getLayout}
         fallback={
@@ -33,18 +38,16 @@ export default function TreatmentScene({ name }: { name: string }) {
             alt=""
             fill
             sizes="(min-width: 1024px) 45vw, 90vw"
-            className="object-contain"
+            className="object-contain p-[9%]"
           />
         }
       />
       <button
         type="button"
-        onClick={() => {
-          startedAt.current = null;
-        }}
-        className="site-button site-button-sm absolute right-0 bottom-4 bg-white/14 motion-reduce:hidden"
+        onClick={() => { animation.current = { view }; }}
+        className="site-button site-button-sm border border-foreground/20 bg-cream/80"
       >
-        Play again
+        <RotateCcw aria-hidden="true" size={15} /> Play again
       </button>
     </div>
   );

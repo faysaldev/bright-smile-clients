@@ -1,24 +1,26 @@
+import { ArrowUpRight } from "lucide-react";
 import BookLink from "./BookLink";
 import SmileEdge from "./SmileEdge";
 
-/** The last section of a page. `above` is the colour of the section before it. */
 export default function BookingBanner({
-  title = "Pick a time and you are in.",
+  title = "Ready to pick a time?",
   above = "bg-background",
+  serviceId,
 }: {
   title?: string;
   above?: string;
+  serviceId?: string;
 }) {
   return (
-    <section className="bg-lagoon text-white">
-      <SmileEdge above={above} />
-      <div className="gutter flex flex-wrap items-end justify-between gap-8 pt-14 pb-20 lg:pb-26">
+    <section className="lagoon-deep">
+      <SmileEdge above={above} band="bg-lagoon" />
+      <div className="gutter flex flex-wrap items-center justify-between gap-8 pt-10 pb-18 lg:pb-26">
         <div className="max-w-3xl space-y-4">
-          <h2 className="display">{title}</h2>
-          <p className="text-2xl">Free to book. The clinic confirms by email.</p>
+          <h2 className="headline page-reveal">{title}</h2>
+          <p className="text-lg text-mist">Booking is free. We’ll confirm your appointment by email.</p>
         </div>
-        <BookLink className="site-button bg-white text-foreground">
-          Book an appointment
+        <BookLink serviceId={serviceId} className="site-button min-h-14 bg-seafoam text-foreground">
+          Book an appointment <ArrowUpRight size={18} aria-hidden="true" />
         </BookLink>
       </div>
     </section>

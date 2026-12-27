@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LockKeyhole } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import FormError from "@/src/components/admin/FormError";
@@ -43,14 +44,17 @@ export default function PrescriptionPage({
   };
 
   return (
-    <div className="min-h-svh bg-pale">
-      <div className="mx-auto flex min-h-svh max-w-120 flex-col gap-8 px-5 py-7">
+    <div className="lagoon-light min-h-svh">
+      <div className="mx-auto flex min-h-svh max-w-140 flex-col gap-8 px-5 py-7">
         <Link href="/" className="flex min-h-11 items-center self-start">
           <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-36" />
         </Link>
-        <form onSubmit={handleSubmit} noValidate className="my-auto flex flex-col gap-6">
+        <form onSubmit={handleSubmit} noValidate className="paper rise my-auto flex flex-col gap-6">
           <div>
-            <h1 className="text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance">Your prescription is ready</h1>
+            <span className="mb-6 grid size-14 place-items-center rounded-full bg-foam text-accent">
+              <LockKeyhole size={24} aria-hidden="true" />
+            </span>
+            <h1 className="text-4xl leading-[1.05] font-medium tracking-[-0.05em] sm:text-5xl text-balance">Your prescription is ready</h1>
             <p className="mt-3 text-mute">To keep it private, type the last 4 digits of the phone number you gave the clinic.</p>
           </div>
           <label className="field-label">
@@ -70,8 +74,8 @@ export default function PrescriptionPage({
             {isLoading ? "Opening" : "Open my prescription"}
           </button>
         </form>
-        <p className="text-sm text-mute">
-          Does it not open? Call the clinic on{" "}
+        <p className="text-center text-sm text-mute">
+          Need help? Call the clinic on{" "}
           <a href={clinic.phoneHref} className="font-semibold whitespace-nowrap text-accent underline underline-offset-4">{clinic.phone}</a>
         </p>
       </div>

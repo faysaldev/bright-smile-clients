@@ -9,7 +9,7 @@ export default function ContactForm() {
 
   if (isSuccess) {
     return (
-      <div role="status" className="panel rise flex flex-col items-start gap-4 self-start bg-white p-6 sm:p-10">
+      <div role="status" className="paper rise flex flex-col items-start gap-4">
         <h2 className="headline">Message sent</h2>
         <p className="lead text-mute">We reply by email during opening hours.</p>
         <button type="button" onClick={reset} className="site-button site-button-sm bg-pale">
@@ -31,8 +31,8 @@ export default function ContactForm() {
   };
 
   return (
-    <form onSubmit={submit} className="panel flex flex-col gap-5 bg-white p-6 sm:p-10">
-      <h2 className="subhead">Send us a message</h2>
+    <form onSubmit={submit} className="paper page-enter flex min-w-0 flex-col gap-5">
+      <h2 className="text-3xl font-medium tracking-tight">Send us a message</h2>
       <label className="field-label">
         Your name
         <input name="name" required autoComplete="name" className="field" />
@@ -53,7 +53,7 @@ export default function ContactForm() {
       </label>
       <label className="field-label">
         Message
-        <textarea name="message" required rows={5} className="field resize-y" />
+        <textarea name="message" required rows={4} className="field resize-y" />
       </label>
       {error && <p role="alert" className="rounded-lg bg-rose px-4 py-3 text-wine">{error}</p>}
       <button type="submit" disabled={isLoading} className="site-button bg-accent text-white">

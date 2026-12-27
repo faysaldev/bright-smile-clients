@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import QueueTeeth from "@/src/components/site/QueueTeeth";
 import { cn } from "@/src/lib/utils";
@@ -9,13 +10,13 @@ const TEETH_SHOWN = 6;
 
 // On each colour the number with the doctor has to stand out
 const COLOURS = [
-  "bg-lagoon text-white [--now:var(--foreground)]",
+  "bg-accent text-white [--now:var(--foreground)]",
   "bg-foam [--gum:var(--color-lagoon)]",
   "bg-seafoam [--gum:var(--color-foreground)]",
 ];
 
 export default function WaitingRoomPage() {
-  const { data: doctors, isError } = useGetWaitingRoomQuery(undefined, {
+  const { data: doctors, isError, isLoading } = useGetWaitingRoomQuery(undefined, {
     pollingInterval: 10000,
     refetchOnMountOrArgChange: true,
   });
@@ -35,9 +36,10 @@ export default function WaitingRoomPage() {
   }, []);
 
   return (
-    <div className="flex min-h-svh flex-col gap-[clamp(1rem,1.7vw,2rem)] bg-foreground p-[clamp(1rem,2.4vw,3rem)]">
-      <header className="flex items-center justify-between gap-4 text-[clamp(1.75rem,3.1vw,3.75rem)] leading-tight font-medium tracking-[-0.035em] text-white">
-        <h1>Now serving</h1>
+    <div className="lagoon-deep flex min-h-svh flex-col gap-[clamp(1rem,1.7vw,2rem)] p-[clamp(1rem,2.4vw,3rem)]">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-5 text-[clamp(1.5rem,3.1vw,3.75rem)] leading-tight font-medium tracking-[-0.035em] text-white">
+        <Image src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-34 sm:w-48" />
+        <h1 className="max-sm:order-last max-sm:w-full">Now serving</h1>
         <p className="tabular-nums">{time}</p>
       </header>
 
@@ -48,7 +50,7 @@ export default function WaitingRoomPage() {
       )}
 
       {doctors?.length ? (
-        <div className="grid flex-1 auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-[clamp(1rem,1.3vw,1.5rem)]">
+        <div className="page-enter grid flex-1 text-foreground auto-rows-fr grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] gap-[clamp(1rem,1.3vw,1.5rem)]">
           {doctors.map((doctor, index) => (
             <section
               key={doctor.doctorId}
@@ -70,7 +72,7 @@ export default function WaitingRoomPage() {
               {doctor.nowServing ? (
                 <p
                   key={doctor.nowServing}
-                  className="rise text-center text-[clamp(9rem,min(20.8vw,37svh),25rem)] leading-[0.82] font-semibold tracking-[-0.06em] tabular-nums"
+                  className="rise text-center text-[clamp(5rem,min(20.8vw,37svh),25rem)] leading-[0.82] font-semibold tracking-[-0.06em] tabular-nums"
                 >
                   {doctor.nowServing}
                 </p>
@@ -99,8 +101,8 @@ export default function WaitingRoomPage() {
           ))}
         </div>
       ) : (
-        <p className="flex flex-1 items-center justify-center text-center text-[clamp(1.75rem,3.1vw,3.75rem)] font-semibold tracking-tight text-white">
-          {doctors && "The queue has not started yet"}
+        <p role="status" className="page-title flex flex-1 items-center justify-center text-center">
+          <span className="max-w-[15ch] text-balance">{isLoading ? "Loading the queue…" : doctors && "The queue hasn’t started yet."}</span>
         </p>
       )}
     </div>

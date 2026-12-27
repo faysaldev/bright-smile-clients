@@ -156,9 +156,6 @@
   .fold > div { overflow: hidden; }
   .fold-open { grid-template-rows: 1fr; opacity: 1; }
 
-  /* Photos that open sideways when chosen */
-  .photo-row { transition: flex-grow 0.9s var(--ease-out-quint); }
-
   .plus {
     @apply relative size-5 shrink-0;
     transition: rotate 0.5s var(--ease-out-quint);
@@ -215,12 +212,6 @@
         animation-range: entry 0% contain 70%;
       }
       .smile-edge-above { animation-range: entry 30% contain 100%; }
-      .page-sweep > path {
-        animation: sweep-away linear both;
-        animation-timeline: scroll();
-        animation-range: 0 32rem;
-      }
-      .page-sweep > path + path { animation-range: 0 22rem; }
     }
   }
 
@@ -273,7 +264,4 @@
 }
 @keyframes smile-open {
   from { transform: scaleY(0.12); }
-}
-@keyframes sweep-away {
-  to { transform: translate(45%, -70%); }
 }

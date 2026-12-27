@@ -52,11 +52,11 @@ export default function PatientPrescription({
 
   return (
     <>
-      <div className="min-h-svh bg-pale pb-8 print:hidden">
-        <header className="rounded-b-3xl bg-foreground text-white">
+      <div className="lagoon-light min-h-svh pb-8 print:hidden">
+        <header className="lagoon-deep rounded-b-3xl">
           <div className="mx-auto max-w-240 px-5 pt-6 pb-7">
             <Image src="/smile-cue-reverse.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-36" />
-            <h1 className="mt-7 text-[2.125rem] leading-[1.05] font-semibold tracking-[-0.035em] text-balance wrap-break-word sm:text-5xl">
+            <h1 className="mt-7 text-[2.125rem] leading-[1.05] font-medium tracking-[-0.05em] text-balance wrap-break-word sm:text-5xl">
               {medicines.length ? "What to take" : "Your prescription"}, {getFirstName(patient.name)}
             </h1>
             <p className="mt-2.5 text-mist">
@@ -81,11 +81,11 @@ export default function PatientPrescription({
           </div>
         </header>
 
-        <div className="mx-auto flex max-w-240 flex-col gap-7 px-5 pt-6">
+        <div className="page-enter mx-auto flex max-w-240 flex-col gap-7 px-5 pt-6">
           {medicines.length > 0 && (
             <>
               <section>
-                <h2 className="admin-heading">
+                <h2 className="subhead">
                   Every day{foods.size === 1 && `, ${describeFood(medicines[0].food)}`}
                 </h2>
                 <ol className="mt-3 grid items-start gap-2.5 md:grid-cols-3">
@@ -93,7 +93,7 @@ export default function PatientPrescription({
                     const items = medicines.filter(({ times }) => times[index]);
                     if (!items.length) return null;
                     return (
-                      <li key={time} className="admin-panel p-4.5">
+                      <li key={time} className="paper p-4.5">
                         <h3 className="flex items-center gap-2.5 text-lg font-medium tracking-tight">
                           <span className="flex size-9 items-center justify-center rounded-full bg-foam text-accent">
                             <CareIcon name={ICONS[index]} />
@@ -123,8 +123,8 @@ export default function PatientPrescription({
 
           <div className="grid items-start gap-4 md:grid-cols-2">
             {tests.length > 0 && (
-              <section className="admin-panel p-5">
-                <h2 className="admin-heading">{tests.length === 1 ? "Test to do" : "Tests to do"}</h2>
+              <section className="paper p-5">
+                <h2 className="subhead">{tests.length === 1 ? "Test to do" : "Tests to do"}</h2>
                 <ul className="mt-2 flex flex-col gap-3">
                   {tests.map(({ testId, name, place, preparation }) => (
                     <li key={testId}>
@@ -144,8 +144,8 @@ export default function PatientPrescription({
               </section>
             )}
             {files.length > 0 && (
-              <section className="admin-panel p-5">
-                <h2 className="admin-heading">Your test results</h2>
+              <section className="paper p-5">
+                <h2 className="subhead">Your test results</h2>
                 <ul className="mt-2">
                   {files.map(({ _id, name, format, url }) => (
                     <li key={_id} className="border-t first:border-0">
@@ -164,14 +164,14 @@ export default function PatientPrescription({
               </section>
             )}
             {advice && (
-              <section className="admin-panel p-5">
-                <h2 className="admin-heading">Advice from your dentist</h2>
+              <section className="paper p-5">
+                <h2 className="subhead">Advice from your dentist</h2>
                 <p className="mt-2 whitespace-pre-line wrap-break-word">{advice}</p>
               </section>
             )}
             <section className="flex flex-col gap-3.5 rounded-[18px] bg-foam p-5">
               <div>
-                <h2 className="admin-heading">{returnDay ? `Come back in ${nextVisit}` : "Come back if you need to"}</h2>
+                <h2 className="subhead">{returnDay ? `Come back in ${nextVisit}` : "Come back if you need to"}</h2>
                 <p className="mt-1">
                   {returnDay ? `Around ${returnDay.toLocaleDateString("en-US", { month: "long", day: "numeric" })}, with ` : "With "}
                   {doctor.name}
@@ -203,7 +203,7 @@ function WhenToStop({ medicines, signedAt }: { medicines: Medicines; signedAt: s
   const bars = Math.min(longest, MAX_BARS);
   return (
     <section>
-      <h2 className="admin-heading">When to stop</h2>
+      <h2 className="subhead">When to stop</h2>
       <p className="mt-1 text-sm text-mute">If you start on {formatLongDate(signedAt)}</p>
       <ul className="mt-3 grid gap-x-8 gap-y-3.5 md:grid-cols-2">
         {[...medicines].sort((a, b) => a.days - b.days).map(({ days, ...item }) => (

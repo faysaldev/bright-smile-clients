@@ -59,14 +59,14 @@ export default function TimePicker({
           type="button"
           disabled={page === 0}
           onClick={() => setPage(page - 1)}
-          className="site-button site-button-sm bg-pale"
+          className="site-button site-button-sm bg-pale max-sm:px-3"
         >
           Earlier days
         </button>
         <button
           type="button"
           onClick={() => setPage(page + 1)}
-          className="site-button site-button-sm bg-pale"
+          className="site-button site-button-sm bg-pale max-sm:px-3"
         >
           Later days
         </button>
@@ -109,7 +109,7 @@ export default function TimePicker({
         {isError ? (
           <div className="flex flex-col items-start gap-4">
             <p>The free times did not load. Check your connection and try again.</p>
-            <button type="button" onClick={refetch} className="site-button site-button-sm bg-pale">
+            <button type="button" onClick={refetch} className="site-button site-button-sm bg-pale max-sm:px-3">
               Try again
             </button>
           </div>
@@ -136,7 +136,7 @@ export default function TimePicker({
                           aria-label={isFull ? `${slot}, not free` : slot}
                           onClick={() => onChange(day!, slot)}
                           className={cn(
-                            "min-h-12 rounded-[10px] font-semibold transition-colors duration-300 disabled:cursor-not-allowed",
+                            "min-h-12 rounded-full font-semibold transition-colors duration-300 disabled:cursor-not-allowed",
                             slot === timeSlot
                               ? "bg-accent text-white"
                               : isFull

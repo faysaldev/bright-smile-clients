@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./site.css";
 @import "./landing.css";
+@import "./public.css";
 @import "./admin.css";
 
 @theme inline {

@@ -1,0 +1,120 @@
+@layer components {
+  /* Let the mint light fall away before the next cream section. */
+  .lagoon-light {
+    background: radial-gradient(ellipse 56% 65% at 80% 38%, #b0eee3, #e3f7ef 54%, transparent 100%), var(--background);
+  }
+  .lagoon-deep {
+    background: radial-gradient(ellipse at 78% 45%, #105857, transparent 64%), var(--foreground);
+    color: white;
+  }
+  .page-top {
+    padding-top: clamp(9.5rem, 12vw, 13rem);
+    padding-bottom: clamp(4rem, 7vw, 8rem);
+    overflow-wrap: anywhere;
+  }
+  .page-title {
+    font-size: clamp(3.25rem, 6.25vw, 7.5rem);
+    line-height: 1.01;
+    letter-spacing: -.058em;
+    font-weight: 490;
+    margin-left: -.045em;
+    & > span {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      animation: site-rise .8s var(--ease-out-quint) both;
+    }
+    & > span + span {
+      position: relative;
+      color: var(--accent);
+      padding-bottom: .18em;
+      animation-delay: .09s;
+    }
+    & svg { position:absolute; right: 4%; bottom: 0; width: min(58%, 2.55em); overflow:visible; }
+    & path {
+      stroke:var(--color-seafoam);
+      stroke-width:6;
+      stroke-linecap:round;
+      stroke-dasharray:1;
+      animation: cue-draw .8s .44s var(--ease-out-quint) both;
+    }
+  }
+  .page-top .lead { font-size: clamp(1.0625rem,1.39vw,1.375rem); line-height:1.5; letter-spacing:-.02em; }
+  .page-top .site-button:not(.site-button-sm) { min-height: 3.3rem; }
+  .page-top button:enabled { cursor:pointer; }
+  .page-top :is(input, textarea, button, a) { scroll-margin-block:6rem 1.5rem; }
+  .page-top .field { @apply rounded-xl transition-colors focus:border-accent focus:bg-pale/30; }
+  .page-top .field:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .paper { @apply rounded-3xl border border-foreground/10 bg-white p-5 sm:p-9; box-shadow:0 18px 60px #0a363b09; }
+  .page-enter { animation:site-rise .8s .16s var(--ease-out-quint) both; }
+  .page-image { @apply relative overflow-hidden rounded-3xl bg-pale; animation: open-photo 1s var(--ease-out-quint) both; }
+  .page-back { @apply inline-flex min-h-11 items-center gap-2 font-medium text-accent hover:underline underline-offset-4; }
+  .page-link { @apply inline-flex min-h-11 items-center gap-2 font-medium; }
+  .page-link svg { transition:translate .25s; }
+  .page-link:hover svg { translate: .25rem 0; }
+  .page-search {
+    @apply flex min-h-14 w-full items-center gap-3 rounded-full border border-foreground/30 bg-white px-5 text-mute;
+    &:focus-within { outline:2px solid var(--accent); }
+    & input { @apply min-w-0 flex-1 text-foreground placeholder:text-mute; }
+    & input:focus-visible { outline: none; }
+  }
+  .model-stage {
+    @apply relative isolate;
+    aspect-ratio: 1.15;
+    & .story-orbit { left:50%; top:49%; width:100%; z-index:-1; }
+    & canvas { pointer-events:none; }
+    & button { @apply absolute bottom-0 left-1/2 hidden -translate-x-1/2; }
+    &:has(canvas[data-ready]) button { display:inline-flex; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .model-stage:has(canvas[data-ready]) button { display:none; }
+  }
+  @media (width < 64rem) {
+    .page-top { padding-top:6.5rem; }
+    .page-title { font-size:clamp(2.65rem,11.6vw,4.5rem); }
+    .model-stage { width:min(100%,28rem); margin:auto; }
+    .lagoon-light { background:radial-gradient(ellipse 81% 39rem at 98% 15rem,#cdf1e9,transparent),var(--background); }
+  }
+  @supports (animation-timeline:view()) {
+    @media (prefers-reduced-motion:no-preference) {
+      .page-reveal {
+        animation:cue-reveal linear both;
+        animation-timeline:view();
+        animation-range:entry 0% entry 45%;
+      }
+      .page-image img {
+        animation:cue-zoom linear both;
+        animation-timeline:view();
+        animation-range:entry 0% exit 100%;
+      }
+    }
+  }
+}
+@keyframes open-photo {
+  from { opacity:0; clip-path:inset(10% 0 24% round 2rem); }
+  to { opacity:1; clip-path:inset(0 round 1.5rem); }
+}
+
+@supports (animation-timeline:scroll()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .reading-progress {
+      @apply fixed inset-x-0 top-0 z-50 h-1 origin-left bg-accent;
+      animation: reading linear both;
+      animation-timeline:scroll();
+    }
+  }
+}
+@keyframes reading { from { scale:0 1; } to { scale:1 1; } }
+
+@layer components {
+  .booking-choice {
+    & .choice-tick {
+      @apply grid size-6 shrink-0 place-items-center rounded-full border border-mute/70 bg-white text-transparent transition-colors;
+    }
+    &[aria-pressed=true] {
+      @apply bg-pale/60 ring-1 ring-accent;
+      & .choice-tick { @apply border-accent bg-accent text-white; }
+    }
+  }
+  [aria-label="Dentist"] .choice-tick { @apply absolute top-3 right-3; }
+}

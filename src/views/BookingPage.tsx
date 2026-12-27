@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, HeartPulse, Clock3, Stethoscope } from "lucide-react";
+import { Eyebrow } from "@/src/components/site/icons";
+import TreatmentIcon from "@/src/components/landing/TreatmentIcon";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,7 +13,7 @@ import { formatAppointmentDay } from "@/src/lib/appointmentDate";
 import type { getClinicInfo } from "@/src/lib/clinicSettings";
 import type { PublicDoctor, PublicService } from "@/src/lib/publicData";
 import { getTrackingLink } from "@/src/lib/trackingLink";
-import { getTeethImage } from "@/src/lib/treatments";
+import { getTeethImage, getView } from "@/src/lib/treatments";
 import { cn } from "@/src/lib/utils";
 import { useCreateAppointmentMutation } from "@/src/redux/features/appointments/appointmentsApi";
 import {
@@ -37,7 +40,8 @@ const STEPS = [
 ];
 const TIME_STEP = 3;
 const LAST_STEP = 4;
-const choiceClass = "border-2 bg-white text-left transition-colors duration-300";
+const choiceClass = "booking-choice relative border bg-white text-left transition-colors";
+const summaryIcons = [HeartPulse, Stethoscope, CalendarDays, Clock3];
 
 export default function BookingPage({
   services,
@@ -77,6 +81,10 @@ export default function BookingPage({
     ["Day", booked?.date ?? (date && timeSlot && formatAppointmentDay(date))],
     ["Time", booked?.time ?? timeSlot],
   ];
+
+  // On phones show completed steps only, so making a choice doesn't move the form.
+  const showSummaryRow = (index: number) =>
+    !!booked || step === LAST_STEP || index < step - 1 || (step === 1 && !!doctor && index === 1);
 
   const change = (changes: Partial<typeof patient>) =>
     dispatch(setPatientInfo({ ...patient, ...changes }));
@@ -138,32 +146,35 @@ export default function BookingPage({
   };
 
   return (
-    <section className="page-top flex flex-col gap-5 bg-pale lg:min-h-svh lg:flex-row lg:pt-28!">
-      <aside className="panel flex flex-col justify-between gap-8 bg-foreground p-6 text-white sm:p-8 lg:w-[31%] lg:shrink-0">
-        <h1 ref={headingRef} tabIndex={-1} className="headline outline-none">
-          {booked ? "See you soon" : STEPS[step - 1].heading}
+    <section className="page-top lagoon-light grid items-start gap-6 lg:min-h-svh lg:grid-cols-[.76fr_1.24fr] lg:gap-[5vw]">
+      <aside className="min-w-0 lg:sticky lg:top-25">
+        <Eyebrow>{booked ? "Appointment booked" : "Book an appointment"}</Eyebrow>
+        <h1 ref={headingRef} tabIndex={-1} className="page-title text-[clamp(2.5rem,4.6vw,5.5rem)] outline-none">
+          <span key={view}>{booked ? "See you soon." : STEPS[step - 1].heading}</span>
         </h1>
-        <dl>
-          {summary.map(([label, value]) => (
-            <div
-              key={label}
-              className={cn(
-                "flex justify-between gap-4 border-t border-white/22 py-3.5",
-                !value && "max-lg:hidden",
-              )}
-            >
-              <dt className="text-mist">{label}</dt>
-              <dd className="text-right font-semibold text-balance">{value || "Not chosen"}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className={cn("lagoon-deep mt-6 rounded-3xl px-5 py-2 sm:px-7 sm:py-3 lg:mt-9",
+          !booked && step === 1 && !doctor && "max-lg:hidden")}>
+          <dl>
+            {summary.map(([label, value], index) => {
+              const Icon = summaryIcons[index];
+              return (
+                <div key={label} className={cn("flex items-start justify-between gap-4 border-b border-white/20 py-3.5 last:border-0 max-sm:text-sm",
+                  !showSummaryRow(index) && "max-lg:hidden")}>
+                  <dt className="flex shrink-0 items-center gap-2 text-mist"><Icon size={17} aria-hidden="true" />{label}</dt>
+                  <dd key={value} className="rise text-right font-medium text-balance">{value || "Not chosen"}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+        {!booked && <p className="mt-5 hidden max-w-100 text-mute lg:block">Booking is free. We’ll confirm your appointment by email.</p>}
       </aside>
 
-      <div className="panel flex min-h-160 min-w-0 flex-1 flex-col bg-white p-5 sm:p-10">
+      <div className="paper flex min-w-0 flex-col lg:min-h-140">
         {booked ? (
           <div role="status" className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
             <div className="overflow-hidden" aria-hidden="true">
-              <div className="relative z-1 h-9 w-65 rounded-t-[18px] bg-seafoam" />
+              <div className="relative z-1 h-9 w-55 sm:w-65 rounded-t-[18px] bg-seafoam" />
               <div className="drop mx-auto flex h-52.5 w-50 items-center justify-center rounded-[0_0_44%_44%/0_0_34%_34%] bg-accent text-[7rem] leading-none font-semibold tracking-tighter text-white tabular-nums">
                 {booked.serial}
               </div>
@@ -196,18 +207,18 @@ export default function BookingPage({
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-1 flex-col gap-7">
-            <ol aria-label="Steps" className="flex gap-1.5">
+            <ol aria-label="Steps" className="grid grid-cols-[1.32fr_1fr_1fr_1fr] gap-1.5 sm:grid-cols-4">
               {STEPS.map(({ name }, index) => (
                 <li
                   key={name}
                   aria-current={index + 1 === step ? "step" : undefined}
-                  className={cn("flex-1 space-y-2 text-sm font-semibold", index >= step && "text-mute")}
+                  className={cn("space-y-2 text-xs font-medium sm:text-sm", index >= step && "text-mute")}
                 >
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "block h-3.5 rounded-b-lg transition-colors duration-500",
-                      index < step ? "bg-accent" : "bg-pale",
+                      "block h-1.5 rounded-full transition-colors duration-500",
+                      index < step ? "bg-accent" : "bg-line",
                     )}
                   />
                   {name}
@@ -229,11 +240,11 @@ export default function BookingPage({
                     onClick={() => dispatch(setService(item._id))}
                     className={cn(
                       choiceClass,
-                      "flex min-h-24 items-center gap-4 rounded-2xl p-3 pr-5 sm:gap-5",
+                      "flex min-h-22 items-center gap-3 rounded-2xl p-3 sm:gap-5 sm:pr-5",
                       item._id === serviceId ? "border-accent" : "border-line hover:border-line-strong",
                     )}
                   >
-                    <span className="flex h-19 w-24 shrink-0 items-center rounded-[10px] bg-foreground px-2 sm:w-26">
+                    <span className="hidden h-17 w-22 shrink-0 items-center rounded-xl bg-pale px-2 sm:flex">
                       <Image
                         src={getTeethImage(`${item.slug} ${item.title}`)}
                         alt=""
@@ -241,13 +252,17 @@ export default function BookingPage({
                         className="max-h-15.5 w-full object-contain"
                       />
                     </span>
-                    <span>
-                      <span className="block text-lg leading-snug font-semibold">{item.title}</span>
-                      <span className="flex flex-wrap gap-x-4 text-mute">
+                    <span className="max-[370px]:hidden sm:hidden">
+                      <TreatmentIcon view={getView(item.slug + " " + item.title)} />
+                    </span>
+                    <span className="flex-1">
+                      <span className="block text-base leading-snug font-medium tracking-tight sm:text-xl">{item.title}</span>
+                      <span className="mt-1 flex flex-wrap gap-x-4 text-sm text-mute">
                         <span>{item.priceRange}</span>
                         <span>{item.duration}</span>
                       </span>
                     </span>
+                    <span className="choice-tick" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
                   </button>
                 ))}
               </div>
@@ -267,21 +282,22 @@ export default function BookingPage({
                       item._id === doctorId ? "border-accent" : "border-line hover:border-line-strong",
                     )}
                   >
-                    <span className="relative min-h-28 w-28 shrink-0 bg-pale sm:h-65 sm:w-full">
+                    <span className="relative min-h-25 w-20 shrink-0 bg-pale sm:h-53 sm:w-full">
                       {item.image && (
                         <Image
                           src={item.image}
                           alt=""
                           fill
-                          sizes="(min-width: 640px) 300px, 112px"
+                          sizes="(min-width: 640px) 300px, 96px"
                           className="object-cover object-[50%_20%]"
                         />
                       )}
                     </span>
-                    <span className="self-center p-4 sm:self-start">
+                    <span className="self-center p-3 pr-9 sm:self-start sm:pr-3">
                       <span className="block text-[1.0625rem] font-semibold">{item.name}</span>
                       <span className="text-sm text-mute">{item.role}</span>
                     </span>
+                    <span className="choice-tick" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
                   </button>
                 ))}
               </div>
@@ -354,21 +370,22 @@ export default function BookingPage({
               </div>
             )}
 
-            <div className="mt-auto flex justify-between gap-3">
+            <div className="mt-auto flex flex-wrap justify-between gap-3 border-t border-line pt-5">
               <button
                 type="button"
                 onClick={goBack}
                 disabled={isLoading}
-                className={cn("site-button bg-pale", step === 1 && "invisible")}
+                className={cn("site-button bg-pale max-sm:px-3", step === 1 && "hidden")}
               >
-                Back
+                <ArrowLeft size={17} aria-hidden="true" className="max-sm:hidden" /> Back
               </button>
               <button
                 type="submit"
                 disabled={!isReady || isLoading}
-                className="site-button bg-accent text-white"
+                className="site-button ml-auto bg-accent text-white max-sm:px-3"
               >
                 {step < LAST_STEP ? "Continue" : isLoading ? "Booking" : "Confirm booking"}
+                {step < LAST_STEP && <ArrowRight size={18} aria-hidden="true" />}
               </button>
             </div>
           </form>

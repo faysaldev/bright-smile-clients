@@ -73,7 +73,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
         className={cn(
           "main-nav fixed top-3 z-50 flex min-h-15 items-center justify-between gap-4 rounded-full pr-2 pl-5",
           isAtTop && !open
-            ? cn("main-nav-top lg:px-0", pathname === "/" ? "bg-transparent" : "bg-background")
+            ? "main-nav-top bg-transparent lg:px-0"
             : "bg-white shadow-[0_2px_16px_rgb(10_54_59/0.14)]",
         )}
       >
