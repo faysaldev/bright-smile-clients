@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import BookingBanner from "@/src/components/site/BookingBanner";
 import BookLink from "@/src/components/site/BookLink";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { PublicDoctor } from "@/src/lib/publicData";
 import { countOf } from "@/src/lib/utils";
 
@@ -20,7 +21,8 @@ export default function SpecialistPage({ doctors }: { doctors: PublicDoctor[] })
 
   return (
     <>
-      <section className="page-top">
+      <section className="page-top relative isolate">
+        <PageSweep />
         <h1 className="display max-w-225">
           {doctors.length > 0 && `${countOf(doctors.length, "dentist")}. `}
           You choose who you see.

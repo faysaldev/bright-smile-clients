@@ -1,4 +1,5 @@
 import ContactForm from "@/src/components/site/ContactForm";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { getClinicInfo } from "@/src/lib/clinicSettings";
 
 export default function ContactPage({
@@ -8,7 +9,8 @@ export default function ContactPage({
 }) {
   return (
     <>
-      <section className="page-top grid gap-x-18 gap-y-14 bg-pale lg:grid-cols-2">
+      <section className="page-top relative isolate grid gap-x-18 gap-y-14 lg:grid-cols-2">
+        <PageSweep />
         <div className="flex flex-col items-start gap-8">
           <h1 className="display">Talk to a person</h1>
           <a
@@ -26,7 +28,7 @@ export default function ContactPage({
             >
               Chat on WhatsApp
             </a>
-            <a href={`mailto:${clinic.contactEmail}`} className="site-button site-button-sm bg-white">
+            <a href={`mailto:${clinic.contactEmail}`} className="site-button site-button-sm bg-foam">
               {clinic.contactEmail}
             </a>
           </div>
@@ -41,14 +43,14 @@ export default function ContactPage({
         </div>
         <ContactForm />
       </section>
-      <section className="section two-columns items-center">
+      <section className="section two-columns items-center bg-pale">
         <div className="flex flex-col items-start gap-6">
           <h2 className="headline">{clinic.address}</h2>
           <a
             href={clinic.mapHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="site-button bg-pale"
+            className="site-button bg-white"
           >
             Open in Google Maps
           </a>
@@ -58,7 +60,7 @@ export default function ContactPage({
             src={clinic.mapEmbedUrl}
             title="Map to the clinic"
             loading="lazy"
-            className="panel aspect-video w-full border-0 bg-pale"
+            className="panel aspect-video w-full border-0 bg-white"
           />
         )}
       </section>

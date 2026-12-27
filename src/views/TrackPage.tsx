@@ -134,7 +134,7 @@ export default function TrackPage({
   }
 
   return (
-    <div className="flex min-h-svh flex-col justify-between gap-10 bg-sky p-[clamp(1rem,4vw,3.5rem)]">
+    <div className="flex min-h-svh flex-col justify-between gap-10 bg-foam [--gum:var(--color-lagoon)] p-[clamp(1rem,4vw,3.5rem)]">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Link href="/" className="flex min-h-11 items-center">
           <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-40" />

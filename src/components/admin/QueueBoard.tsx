@@ -82,7 +82,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
 
       <section
         aria-label="With the doctor"
-        className="flex flex-col gap-8 rounded-3xl bg-sky p-[clamp(1.25rem,3vw,2rem)]"
+        className="flex flex-col gap-8 rounded-3xl bg-foam p-[clamp(1.25rem,3vw,2rem)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div aria-live="polite" className="flex min-w-0 flex-1 basis-80 items-center gap-6">

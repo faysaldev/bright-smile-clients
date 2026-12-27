@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import BookLink from "@/src/components/site/BookLink";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { PublicPost } from "@/src/lib/publicData";
 import { getTeethImage } from "@/src/lib/treatments";
 
@@ -29,7 +30,8 @@ export default function BlogPostPage({
     });
 
   return (
-    <article className="page-top">
+    <article className="page-top relative isolate">
+      <PageSweep />
       <header className="flex max-w-260 flex-col items-start gap-6">
         <Link href="/blog" className="py-2.5 text-[0.9375rem] underline underline-offset-4">
           All articles
@@ -54,7 +56,7 @@ export default function BlogPostPage({
       </header>
       <div className="mt-10 grid gap-x-18 gap-y-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
-          <div className="panel relative mb-10 aspect-video overflow-hidden bg-accent">
+          <div className="panel relative mb-10 aspect-video overflow-hidden bg-foreground">
             <Image
               src={post.image || getTeethImage(`${post.category} ${post.title}`)}
               alt=""

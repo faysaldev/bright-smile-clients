@@ -7,15 +7,15 @@ export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <section className="site page-top grid items-center gap-10 bg-accent pb-0! text-white! lg:min-h-180 lg:grid-cols-2">
+    <section className="site page-top grid items-center gap-10 bg-foreground pb-0! text-white! lg:min-h-180 lg:grid-cols-2">
       <div className="rise flex flex-col items-start gap-6 lg:pb-24">
         <h1 className="display">This page is missing, like a lost tooth</h1>
         <p className="lead">The link may be old. The clinic is still here.</p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/" className="site-button bg-white text-accent">
+          <Link href="/" className="site-button bg-seafoam text-foreground">
             Go to the home page
           </Link>
-          <Link href="/booking" className="site-button bg-foreground text-white">
+          <Link href="/booking" className="site-button bg-white/14">
             Book an appointment
           </Link>
         </div>

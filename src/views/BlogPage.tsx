@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import BookingBanner from "@/src/components/site/BookingBanner";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { PublicPost } from "@/src/lib/publicData";
 import { getTeethImage } from "@/src/lib/treatments";
 import { cn } from "@/src/lib/utils";
@@ -24,7 +25,8 @@ export default function BlogPage({ posts }: { posts: PostCard[] }) {
 
   return (
     <>
-      <section className="page-top">
+      <section className="page-top relative isolate">
+        <PageSweep />
         <div className="flex flex-wrap items-end justify-between gap-8">
           <h1 className="display max-w-205">Straight answers about teeth</h1>
           <label className="field-label w-full sm:w-80">
@@ -68,7 +70,7 @@ export default function BlogPage({ posts }: { posts: PostCard[] }) {
                 href={`/blog/${post.slug}`}
                 className={cn(
                   "panel group flex w-full flex-col overflow-hidden",
-                  index % 3 === 0 ? "bg-accent text-white" : "bg-pale",
+                  index % 3 === 0 ? "bg-foreground text-white" : "bg-foam",
                 )}
               >
                 <span className="relative m-3 mb-0 aspect-16/10 overflow-hidden rounded-[1.25rem]">

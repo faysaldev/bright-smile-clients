@@ -24,7 +24,7 @@ export default function WhiteningCompare() {
   }, [isInView, isTouched]);
 
   return (
-    <section className="gutter bg-white pb-16 lg:pb-22">
+    <section className="gutter pb-16 lg:pb-22">
       <div
         ref={frameRef}
         className="compare panel group relative aspect-4/5 sm:aspect-[2.2/1] overflow-hidden select-none"

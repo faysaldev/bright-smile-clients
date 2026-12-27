@@ -163,7 +163,7 @@ export default function BookingPage({
         {booked ? (
           <div role="status" className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
             <div className="overflow-hidden" aria-hidden="true">
-              <div className="relative z-1 h-9 w-65 rounded-t-[18px] bg-gum" />
+              <div className="relative z-1 h-9 w-65 rounded-t-[18px] bg-seafoam" />
               <div className="drop mx-auto flex h-52.5 w-50 items-center justify-center rounded-[0_0_44%_44%/0_0_34%_34%] bg-accent text-[7rem] leading-none font-semibold tracking-tighter text-white tabular-nums">
                 {booked.serial}
               </div>
@@ -233,7 +233,7 @@ export default function BookingPage({
                       item._id === serviceId ? "border-accent" : "border-line hover:border-line-strong",
                     )}
                   >
-                    <span className="flex h-19 w-24 shrink-0 items-center rounded-[10px] bg-accent px-2 sm:w-26">
+                    <span className="flex h-19 w-24 shrink-0 items-center rounded-[10px] bg-foreground px-2 sm:w-26">
                       <Image
                         src={getTeethImage(`${item.slug} ${item.title}`)}
                         alt=""

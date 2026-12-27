@@ -52,7 +52,7 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-white lg:flex-row">
-      <div className="relative flex min-h-76 flex-col justify-between gap-6 overflow-hidden bg-accent p-[clamp(1.25rem,3.5vw,3.5rem)] text-white lg:w-1/2">
+      <div className="relative flex min-h-76 flex-col justify-between gap-6 overflow-hidden bg-foreground p-[clamp(1.25rem,3.5vw,3.5rem)] text-white lg:w-1/2">
         <Link href="/" className="relative z-1 self-start py-2.5 underline underline-offset-4">
           Back to the website
         </Link>

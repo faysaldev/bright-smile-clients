@@ -73,14 +73,14 @@ function Queues() {
   const { data: doctors } = useGetAllDoctorsQuery();
   if (!doctors?.length) return null;
   return (
-    <section aria-label="The queues now" className="rounded-3xl bg-sky p-[clamp(1.25rem,3vw,2rem)]">
+    <section aria-label="The queues now" className="rounded-3xl bg-foam p-[clamp(1.25rem,3vw,2rem)]">
       <div className="grid gap-8 sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
         {doctors.map(({ _id, name }) => (
           <DoctorQueue key={_id} doctorId={_id} name={name} />
         ))}
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[15px]">Blue is with the doctor, white is waiting, dashed has not arrived.</p>
+        <p className="text-[15px]">Teal is with the doctor, white is waiting, dashed has not arrived.</p>
         <Link href="/admin-access/queue" className="site-button site-button-sm bg-foreground text-white">
           Open live queue
         </Link>

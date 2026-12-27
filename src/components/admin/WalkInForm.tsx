@@ -40,7 +40,7 @@ export default function WalkInForm({
   if (added) {
     return (
       <div role="status" className="flex flex-col gap-6">
-        <div className="rounded-3xl bg-sky p-8">
+        <div className="rounded-3xl bg-foam p-8">
           <p>The patient is number</p>
           <p className="mt-3 text-[7rem] leading-[0.85] font-semibold tracking-tighter text-accent">
             {added.serial}

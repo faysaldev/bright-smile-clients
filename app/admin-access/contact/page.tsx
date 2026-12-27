@@ -60,7 +60,7 @@ function Messages() {
                   onClick={() => show(_id)}
                   className={cn(
                     "flex w-full items-start justify-between gap-4 px-5 py-4 text-left -outline-offset-3! transition-colors duration-300",
-                    _id === openId ? "bg-sky" : "hover:bg-fog",
+                    _id === openId ? "bg-foam" : "hover:bg-sand",
                   )}
                 >
                   <span className="min-w-0">

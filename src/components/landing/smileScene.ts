@@ -126,7 +126,13 @@ const getPose = (view: SmileView, progress: number): Pose => {
     case "general":
       return { ...REST, turn: -0.5 + progress, tilt: 0.14, zoom: 1.05, open: 9 };
     default:
-      return REST;
+      return {
+        ...REST,
+        turn: progress * -0.55,
+        tilt: 0.06 + progress * 0.14,
+        zoom: 1 + progress * 0.06,
+        open: 2.5 + progress * 10,
+      };
   }
 };
 
@@ -136,9 +142,9 @@ const ROOT_TOOTH = 3; // first premolar behind it
 const COLORS = {
   enamel: new Color("#f3f1ea"),
   stained: new Color("#dcc187"),
-  gum: new Color("#f0a09b"),
+  gum: new Color("#5cd6c6"),
   nerveSore: new Color("#ff3b2f"),
-  nerveClean: new Color("#bfe6ff"),
+  nerveClean: new Color("#f2fffc"),
 };
 
 // Fixed, so the teeth are crooked in the same way on every visit
@@ -196,7 +202,7 @@ export const createSmileScene = (
 
   const key = new DirectionalLight("#ffffff", 1.15);
   key.position.set(-30, 45, 70);
-  const rim = new DirectionalLight("#9fdcff", 1.6);
+  const rim = new DirectionalLight("#a9f3e8", 1.6);
   rim.position.set(60, 10, -10);
   scene.add(key, rim);
 
@@ -209,7 +215,7 @@ export const createSmileScene = (
   scene.add(model);
 
   const trayMaterial = new MeshPhysicalMaterial({
-    color: "#d8f1ff",
+    color: "#c8f7ef",
     roughness: 0.05,
     clearcoat: 1,
     transparent: true,

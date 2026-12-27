@@ -12,7 +12,7 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function PrivacyPage() {
-  const { phone } = await getClinic();
+  const { phone, contactEmail } = await getClinic();
   return (
     <LegalPage
       title="Privacy policy"
@@ -32,11 +32,11 @@ export default async function PrivacyPage() {
         },
         {
           title: "Your rights",
-          text: "You have the right to access, correct, or delete your personal data at any time. Contact us at privacy@brightsmile.com for any requests.",
+          text: `You have the right to access, correct, or delete your personal data at any time. Contact us at ${contactEmail} for any requests.`,
         },
         {
           title: "Contact",
-          text: `For privacy-related inquiries, contact us at privacy@brightsmile.com or call ${phone}.`,
+          text: `For privacy-related inquiries, contact us at ${contactEmail} or call ${phone}.`,
         },
       ]}
     />

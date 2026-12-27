@@ -22,7 +22,7 @@ export default function LayoutWrapper({
   }
 
   return (
-    <div className="site flex flex-1 flex-col bg-white">
+    <div className="site flex flex-1 flex-col bg-background">
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-white focus:px-4 focus:py-3 focus:font-semibold"

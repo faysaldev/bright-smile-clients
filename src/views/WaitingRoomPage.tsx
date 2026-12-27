@@ -9,9 +9,9 @@ const TEETH_SHOWN = 6;
 
 // On each colour the number with the doctor has to stand out
 const COLOURS = [
-  "bg-accent text-white [--now:var(--foreground)]",
-  "bg-sky",
-  "bg-gum [--gum:#fff]",
+  "bg-lagoon text-white [--now:var(--foreground)]",
+  "bg-foam [--gum:var(--color-lagoon)]",
+  "bg-seafoam [--gum:var(--color-foreground)]",
 ];
 
 export default function WaitingRoomPage() {

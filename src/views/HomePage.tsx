@@ -1,16 +1,11 @@
-import HomeHero from "@/src/components/landing/HomeHero";
 import PatientStories from "@/src/components/landing/PatientStories";
+import QueueStory from "@/src/components/landing/QueueStory";
+import SmileStory from "@/src/components/landing/SmileStory";
 import TaglineReveal from "@/src/components/landing/TaglineReveal";
-import TreatmentStage from "@/src/components/landing/TreatmentStage";
 import WhiteningCompare from "@/src/components/landing/WhiteningCompare";
 import BookingBanner from "@/src/components/site/BookingBanner";
-import QueueTeeth, { type ToothState } from "@/src/components/site/QueueTeeth";
+import SmileEdge from "@/src/components/site/SmileEdge";
 import type { PublicService, PublicTestimonial } from "@/src/lib/publicData";
-
-const EXAMPLE_QUEUE: ToothState[] = [
-  "done", "done", "now", "here", "you", "here",
-  "away", "away", "away", "away", "away", "away",
-];
 
 const STEPS = [
   { title: "Pick a time", text: "Choose the treatment, the doctor and a free time." },
@@ -27,9 +22,13 @@ export default function HomePage({
 }) {
   return (
     <>
-      <HomeHero />
-      {treatments.length > 0 && <TreatmentStage treatments={treatments} />}
-      <section className="section bg-pale">
+      <SmileStory treatments={treatments} />
+      <section className="bg-pale">
+        <SmileEdge
+          above={treatments.length > 0 ? "bg-foreground" : "bg-lagoon"}
+          band={treatments.length > 0 ? "bg-lagoon" : "bg-foam"}
+        />
+        <div className="section pt-10!">
         <div className="two-columns items-end">
           <h2 className="headline">Your place in the queue, one tooth at a time</h2>
           <p className="lead text-mute">
@@ -37,15 +36,7 @@ export default function HomePage({
             open it to see who is with the doctor and how long is left.
           </p>
         </div>
-        <QueueTeeth
-          label="An example queue"
-          className="mt-14"
-          teeth={EXAMPLE_QUEUE.map((state, index) => ({
-            serial: index + 1,
-            state,
-            className: index >= 8 ? "max-md:hidden" : undefined,
-          }))}
-        />
+        <QueueStory />
         <ol className="mt-12 grid gap-8 md:grid-cols-3">
           {STEPS.map(({ title, text }, index) => (
             <li key={title} className="space-y-2">
@@ -54,11 +45,12 @@ export default function HomePage({
             </li>
           ))}
         </ol>
+        </div>
       </section>
       <TaglineReveal />
       <WhiteningCompare />
       {testimonials.length > 0 && <PatientStories stories={testimonials} />}
-      <BookingBanner teeth={testimonials.length > 0 ? "bg-gum" : "bg-white"} />
+      <BookingBanner above={testimonials.length > 0 ? "bg-seafoam" : undefined} />
     </>
   );
 }

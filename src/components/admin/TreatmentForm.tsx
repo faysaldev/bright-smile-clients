@@ -109,7 +109,7 @@ export default function TreatmentForm({
         <legend className="text-sm font-semibold">Steps of the visit</legend>
         <ol className="mt-2 flex flex-col gap-3">
           {steps.map(({ id, title, desc }, index) => (
-            <li key={id} className="flex flex-col gap-2 rounded-xl bg-fog p-4">
+            <li key={id} className="flex flex-col gap-2 rounded-xl bg-sand p-4">
               <div className="flex min-h-11 items-center justify-between">
                 <span className="font-semibold">Step {index + 1}</span>
                 {steps.length > 1 && (

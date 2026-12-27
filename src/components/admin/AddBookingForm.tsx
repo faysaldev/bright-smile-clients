@@ -65,7 +65,7 @@ export default function AddBookingForm({ onClose }: { onClose: () => void }) {
     const { patientInfo, timeSlot } = booking;
     return (
       <div role="status" className="flex flex-col gap-6">
-        <div className="rounded-3xl bg-sky p-8">
+        <div className="rounded-3xl bg-foam p-8">
           <p>{patientInfo.name} is number</p>
           <p className="mt-3 text-[7rem] leading-[0.85] font-semibold tracking-tighter text-accent">
             {booked.serial}
@@ -153,7 +153,7 @@ export default function AddBookingForm({ onClose }: { onClose: () => void }) {
             required
             defaultValue=""
             disabled={!times?.length}
-            className="field disabled:bg-fog disabled:text-mute"
+            className="field disabled:bg-sand disabled:text-mute"
           >
             <option value="" disabled>Choose a time</option>
             {times?.map((time) => <option key={time}>{time}</option>)}

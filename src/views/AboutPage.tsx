@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import teeth from "@/src/assets/teeth/teeth-side.webp";
 import BookingBanner from "@/src/components/site/BookingBanner";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { PublicDoctor } from "@/src/lib/publicData";
 
 const PROMISES = [
@@ -22,23 +23,26 @@ const PROMISES = [
 export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
   return (
     <>
-      <section className="page-top bg-gum pb-0!">
+      <section className="page-top isolate relative">
+        <PageSweep />
         <h1 className="display-lg rise max-w-300">
           Good dentistry should not feel like a test of courage.
         </h1>
-        <div className="two-columns mt-14 items-end">
-          <p className="lead max-w-120 lg:pb-18">
+        <div className="two-columns mt-14 items-center">
+          <p className="lead max-w-120">
             Dr. Elara Matthews started Smile Cue in 2009, with one aim: care
             that is easy to reach and free of fear. It is still how we decide
             things.
           </p>
-          <Image
-            src={teeth}
-            alt=""
-            priority
-            sizes="(min-width: 1024px) 45vw, 90vw"
-            className="max-h-115 w-full object-contain object-bottom"
-          />
+          <div className="panel bg-lagoon p-[8%]">
+            <Image
+              src={teeth}
+              alt=""
+              priority
+              sizes="(min-width: 1024px) 45vw, 90vw"
+              className="w-full"
+            />
+          </div>
         </div>
       </section>
       <section className="section">
@@ -80,7 +84,7 @@ export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
           </ul>
         </section>
       )}
-      <BookingBanner teeth={doctors.length > 0 ? "bg-foreground" : "bg-white"} />
+      <BookingBanner above={doctors.length > 0 ? "bg-foreground" : undefined} />
     </>
   );
 }

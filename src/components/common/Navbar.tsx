@@ -44,7 +44,7 @@ export default function Navbar() {
       )}
       <nav
         aria-label="Main"
-        className="fixed inset-x-[clamp(0.75rem,5vw,4.5rem)] top-4 z-50 flex min-h-15 items-center justify-between gap-4 rounded-[14px] bg-white pl-4 pr-2 shadow-[0_1px_3px_rgb(8_50_74/0.16)]"
+        className="fixed inset-x-[clamp(0.75rem,5vw,4.5rem)] top-4 z-50 flex min-h-15 items-center justify-between gap-4 rounded-[14px] bg-white pl-4 pr-2 shadow-[0_1px_3px_rgb(10_54_59/0.16)]"
       >
         <Link href="/" onClick={close} className="flex min-h-11 items-center gap-2.5 rounded-lg">
           <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-40" priority />
@@ -56,7 +56,7 @@ export default function Navbar() {
               key={href}
               href={href}
               aria-current={isCurrent(pathname, href) ? "page" : undefined}
-              className="rounded-lg px-3.5 py-2.5 text-[0.9375rem] font-medium transition-colors duration-300 hover:bg-pale aria-[current=page]:bg-sky"
+              className="rounded-lg px-3.5 py-2.5 text-[0.9375rem] font-medium transition-colors duration-300 hover:bg-pale aria-[current=page]:bg-foam"
             >
               {label}
             </Link>
@@ -83,7 +83,7 @@ export default function Navbar() {
           id="menu"
           inert={!open}
           className={cn(
-            "menu-panel absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[calc(100svh-6rem)] overflow-y-auto rounded-[14px] bg-white px-6 py-4 shadow-[0_24px_60px_rgb(8_50_74/0.28)] lg:hidden",
+            "menu-panel absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[calc(100svh-6rem)] overflow-y-auto rounded-[14px] bg-white px-6 py-4 shadow-[0_24px_60px_rgb(10_54_59/0.28)] lg:hidden",
             open ? "menu-panel-open" : "invisible opacity-0",
           )}
         >

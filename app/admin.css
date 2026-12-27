@@ -19,11 +19,11 @@
 
   .menu-item {
     @apply flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium;
-    color: #d6e6ef;
+    color: #d5ebe8;
     transition: background-color 0.3s, color 0.3s;
   }
   .menu-item:hover { background: rgb(255 255 255 / 0.1); }
-  .menu-item[aria-current] { background: #fff; color: var(--foreground); }
+  .menu-item[aria-current] { background: var(--color-seafoam); color: var(--foreground); }
 
   /* A table that becomes a list of cards on narrow screens */
   .admin-table { @apply w-full text-left text-[15px]; border-collapse: collapse; }
@@ -70,7 +70,7 @@
     overscroll-behavior: contain;
   }
   .drawer[open] { animation: drawer-in 0.5s var(--ease-out-quint); }
-  .drawer::backdrop { background: rgb(8 50 74 / 0.5); }
+  .drawer::backdrop { background: rgb(10 54 59 / 0.55); }
 
   .admin-check { @apply size-5.5 shrink-0; accent-color: var(--accent); }
 

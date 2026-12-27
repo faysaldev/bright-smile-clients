@@ -15,7 +15,7 @@ export default function PatientStories({ stories: all }: { stories: PublicTestim
   return (
     <section
       aria-label="What patients say"
-      className="section grid items-center gap-x-18 gap-y-12 bg-gum lg:grid-cols-2"
+      className="section grid items-center gap-x-18 gap-y-12 bg-seafoam lg:grid-cols-2"
     >
       <figure aria-live="polite" className="flex flex-col gap-8 lg:min-h-88 lg:justify-center">
         <blockquote

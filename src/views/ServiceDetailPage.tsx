@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import BookingBanner from "@/src/components/site/BookingBanner";
 import BookLink from "@/src/components/site/BookLink";
+import TreatmentScene from "@/src/components/site/TreatmentScene";
 import type { PublicService } from "@/src/lib/publicData";
-import { getSummary, getTeethImage } from "@/src/lib/treatments";
+import { getSummary } from "@/src/lib/treatments";
 import { cn } from "@/src/lib/utils";
 
 export default function ServiceDetailPage({ service }: { service: PublicService }) {
@@ -15,8 +15,8 @@ export default function ServiceDetailPage({ service }: { service: PublicService 
 
   return (
     <>
-      <section className="page-top grid items-center gap-10 bg-foreground pb-0! text-white lg:grid-cols-2">
-        <div className="rise flex flex-col items-start gap-6 lg:pb-16">
+      <section className="page-top grid items-center gap-10 bg-foreground pb-8! text-white lg:grid-cols-2">
+        <div className="rise flex flex-col items-start gap-6 ">
           <Link href="/services" className="py-2.5 text-[0.9375rem] underline underline-offset-4">
             All treatments
           </Link>
@@ -33,17 +33,11 @@ export default function ServiceDetailPage({ service }: { service: PublicService 
                 ),
             )}
           </dl>
-          <BookLink serviceId={service._id} className="site-button bg-white text-foreground">
+          <BookLink serviceId={service._id} className="site-button bg-seafoam text-foreground">
             Book this treatment
           </BookLink>
         </div>
-        <Image
-          src={getTeethImage(`${service.slug} ${title}`)}
-          alt=""
-          priority
-          sizes="(min-width: 1024px) 45vw, 90vw"
-          className="rise max-h-140 w-full object-contain"
-        />
+        <TreatmentScene name={`${service.slug} ${title}`} />
       </section>
       {(steps.length > 0 || details !== lead) && (
         <section className="section">
@@ -58,7 +52,7 @@ export default function ServiceDetailPage({ service }: { service: PublicService 
                   aria-hidden="true"
                   className={cn(
                     "step-tooth",
-                    index === steps.length - 1 ? "bg-accent text-white" : "bg-pale",
+                    index === steps.length - 1 ? "bg-foreground text-white" : "bg-foam",
                   )}
                 >
                   {index + 1}
@@ -85,7 +79,7 @@ export default function ServiceDetailPage({ service }: { service: PublicService 
           </ul>
         </section>
       )}
-      <BookingBanner teeth={benefits.length > 0 ? "bg-pale" : "bg-white"} />
+      <BookingBanner above={benefits.length > 0 ? "bg-pale" : undefined} />
     </>
   );
 }

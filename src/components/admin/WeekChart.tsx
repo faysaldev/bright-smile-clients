@@ -27,7 +27,7 @@ export default function WeekChart({ week }: { week: Dashboard["week"] }) {
               style={{ height: `${(seen / most) * 80}%` }}
               className={cn(
                 "min-h-0.5 w-full rounded-t-md",
-                day === today ? "bg-accent" : "bg-[#9ccbea]",
+                day === today ? "bg-accent" : "bg-seafoam",
               )}
             />
           </div>

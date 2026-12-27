@@ -1,3 +1,5 @@
+import PageSweep from "./PageSweep";
+
 export default function LegalPage({
   title,
   updated,
@@ -8,7 +10,8 @@ export default function LegalPage({
   sections: { title: string; text: string }[];
 }) {
   return (
-    <section className="page-top two-columns">
+    <section className="page-top two-columns relative isolate">
+      <PageSweep />
       <div className="space-y-4">
         <h1 className="display">{title}</h1>
         <p className="text-mute">Last updated: {updated}</p>

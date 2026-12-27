@@ -11,7 +11,7 @@ import {
 } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
-  page: { padding: 40, color: "#08324a", fontFamily: "Helvetica", fontSize: 12 },
+  page: { padding: 40, color: "#0a363b", fontFamily: "Helvetica", fontSize: 12 },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     marginVertical: 28,
     padding: 24,
     borderRadius: 16,
-    backgroundColor: "#0277c5",
+    backgroundColor: "#007a73",
     color: "#ffffff",
   },
   number: { fontSize: 72, fontWeight: "bold", lineHeight: 1 },
@@ -38,9 +38,9 @@ const styles = StyleSheet.create({
     gap: 24,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: "#d3e1e9",
+    borderTopColor: "#d7e5e0",
   },
-  label: { color: "#476676" },
+  label: { color: "#45646a" },
   value: { fontWeight: "bold", textAlign: "right", maxWidth: "70%" },
   notes: { marginTop: 24, lineHeight: 1.6 },
   footer: {
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     left: 40,
     right: 40,
     fontSize: 10,
-    color: "#476676",
+    color: "#45646a",
     lineHeight: 1.5,
   },
 });

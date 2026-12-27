@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import BookingBanner from "@/src/components/site/BookingBanner";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { getQuestionGroups } from "@/src/lib/questions";
 import { cn } from "@/src/lib/utils";
 
@@ -14,7 +15,8 @@ export default function FaqPage({
 
   return (
     <>
-      <section className="page-top">
+      <section className="page-top relative isolate">
+        <PageSweep />
         <h1 className="display">Ask it here first</h1>
         <div className="mt-14 space-y-14">
           {groups.map(({ title, questions }, groupIndex) => (

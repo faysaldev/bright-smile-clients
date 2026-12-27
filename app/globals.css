@@ -5,20 +5,24 @@
 @import "./admin.css";
 
 @theme inline {
-  --color-pale: #e3f0f6;
-  --color-sky: #cdebfc;
-  --color-gum: #f2a29b;
-  --color-line: #d3e1e9;
-  --color-line-strong: #b7ceda;
-  --color-mute: #476676;
-  --color-mist: #b9d2df;
+  /* Smile Cue Lagoon. Lagoon itself is too light for small text, so text,
+     links and small filled controls use the slightly darker accent. */
+  --color-lagoon: #008b83;
+  --color-seafoam: #70e1d1;
+  --color-cream: #fffbf3;
+  --color-sand: #f6f3ec;
+  --color-pale: #e4f5f0;
+  --color-foam: #cdf1e9;
+  --color-line: #d7e5e0;
+  --color-line-strong: #afcdc6;
+  --color-mute: #45646a;
+  --color-mist: #b5d8d3;
   --color-wine: #8a2c25;
   --color-rose: #fbddda;
-  --color-fog: #f4f8fa;
   --color-amber: #ffe4ae;
   --color-brown: #6b4700;
-  --color-mint: #d3efe2;
-  --color-pine: #0b5b3b;
+  --color-mint: #cdeed0;
+  --color-pine: #1b5527;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), sans-serif;
@@ -49,27 +53,26 @@
 }
 
 :root {
-  --background: hsl(201 100% 97%);
-  --foreground: hsl(204 80% 16%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(204 80% 16%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(204 80% 16%);
-  --primary: hsl(199 89% 48%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(201 100% 92%);
-  --secondary-foreground: hsl(204 80% 16%);
-  --muted: hsl(201 60% 94%);
-  --muted-foreground: hsl(204 30% 45%);
-  --accent: hsl(204 98% 39%);
-  --accent-foreground: hsl(0 0% 100%);
-  --destructive: hsl(0 84% 60%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(201 40% 88%);
-  --input: hsl(201 40% 88%);
-  --ring: hsl(199 89% 48%);
+  --background: #fffbf3;
+  --foreground: #0a363b;
+  --card: #ffffff;
+  --card-foreground: #0a363b;
+  --popover: #ffffff;
+  --popover-foreground: #0a363b;
+  --primary: #007a73;
+  --primary-foreground: #ffffff;
+  --secondary: #cdf1e9;
+  --secondary-foreground: #0a363b;
+  --muted: #e4f5f0;
+  --muted-foreground: #45646a;
+  --accent: #007a73;
+  --accent-foreground: #ffffff;
+  --destructive: #8a2c25;
+  --destructive-foreground: #ffffff;
+  --border: #d7e5e0;
+  --input: #d7e5e0;
+  --ring: #008b83;
   --radius: 0.75rem;
-
 }
 
 @layer base {

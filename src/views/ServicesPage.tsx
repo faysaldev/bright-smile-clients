@@ -1,21 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import BookLink from "@/src/components/site/BookLink";
+import PageSweep from "@/src/components/site/PageSweep";
 import type { PublicService } from "@/src/lib/publicData";
 import { getSummary, getTeethImage } from "@/src/lib/treatments";
 import { cn, countOf } from "@/src/lib/utils";
 
 const TILES = [
-  { tile: "bg-accent text-white", soft: "text-white" },
-  { tile: "bg-white", soft: "text-mute" },
   { tile: "bg-foreground text-white", soft: "text-mist" },
-  { tile: "bg-gum", soft: "" },
+  { tile: "bg-foam", soft: "text-mute" },
+  { tile: "bg-foam", soft: "text-mute" },
+  { tile: "bg-foreground text-white", soft: "text-mist" },
 ];
 
 export default function ServicesPage({ services }: { services: PublicService[] }) {
   return (
     <>
-      <section className="page-top bg-pale">
+      <section className="page-top relative isolate">
+        <PageSweep />
         <div className="two-columns mb-12 items-end">
           <h1 className="display">
             {services.length > 0
@@ -69,7 +71,7 @@ export default function ServicesPage({ services }: { services: PublicService[] }
           })}
         </ul>
       </section>
-      <section className="section two-columns">
+      <section className="section two-columns bg-pale">
         <h2 className="headline">Not sure what you need?</h2>
         <div className="flex flex-col items-start gap-6">
           <p className="lead">

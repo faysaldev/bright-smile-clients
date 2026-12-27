@@ -4,43 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import type { SmileScene, SmileView } from "./smileScene";
 import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 
-const PLAY_DELAY = 500;
-const PLAY_TIME = 5200;
+export interface TeethFrame {
+  view: SmileView;
+  /** How far the treatment is, from 0 to 1. */
+  progress: number;
+}
 
-type GetLayout = (size: { width: number; ratio: number }) => {
-  x: number;
-  y: number;
-  scale: number;
-};
+export interface CanvasSize {
+  width: number;
+  ratio: number;
+}
 
 /**
- * The 3D teeth. Plays the treatment once when it comes on screen, and again
- * when `view` or `replay` changes. `fallback` shows if 3D does not work.
+ * The 3D teeth. `getFrame` is asked before every picture, so the treatment can
+ * follow the scroll position or a clock. `fallback` shows if 3D does not work.
  */
 export default function TeethScene({
-  view,
-  replay = 0,
+  getFrame,
   getLayout,
   fallback,
 }: {
-  view: SmileView;
-  replay?: number;
-  getLayout: GetLayout;
+  getFrame: (time: number) => TeethFrame;
+  getLayout: (size: CanvasSize) => { x: number; y: number; scale: number };
   fallback: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const play = useRef<{ view: SmileView; startedAt: number | null }>({
-    view,
-    startedAt: null,
-  });
-  const redraw = useRef(() => {});
   const [isBroken, setIsBroken] = useState(false);
   const reducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    play.current = { view, startedAt: null };
-    redraw.current();
-  }, [view, replay]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,13 +47,8 @@ export default function TeethScene({
       // The canvas has no size for a moment while the page is being left
       if (!scene || !isVisible || document.hidden || !height) return;
 
-      const current = play.current;
-      current.startedAt ??= time;
-      const progress = (time - current.startedAt - PLAY_DELAY) / PLAY_TIME;
-      scene.setTarget(
-        current.view,
-        reducedMotion ? 0.72 : Math.min(1, Math.max(0, progress)),
-      );
+      const { view, progress } = getFrame(time);
+      scene.setTarget(view, reducedMotion ? 0.72 : progress);
       scene.setLayout(getLayout({ width, ratio: width / height }));
       scene.render(time);
       if (!reducedMotion) schedule();
@@ -94,7 +79,6 @@ export default function TeethScene({
       .then(({ createSmileScene }) => {
         if (isStopped) return;
         scene = createSmileScene(canvas, { still: reducedMotion });
-        redraw.current = schedule;
         visibility.observe(canvas);
         sizes.observe(canvas);
         document.addEventListener("visibilitychange", schedule);
@@ -108,7 +92,6 @@ export default function TeethScene({
 
     return () => {
       isStopped = true;
-      redraw.current = () => {};
       cancelAnimationFrame(frame);
       visibility.disconnect();
       sizes.disconnect();
@@ -116,7 +99,7 @@ export default function TeethScene({
       window.removeEventListener("pointermove", onPointer);
       scene?.dispose();
     };
-  }, [getLayout, reducedMotion]);
+  }, [getFrame, getLayout, reducedMotion]);
 
   if (isBroken) return fallback;
 

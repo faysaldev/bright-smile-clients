@@ -91,7 +91,7 @@ export default function TimePicker({
                   ? "bg-accent text-white"
                   : isClosed
                     ? "text-mute"
-                    : "bg-pale hover:bg-sky",
+                    : "bg-pale hover:bg-foam",
               )}
             >
               <span className="block text-sm">
@@ -141,7 +141,7 @@ export default function TimePicker({
                               ? "bg-accent text-white"
                               : isFull
                                 ? "text-mute line-through"
-                                : "bg-pale hover:bg-sky",
+                                : "bg-pale hover:bg-foam",
                           )}
                         >
                           {slot}

@@ -1,5 +1,6 @@
 import LegalPage from "@/src/components/site/LegalPage";
 import { buildPageMetadata } from "@/src/lib/metadata";
+import { getClinic } from "@/src/lib/publicData";
 
 export const metadata = buildPageMetadata({
   title: "Terms of service",
@@ -8,7 +9,10 @@ export const metadata = buildPageMetadata({
   path: "/terms",
 });
 
-export default function TermsPage() {
+export const revalidate = 300;
+
+export default async function TermsPage() {
+  const { contactEmail } = await getClinic();
   return (
     <LegalPage
       title="Terms of service"
@@ -32,7 +36,7 @@ export default function TermsPage() {
         },
         {
           title: "Contact",
-          text: "Questions about these terms can be directed to legal@brightsmile.com.",
+          text: `Questions about these terms can be directed to ${contactEmail}.`,
         },
       ]}
     />
