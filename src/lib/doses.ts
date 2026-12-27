@@ -1,0 +1,120 @@
+import type {
+  Dose,
+  DraftMedicine,
+  Medicine,
+  MedicineForm,
+  NextVisit,
+} from "@/src/lib/careTypes";
+
+export const TIMES = ["Morning", "Noon", "Night"] as const;
+const TIME_WORDS = ["in the morning", "at noon", "at night"];
+
+const AMOUNTS: Record<MedicineForm, string[]> = {
+  Tablet: ["½ tablet", "1 tablet", "2 tablets"],
+  Capsule: ["1 capsule", "2 capsules"],
+  Syrup: ["2.5 ml", "5 ml", "10 ml"],
+  Mouthwash: ["5 ml", "10 ml", "15 ml"],
+  Gel: ["Thin layer", "Pea size"],
+  Cream: ["Thin layer", "Pea size"],
+  Drops: ["1 drop", "2 drops", "3 drops"],
+  Spray: ["1 spray", "2 sprays"],
+  Injection: ["1 injection"],
+  Powder: ["1 sachet", "2 sachets"],
+  Other: ["1 dose"],
+};
+
+export const getAmounts = (form: MedicineForm) => AMOUNTS[form] ?? AMOUNTS.Other;
+
+const FIRST_AMOUNT: Partial<Record<MedicineForm, string>> = {
+  Tablet: "1 tablet",
+  Syrup: "5 ml",
+  Mouthwash: "10 ml",
+};
+
+const joinWords = (words: string[]) =>
+  words.length > 1
+    ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`
+    : (words[0] ?? "");
+
+export const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+export const formatDays = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
+
+/** "1 tablet in the morning and at night, after food" */
+export const describeDose = ({ amount, times, food }: Dose) =>
+  capitalize(
+    `${amount} ${joinWords(TIME_WORDS.filter((_, index) => times[index]))}`.trim(),
+  ) + (food === "Any time" ? ", with or without food" : `, ${food.toLowerCase()}`);
+
+export const describeDoseAndDays = (dose: Dose) =>
+  dose.days ? `${describeDose(dose)}, for ${formatDays(dose.days)}` : describeDose(dose);
+
+/** "15 tablets", or empty when it cannot be counted. */
+export const getTotal = ({ amount, times, days }: Dose) => {
+  const match = amount.match(/^(\d+(?:\.\d+)?)?\s*(½)?\s*(tablet|capsule|sachet|ml)s?$/i);
+  if (!match || (!match[1] && !match[2]) || !days) return "";
+  const each = Number(match[1] ?? 0) + (match[2] ? 0.5 : 0);
+  const count = each * times.filter(Boolean).length * days;
+  const unit = match[3].toLowerCase();
+  if (!count) return "";
+  if (unit === "ml") return `${count} ml`;
+  const whole = Math.ceil(count);
+  return `${whole} ${unit}${whole === 1 ? "" : "s"}`;
+};
+
+/** What is still missing before it can be signed, or empty. */
+export const getMissing = ({ amount, times, days }: Dose) => {
+  if (!times.some(Boolean)) return "Choose when to take it";
+  if (!amount.trim()) return "Choose how much each time";
+  if (!days) return "Choose for how many days";
+  return "";
+};
+
+/**
+ * A medicine ready to edit. It starts with the doctor's own last dose. Without
+ * one, the times and the days stay empty, so nobody signs a guess.
+ */
+export const startDose = (medicine: Medicine, usual?: Dose): DraftMedicine => ({
+  medicineId: medicine._id,
+  name: medicine.name,
+  strength: medicine.strength,
+  form: medicine.form,
+  group: medicine.group,
+  amount: usual?.amount ?? FIRST_AMOUNT[medicine.form] ?? getAmounts(medicine.form)[0],
+  times: usual?.times ?? [false, false, false],
+  food: usual?.food ?? "After food",
+  days: usual?.days ?? null,
+});
+
+export const toDose = ({ medicineId, amount, times, food, days }: Dose): Dose => ({
+  medicineId,
+  amount,
+  times,
+  food,
+  days,
+});
+
+export const formatTeeth = (teeth: number[]) =>
+  teeth.length ? `${teeth.length > 1 ? "Teeth" : "Tooth"} ${teeth.join(", ")}` : "";
+
+export const formatNextVisit = (nextVisit: NextVisit) =>
+  nextVisit === "If needed" ? "Only if needed" : `In ${nextVisit}`;
+
+export const getFirstName = (name: string) => name.trim().split(/\s+/)[0];
+
+/** Full years on a day, or null when the date of birth is not known. */
+export const getAge = (dateOfBirth: string, on: string | Date = new Date()) => {
+  if (!dateOfBirth) return null;
+  const [year, month, day] = dateOfBirth.split("-").map(Number);
+  const date = new Date(on);
+  const hadBirthday =
+    date.getMonth() + 1 > month ||
+    (date.getMonth() + 1 === month && date.getDate() >= day);
+  return date.getFullYear() - year - (hadBirthday ? 0 : 1);
+};
+
+export const formatAge = (dateOfBirth: string, on?: string | Date) => {
+  const age = getAge(dateOfBirth, on);
+  return age === null ? "" : `${age} ${age === 1 ? "year" : "years"}`;
+};

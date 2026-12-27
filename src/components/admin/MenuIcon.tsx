@@ -14,6 +14,9 @@ const PATHS: Record<PageIcon, string> = {
     "M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM2 20c0-4 3-5 7-5s7 1 7 5M16 5a3.5 3.5 0 010 7M18 15c3 .5 4 2 4 5",
   stories: "M4 5h16v12H12l-5 4v-4H4zM8 9h8M8 13h5",
   activity: "M3 12h4l3-8 4 16 3-8h4",
+  medicines: "M9 20a5 5 0 01-5-8l7-7a5 5 0 018 6l-7 8a5 5 0 01-3 1zM8 9l7 7",
+  patients: "M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM2 20c0-4 3-5 7-5s7 1 7 5M19 8v6M16 11h6",
+  sets: "M6 4h12v16l-6-4-6 4z",
   settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",
 };
 

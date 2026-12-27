@@ -12,6 +12,7 @@ import {
 import authReducer from "@/src/redux/features/auth/authSlice";
 import uiReducer from "@/src/redux/features/ui/uiSlice";
 import bookingReducer from "@/src/redux/features/booking/bookingSlice";
+import draftsReducer from "@/src/redux/features/prescriptions/draftsSlice";
 import storage from "redux-persist/lib/storage";
 import { baseApi } from "@/src/redux/baseApi/baseApi";
 
@@ -27,6 +28,7 @@ export const store = configureStore({
     auth: persistedAuthReducer,
     ui: uiReducer,
     booking: bookingReducer,
+    drafts: draftsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

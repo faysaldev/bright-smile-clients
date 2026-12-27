@@ -12,13 +12,18 @@ export type PageIcon =
   | "articles"
   | "stories"
   | "activity"
-  | "settings";
+  | "settings"
+  | "medicines"
+  | "patients"
+  | "sets";
 
 interface AdminPage {
   label: string;
   href: string;
   icon: PageIcon;
   roles: StaffRole[];
+  /** Opened from other pages, so it is not in the menu. */
+  isHidden?: boolean;
 }
 
 const ALL: StaffRole[] = ["admin", "receptionist", "doctor"];
@@ -29,6 +34,10 @@ const PAGES: AdminPage[] = [
   { label: "Dashboard", href: "/admin-access", icon: "dashboard", roles: ["admin"] },
   { label: "Live queue", href: "/admin-access/queue", icon: "queue", roles: ALL },
   { label: "Bookings", href: "/admin-access/booking", icon: "bookings", roles: ["admin", "receptionist"] },
+  { label: "Patients", href: "/admin-access/patients", icon: "patients", roles: ["admin", "doctor"] },
+  { label: "My saved sets", href: "/admin-access/saved-sets", icon: "sets", roles: ["doctor"] },
+  { label: "Prescriptions", href: "/admin-access/prescriptions", icon: "medicines", roles: ["admin", "doctor"], isHidden: true },
+  { label: "Medicines and tests", href: "/admin-access/medicines", icon: "medicines", roles: ["admin"] },
   { label: "My schedule", href: "/admin-access/schedule", icon: "schedule", roles: ["doctor"] },
   { label: "Messages", href: "/admin-access/contact", icon: "messages", roles: ["admin"] },
   { label: "Treatments", href: "/admin-access/services", icon: "treatments", roles: ["admin"] },
@@ -49,8 +58,11 @@ export const ROLE_LABELS: Record<StaffRole, string> = {
 export const isStaffRole = (role: unknown): role is StaffRole =>
   ALL.includes(role as StaffRole);
 
-export const getPages = (role: StaffRole) =>
+const getOwnPages = (role: StaffRole) =>
   PAGES.filter((page) => page.roles.includes(role));
+
+export const getMenuPages = (role: StaffRole) =>
+  getOwnPages(role).filter((page) => !page.isHidden);
 
 export const getHomePage = (role: StaffRole) =>
   role === "admin" ? "/admin-access" : "/admin-access/queue";
@@ -61,4 +73,4 @@ export const isPageOpen = (href: string, pathname: string) =>
   (href !== "/admin-access" && pathname.startsWith(`${href}/`));
 
 export const canOpenPage = (role: StaffRole, pathname: string) =>
-  getPages(role).some(({ href }) => isPageOpen(href, pathname));
+  getOwnPages(role).some(({ href }) => isPageOpen(href, pathname));

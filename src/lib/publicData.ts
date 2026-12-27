@@ -21,6 +21,7 @@ export interface PublicDoctor extends Doctor {
   image: string;
   experience?: string;
   education?: string[];
+  registrationNumber?: string;
 }
 
 export interface PublicTestimonial {

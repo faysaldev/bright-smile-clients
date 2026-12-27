@@ -5,13 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import MenuIcon from "@/src/components/admin/MenuIcon";
+import { baseApi } from "@/src/redux/baseApi/baseApi";
 import { logout, selectCurrentUser } from "@/src/redux/features/auth/authSlice";
 import { useViewInquiriesQuery } from "@/src/redux/features/contact/contactApi";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hooks";
 import {
   canOpenPage,
   getHomePage,
-  getPages,
+  getMenuPages,
   isPageOpen,
   ROLE_LABELS,
 } from "@/src/lib/staffAccess";
@@ -34,6 +35,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   });
   const unread =
     messages?.filter(({ status }) => status === "unread").length ?? 0;
+
+  // The next person at this computer must not see what the last one opened
+  useEffect(() => {
+    if (!user) dispatch(baseApi.util.resetApiState());
+  }, [user, dispatch]);
 
   useEffect(() => {
     if (!user && !isLoginPage) {
@@ -77,7 +83,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           className={cn("flex-1 flex-col gap-6 lg:flex", isMenuOpen ? "flex" : "hidden")}
         >
           <nav aria-label="Staff menu" className="flex flex-1 flex-col gap-0.5">
-            {getPages(user.role).map(({ label, href, icon }) => (
+            {getMenuPages(user.role).map(({ label, href, icon }) => (
               <Link
                 key={href}
                 href={href}

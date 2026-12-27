@@ -22,6 +22,13 @@ export interface QueuePatient {
     notes?: string;
   };
   trackingToken: string;
+  /** Health details, only sent to doctors and admins */
+  care?: {
+    patientId: string;
+    allergies: string[];
+    allergiesChecked: boolean;
+    prescriptionId: string | null;
+  } | null;
 }
 
 export interface Queue {

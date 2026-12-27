@@ -89,6 +89,7 @@ export interface DoctorInput {
   experience: string;
   bio: string;
   education: string[];
+  registrationNumber: string;
   image: string;
 }
 

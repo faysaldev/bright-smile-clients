@@ -54,6 +54,11 @@ export const baseApi = createApi({
     "ActivityLog",
     "Queue",
     "Staff",
+    "Medicine",
+    "MedicalTest",
+    "Patient",
+    "Prescription",
+    "DoseSet",
   ],
   endpoints: () => ({}),
 });

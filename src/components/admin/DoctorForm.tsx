@@ -43,6 +43,7 @@ export default function DoctorForm({
       experience: getText(form, "experience"),
       bio: getText(form, "bio"),
       education: getLines(form, "education"),
+      registrationNumber: getText(form, "registrationNumber"),
       image,
     };
     setError("");
@@ -94,6 +95,10 @@ export default function DoctorForm({
       <label className="field-label">
         Education, one on each line
         <textarea name="education" required rows={3} defaultValue={doctor?.education?.join("\n")} className="field" />
+      </label>
+      <label className="field-label">
+        Registration number, for prescriptions (optional)
+        <input name="registrationNumber" maxLength={60} autoComplete="off" defaultValue={doctor?.registrationNumber} className="field" />
       </label>
       <FormError message={error} />
       <button type="submit" disabled={isBusy} className="site-button bg-accent text-white">

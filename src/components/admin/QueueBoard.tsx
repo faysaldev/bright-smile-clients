@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import Chip, { type ChipTone } from "@/src/components/admin/Chip";
 import Drawer from "@/src/components/admin/Drawer";
 import ListState from "@/src/components/admin/ListState";
 import WalkInForm from "@/src/components/admin/WalkInForm";
+import AllergyChip from "@/src/components/care/AllergyChip";
 import QueueTeeth from "@/src/components/site/QueueTeeth";
 import {
   type QueuePatient,
@@ -16,6 +18,8 @@ import {
   useSetDelayMutation,
   useSetPatientStateMutation,
 } from "@/src/redux/features/queue/queueApi";
+import { selectCurrentUser } from "@/src/redux/features/auth/authSlice";
+import { useAppSelector } from "@/src/redux/hooks";
 import { getErrorMessage } from "@/src/lib/errorMessage";
 import { getQueueTeeth } from "@/src/lib/queueTeeth";
 import { copyTrackingLink } from "@/src/lib/trackingLink";
@@ -37,6 +41,7 @@ const getTime = ({ isWalkIn, timeSlot }: QueuePatient) =>
   isWalkIn ? "Walk in" : timeSlot;
 
 export default function QueueBoard({ doctorId }: { doctorId: string }) {
+  const isDoctor = useAppSelector(selectCurrentUser)?.role === "doctor";
   const [isAdding, setIsAdding] = useState(false);
   const { data: queue, isError, refetch } = useGetQueueQuery(doctorId, {
     pollingInterval: 10000,
@@ -102,6 +107,19 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                     {current.patientInfo.isNewPatient && "First visit. "}
                     {current.patientInfo.notes}
                   </p>
+                  {current.care && (
+                    <div className="mt-3 flex flex-col items-start gap-4">
+                      <AllergyChip {...current.care} />
+                      <div className="flex flex-wrap gap-2">
+                        {current.care.prescriptionId ? (
+                          <Link href={`/admin-access/prescriptions/${current.care.prescriptionId}`} className="site-button bg-foreground text-white">Open prescription</Link>
+                        ) : (
+                          isDoctor && <Link href={`/admin-access/prescriptions/new/${current._id}`} className="site-button bg-foreground text-white">Write prescription</Link>
+                        )}
+                        <Link href={`/admin-access/patients/${current.care.patientId}`} className="site-button bg-white">Patient record</Link>
+                      </div>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>
@@ -200,12 +218,22 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
             </thead>
             <tbody>
               {patients.map((patient) => {
-                const { _id, serial, queueStatus, patientInfo, service, isWalkIn } = patient;
+                const { _id, serial, queueStatus, patientInfo, service, isWalkIn, care } = patient;
                 return (
                   <tr key={_id}>
                     <td className="text-2xl font-semibold tabular-nums">{serial}</td>
                     <td className="min-w-0">
-                      <strong className="block font-semibold">{patientInfo.name}</strong>
+                      {care ? (
+                        <Link
+                          href={`/admin-access/patients/${care.patientId}`}
+                          aria-label={`Open the record of ${patientInfo.name}`}
+                          className="inline-flex min-h-6 items-center font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+                        >
+                          {patientInfo.name}
+                        </Link>
+                      ) : (
+                        <strong className="block font-semibold">{patientInfo.name}</strong>
+                      )}
                       <span className="block text-sm text-mute">{service}, {patientInfo.phone}</span>
                       <span className="block text-sm text-mute lg:hidden">{getTime(patient)}</span>
                     </td>
@@ -241,6 +269,15 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                         >
                           Copy link
                         </button>
+                        {care?.prescriptionId ? (
+                          <Link href={`/admin-access/prescriptions/${care.prescriptionId}`} aria-label={`Open the prescription of ${patientInfo.name}`} className="text-button">
+                            Prescription
+                          </Link>
+                        ) : isDoctor && ["in_progress", "done"].includes(queueStatus) ? (
+                          <Link href={`/admin-access/prescriptions/new/${_id}`} aria-label={`Write a prescription for ${patientInfo.name}`} className="text-button">
+                            Write prescription
+                          </Link>
+                        ) : null}
                       </div>
                     </td>
                   </tr>

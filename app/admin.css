@@ -1,13 +1,14 @@
 /* The staff pages under /admin-access */
 @layer components {
   .admin-title {
-    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    font-size: clamp(2rem, 3vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    font-weight: 450;
+    text-wrap: balance;
   }
   .admin-panel { @apply bg-white; border-radius: 18px; }
-  .admin-heading { @apply text-xl font-semibold tracking-tight; }
+  .admin-heading { @apply text-2xl; line-height: 1.2; letter-spacing: -0.035em; font-weight: 450; }
 
   .chip {
     @apply inline-flex items-center rounded-md px-2.5 py-1 text-[13px] leading-4 font-semibold whitespace-nowrap;
