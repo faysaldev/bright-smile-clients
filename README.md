@@ -128,3 +128,15 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 ---
 
 **Bright Smile** — _Crafting confident smiles through technical innovation._
+
+## Cloudflare
+
+The site runs as the Worker `bright-smile-clients`, set up in `wrangler.jsonc` and `open-next.config.ts`. In the dashboard, under Settings, Build:
+
+| Setting | Value |
+|---|---|
+| Build command | `pnpm run build:cloudflare` |
+| Deploy command | `npx wrangler deploy` |
+| Build variable | `NEXT_PUBLIC_BASE_URL`, the address of the backend, ending in `/api/v1` |
+
+The backend address becomes part of the site while it is built, so build again after changing it. `pnpm run preview:cloudflare` runs the same thing on your computer.
