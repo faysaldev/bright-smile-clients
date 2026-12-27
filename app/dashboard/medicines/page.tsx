@@ -228,7 +228,7 @@ function CatalogList({ tab, onTab }: { tab: (typeof TABS)[number]; onTab: (tab: 
                 return (
                   <tr key={item._id} className={selected.has(item._id) ? "bg-foam" : undefined}>
                     <td>
-                      <label className="flex cursor-pointer items-start gap-3.5">
+                      <label className="flex min-h-11 cursor-pointer items-start gap-3.5">
                         <input
                           type="checkbox"
                           className="admin-check mt-0.5"

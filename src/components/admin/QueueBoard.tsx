@@ -229,7 +229,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                         <Link
                           href={`/dashboard/patients/${care.patientId}`}
                           aria-label={`Open the record of ${patientInfo.name}`}
-                          className="inline-flex min-h-6 items-center font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
+                          className="tap-name inline-flex min-h-6 items-center font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
                         >
                           {patientInfo.name}
                         </Link>

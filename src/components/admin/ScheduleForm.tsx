@@ -155,7 +155,7 @@ export default function ScheduleForm({
             key={day}
             className="flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-line py-3 not-first-of-type:border-t"
           >
-            <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <label className="flex min-h-11 min-w-32 items-center gap-3 font-semibold">
               <input
                 type="checkbox"
                 checked={isOn}

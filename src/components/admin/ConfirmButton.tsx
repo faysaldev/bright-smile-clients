@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { cn } from "@/src/lib/utils";
 
 /** Asks once more, in the same place, before doing something final. */
 export default function ConfirmButton({
@@ -29,7 +28,7 @@ export default function ConfirmButton({
         autoFocus={isAsking === false}
         disabled={disabled}
         onClick={() => setIsAsking(true)}
-        className={cn(className)}
+        className={className}
       >
         {label}
       </button>

@@ -51,7 +51,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
   return (
     <header>
       <div className="gutter absolute inset-x-0 top-0 z-10 hidden h-10 items-center gap-8 bg-foam text-[13px] lg:flex">
-        <a href={clinic.phoneHref} className="flex items-center gap-2 font-medium underline-offset-4 hover:underline">
+        <a href={clinic.phoneHref} className="flex h-full items-center gap-2 font-medium underline-offset-4 hover:underline">
           <Phone size={15} aria-hidden="true" /> {clinic.phone}
         </a>
         <p className="flex items-center gap-2"><Clock3 size={15} aria-hidden="true" /> {days}, {hours}</p>
@@ -59,7 +59,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
           href={clinic.whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto flex items-center gap-2 font-medium underline-offset-4 hover:underline"
+          className="ml-auto flex h-full items-center gap-2 font-medium underline-offset-4 hover:underline"
         >
           <MessageCircle size={16} aria-hidden="true" /> Chat on WhatsApp
         </a>

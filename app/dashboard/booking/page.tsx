@@ -139,7 +139,7 @@ export default function BookingsPage() {
                         <button
                           type="button"
                           onClick={() => setOpened(booking)}
-                          className="block max-w-full text-left font-semibold underline-offset-4 hover:underline"
+                          className="tap-name block max-w-full text-left font-semibold underline-offset-4 hover:underline"
                         >
                           {patientInfo.name}
                         </button>

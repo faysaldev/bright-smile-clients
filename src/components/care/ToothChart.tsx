@@ -26,7 +26,7 @@ export default function ToothChart({
         <MoveHorizontal size={18} aria-hidden="true" /> Scroll sideways to see all teeth
       </p>
       <div className="overflow-x-auto rounded-[18px]" role="group" aria-label="Teeth">
-        <div className="flex min-w-155 flex-col gap-2 bg-foam p-4.5">
+        <div className="flex min-w-184 flex-col @min-[620px]:min-w-0 gap-2 bg-foam p-4.5">
           <div aria-hidden="true" className="h-4.5 rounded-t-[10px] bg-seafoam" />
           <Row teeth={UPPER} chosen={value} onToggle={toggle} isUpper />
           <Row teeth={LOWER} chosen={value} onToggle={toggle} />

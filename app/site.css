@@ -174,7 +174,7 @@
     transition: background-color 0.3s, box-shadow 0.3s, translate 0.5s var(--ease-out-quint);
   }
   .nav-link {
-    @apply relative rounded-full px-3.5 py-2.5 text-[0.9375rem] font-medium underline-offset-4 hover:underline;
+    @apply relative flex min-h-11 items-center rounded-full px-3.5 py-2.5 text-[0.9375rem] font-medium underline-offset-4 hover:underline;
   }
   .nav-link[aria-current]::before {
     content: "";

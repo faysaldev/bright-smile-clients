@@ -247,6 +247,12 @@
     .story-still .story-intro { font-size:1rem; }
     .story-still .story-still-teeth { position:static; translate:none; width:80%; margin:3rem auto 0; max-width:25rem; }
   }
+  @media (40rem <= width < 64rem) and (height < 540px) {
+    .story-still { @apply grid grid-cols-[1.15fr_1fr] items-center gap-6; padding:5.5rem 5vw 2rem; }
+    .story-still .story-copy { align-items:flex-start; text-align:left; }
+    .story-still .story-headline { font-size:min(7.5vw,17svh); }
+    .story-still .story-still-teeth { width:100%; margin:0; }
+  }
   @media (width < 720px) {
     .story-title span { gap:.75rem; }
     .story-title span::after { width:2rem; }

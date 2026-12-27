@@ -270,7 +270,7 @@ function Result({
   const at = word ? name.toLowerCase().indexOf(word) : -1;
   const details = (
     <>
-      <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-[14px]", allergy ? "bg-rose text-wine" : "bg-foam text-accent")}>
+      <span className={cn("flex size-12 shrink-0 max-sm:hidden items-center justify-center rounded-[14px]", allergy ? "bg-rose text-wine" : "bg-foam text-accent")}>
         <CareIcon name={getFormIcon(form)} size={24} />
       </span>
       <span className="min-w-0 flex-1 text-sm text-mute">
@@ -302,7 +302,7 @@ function Result({
   return (
     <li className="flex items-center gap-1 border-t sm:gap-2">
       {onPick ? (
-        <button type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-xl px-1 py-3.5 text-left">
+        <button type="button" onClick={onPick} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl py-3.5 text-left sm:gap-3.5 sm:px-1">
           {details}
           {isChosen ? (
             <span className="chip rounded-full bg-seafoam px-3.5 py-2">Added</span>

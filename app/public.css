@@ -171,3 +171,6 @@
 @keyframes booking-value {
   from { opacity:0; transform:translateY(9px); }
 }
+
+/* Nothing you jump to hides behind the fixed bar */
+:root:has(.main-nav) { scroll-padding-top: 7rem; }

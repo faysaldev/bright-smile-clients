@@ -134,7 +134,10 @@
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] leading-4 font-medium whitespace-nowrap;
   }
   .chip[data-tone]:not([data-tone=plain])::before { content:""; @apply size-1.5 shrink-0 rounded-full bg-current; }
-  .text-button { @apply inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-semibold text-accent; }
+  .text-button { @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-accent; }
+  /* Taps just above and below the text count too */
+  .tap-name { @apply relative; }
+  .tap-name::after { content:""; @apply absolute inset-x-0 -inset-y-2.5 min-w-11; }
   .text-button:hover { text-decoration: underline; text-underline-offset: 4px; }
   .staff-filters {
     @apply mb-5 flex flex-wrap items-center justify-between gap-3;
@@ -167,6 +170,10 @@
     .staff-rail { gap:.875rem; padding-block:.875rem; }
     .staff-links { gap:.8rem; }
     .menu-item { min-height:2.42rem; }
+  }
+  /* Every link still fits on a small tablet held sideways */
+  @media (height < 800px) and (width >= 64rem) {
+    .menu-item { min-height:2.2rem; }
   }
   /* A table that becomes a list of cards on narrow screens */
   .admin-table { @apply w-full text-left text-[15px]; border-collapse:collapse;
@@ -204,11 +211,11 @@
   @media (width < 80rem) {
     .queue-table tr {
       display: grid;
-      grid-template: "number patient status" "number actions actions" / 1.75rem minmax(0,1fr) auto;
+      grid-template: "number patient status" "number actions actions" / minmax(1.75rem,auto) minmax(0,1fr) auto;
       column-gap:.6rem;
       align-items: start;
     }
-    .queue-table td:nth-child(1) { grid-area: number; }
+    .queue-table td:nth-child(1) { grid-area: number; white-space:nowrap; overflow-wrap:normal; }
     .queue-table td:nth-child(2) { grid-area: patient; }
     .queue-table td:nth-child(3) { display: none; }
     .queue-table td:nth-child(4) { grid-area: status; }

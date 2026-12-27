@@ -285,7 +285,7 @@ function TreatmentText({ treatment }: { treatment: PublicService }) {
       <h3 className="display">{title}</h3>
       <p className="story-summary max-w-110 sm:text-lg">{getSummary(description)}</p>
       <p className="lead font-semibold">
-        {priceRange} <span className="ml-2 inline-block font-normal text-mist">{duration}</span>
+        <span className="mr-2 inline-block">{priceRange}</span> <span className="inline-block font-normal text-mist">{duration}</span>
       </p>
       <div className="flex flex-wrap gap-3">
         <BookLink serviceId={_id} className="site-button bg-seafoam text-foreground">
@@ -318,15 +318,15 @@ function StillStory({ treatments, stories }: Props) {
           <h2 className="headline">Explore our treatments</h2>
           <ul className="mt-12 space-y-16">
             {treatments.map((treatment) => (
-              <li key={treatment._id} className="grid items-center gap-10 lg:grid-cols-2">
+              <li key={treatment._id} className="grid items-center gap-10 sm:grid-cols-2">
                 <div className="flex flex-col items-start gap-5">
                   <TreatmentText treatment={treatment} />
                 </div>
                 <Image
                   src={getTeethImage(getTreatmentView(treatment))}
                   alt=""
-                  sizes="(min-width: 1024px) 45vw, 90vw"
-                  className="max-h-100 w-full object-contain"
+                  sizes="(min-width: 640px) 45vw, 90vw"
+                  className="max-h-[min(25rem,75svh)] w-full object-contain"
                 />
               </li>
             ))}

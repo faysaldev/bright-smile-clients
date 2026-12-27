@@ -16,7 +16,7 @@ const smallLinks = [
   { label: "Terms of service", href: "/terms" },
   { label: "Staff login", href: "/dashboard/login" },
 ];
-const linkClass = "inline-block py-1 underline-offset-4 hover:underline";
+const linkClass = "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline lg:pointer-fine:min-h-8";
 
 export default function Footer({
   clinic,
@@ -34,7 +34,7 @@ export default function Footer({
             <p className="text-lg">Pick a time online and follow the queue from your phone.</p>
             <address className="flex max-w-full flex-col items-start not-italic">
               <a href={clinic.phoneHref} className={`${linkClass} text-2xl tracking-tight`}>{clinic.phone}</a>
-              <a href={`mailto:${clinic.contactEmail}`} className={`${linkClass} max-w-full break-words underline`}>
+              <a href={`mailto:${clinic.contactEmail}`} className={`${linkClass} max-w-full wrap-anywhere underline`}>
                 {clinic.contactEmail}
               </a>
             </address>
@@ -45,7 +45,7 @@ export default function Footer({
           </div>
           <nav aria-label="Footer" className="max-lg:px-3 lg:pt-8">
             <p className="mb-3 text-mist">Quick links</p>
-            <ul className="space-y-1 max-lg:columns-2">
+            <ul className="max-lg:columns-2 lg:pointer-fine:space-y-1">
               {links.map(({ label, href }) => (
                 <li key={href}>
                   <Link href={href} className={linkClass}>{label}</Link>
@@ -70,7 +70,7 @@ export default function Footer({
           </div>
         </div>
         <div className="mt-10 flex flex-wrap justify-between gap-x-8 gap-y-3 text-sm text-mist max-lg:px-3">
-          <p className="py-1">© {new Date().getFullYear()} {clinic.clinicName}</p>
+          <p className="flex min-h-11 items-center lg:pointer-fine:min-h-8">© {new Date().getFullYear()} {clinic.clinicName}</p>
           <ul className="flex flex-wrap gap-x-5">
             {smallLinks.map(({ label, href }) => (
               <li key={href}>
