@@ -1,5 +1,6 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
 import type { MedicalTest, Medicine } from "@/src/lib/careTypes";
+import type { Page } from "@/src/lib/page";
 import type { ListType } from "@/src/lib/importList";
 
 const PATHS: Record<ListType, string> = {
@@ -11,6 +12,21 @@ const TAGS = { medicines: "Medicine", tests: "MedicalTest" } as const;
 // The lists are long and change rarely. They stay ready for a whole day, and
 // the server only sends one again after something in it has changed.
 const KEEP_LISTS = 24 * 60 * 60;
+
+export interface ListFilter {
+  search?: string;
+  /** A category of the medicines, or a group of the tests */
+  group?: string;
+  /** Only what doctors added themselves */
+  byDoctors?: boolean;
+}
+
+export interface ListPage extends Page<Medicine | MedicalTest> {
+  /** Every group there is, for the filter */
+  groups: string[];
+  /** How many there are without a filter */
+  listTotal: number;
+}
 
 export interface ImportResult {
   added: number;
@@ -33,6 +49,18 @@ const catalogApi = baseApi.injectEndpoints({
       transformResponse: getData<MedicalTest[]>,
       providesTags: ["MedicalTest"],
       keepUnusedDataFor: KEEP_LISTS,
+    }),
+    /** One page of either list, for the admin. */
+    getListPage: builder.query<ListPage, { type: ListType; page: number } & ListFilter>({
+      query: ({ type, ...params }) => ({ url: PATHS[type], params }),
+      transformResponse: getData<ListPage>,
+      providesTags: (_result, _error, { type }) => [TAGS[type]],
+    }),
+    /** Everything the filter finds, on all its pages. */
+    getListIds: builder.query<string[], { type: ListType } & ListFilter>({
+      query: ({ type, ...params }) => ({ url: `${PATHS[type]}/ids`, params }),
+      transformResponse: getData<string[]>,
+      keepUnusedDataFor: 0,
     }),
     /** For each generic name a patient should not get, the allergy behind it. */
     getAllergyWarnings: builder.query<Record<string, string>, string>({
@@ -97,6 +125,8 @@ const catalogApi = baseApi.injectEndpoints({
 export const {
   useGetMedicinesQuery,
   useGetMedicalTestsQuery,
+  useGetListPageQuery,
+  useLazyGetListIdsQuery,
   useGetAllergyWarningsQuery,
   useGetSavedMedicinesQuery,
   useSetMedicineSavedMutation,

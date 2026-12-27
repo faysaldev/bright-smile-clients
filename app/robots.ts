@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin-access/"],
+        disallow: ["/dashboard/"],
       },
     ],
     sitemap: "https://bright-smile-fm.vercel.app/sitemap.xml",

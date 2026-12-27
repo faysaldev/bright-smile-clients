@@ -12,7 +12,7 @@ Bright Smile is a high-performance, aesthetically premium web application design
 ## 🌐 Live Demo & Credentials
 
 **Live URL:** [https://bright-smile-fm.vercel.app/](https://bright-smile-fm.vercel.app/)  
-**Admin Dashboard:** [https://bright-smile-fm.vercel.app/admin-access](https://bright-smile-fm.vercel.app/admin-access)
+**Admin Dashboard:** [https://bright-smile-fm.vercel.app/dashboard](https://bright-smile-fm.vercel.app/dashboard)
 
 **Admin Credentials:**
 
@@ -117,7 +117,7 @@ The project follows a **Domain-Driven Design** pattern within the Next.js `app` 
 - `src/components`: Atomic UI components and feature-specific blocks.
 - `src/redux`: Centralized store with slices for Auth, Booking, and API (RTK Query).
 - `src/hooks`: Custom hooks for GSAP animations and utility logic.
-- `app/admin-access`: Protected routes for clinic management.
+- `app/dashboard`: Protected routes for clinic management.
 
 ---
 

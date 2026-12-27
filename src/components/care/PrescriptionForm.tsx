@@ -199,7 +199,7 @@ export default function PrescriptionForm({
     <>
       <PageHeader title={title} subtitle={subtitle}>
         <AllergyChip {...patient} />
-        <Link href={`/admin-access/patients/${patient._id}`} className="site-button site-button-sm bg-white">
+        <Link href={`/dashboard/patients/${patient._id}`} className="site-button site-button-sm bg-white">
           Patient record
         </Link>
       </PageHeader>

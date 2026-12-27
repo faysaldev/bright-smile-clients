@@ -53,6 +53,35 @@
     & .rail-control { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10; }
     & .rail-control:focus-visible, & a:focus-visible { outline-color:var(--color-seafoam); box-shadow:none; outline-offset:-2px; }
   }
+  .rail-top { @apply flex items-center justify-between gap-2 pl-3; }
+  .staff-brand {
+    @apply flex min-h-11 items-center;
+    & img { @apply h-auto w-38; }
+  }
+  .rail-count { @apply rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-foreground; }
+  .rail-person { @apply flex items-center gap-2.5 border-t border-white/15 pt-4 pl-2; }
+  aside.staff-rail { transition:width var(--staff-speed); }
+  /* Only icons. The names stay for screen readers, and show next to the icon
+     under the mouse. */
+  .staff-rail[data-small] {
+    @apply w-18 gap-3 py-4;
+    & .rail-top { @apply flex-col gap-0.5 p-0; }
+    & .staff-brand { @apply w-11 justify-center; }
+    & .staff-brand img { @apply h-9 w-9.5 object-cover object-left; }
+    & .rail-text { @apply sr-only; }
+    & .staff-links { @apply gap-2; }
+    & .staff-links > div > p { @apply hidden; }
+    & .staff-links > div + div { @apply border-t border-white/15 pt-2; }
+    & .menu-item { @apply relative justify-center px-0; }
+    & .menu-item:hover > svg { translate:none; }
+    & .rail-count { @apply absolute top-0.5 right-0 min-w-4.5 px-1 py-0 text-center text-[11px] leading-4.5; }
+    & .rail-person { @apply flex-col gap-1 px-0 pt-3; }
+  }
+  .rail-tip {
+    @apply pointer-events-none fixed left-20 z-50 max-w-60 rounded-xl bg-foreground px-3 py-2 text-sm font-medium text-white shadow-lg;
+    translate:0 -50%;
+    animation:staff-fade .15s;
+  }
   dialog.staff-rail {
     @apply fixed inset-y-0 left-0 m-0 max-w-[92vw] min-w-[min(18rem,92vw)] rounded-r-3xl;
     &[open] { display:flex; animation:rail-in var(--staff-speed); }
@@ -114,6 +143,20 @@
     & button[aria-pressed=false]:hover { @apply bg-foam; }
     & button[aria-pressed=true]:hover { @apply bg-foreground; }
   }
+  .pager {
+    @apply mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3;
+    & li { @apply contents; }
+  }
+  .pager-numbers { @apply hidden items-center gap-1 sm:flex; }
+  .pager-short { @apply px-2 text-[15px] font-medium whitespace-nowrap tabular-nums sm:hidden; }
+  .pager-button {
+    @apply inline-grid h-11 min-w-11 place-items-center rounded-full px-3 text-[15px] font-medium tabular-nums transition-colors duration-200;
+    &:hover { @apply bg-foam; }
+    &[aria-current] { @apply cursor-default bg-foreground text-white; }
+    &[aria-disabled="true"] { @apply cursor-not-allowed bg-transparent opacity-35; }
+  }
+  /* The last page stays readable while the next one loads */
+  .staff-content [aria-busy="true"] { opacity:.55; transition:opacity .2s .15s; }
   @media (width < 40rem) {
     .staff-content { padding:1.5rem 1rem; }
     .staff-header > div:nth-child(2) { width:100%; }

@@ -1,8 +1,5 @@
 import type { Article } from "@/src/lib/adminTypes";
 
-/** Asks for the same list everywhere, so it is only loaded once. */
-export const ALL_ARTICLES = { includeHidden: true, limit: 100 };
-
 export const TOPICS = [
   "Oral Health",
   "Orthodontics",

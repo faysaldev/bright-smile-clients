@@ -1,15 +1,20 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { Article, ArticleInput } from "@/src/lib/adminTypes";
 
 const blogApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAllPosts: builder.query<{ posts: Article[] }, { includeHidden?: boolean; limit?: number }>({
-      query: (params) => ({
-        url: "/blog",
-        method: "GET",
-        params,
-      }),
-      transformResponse: (response: { data: { posts: Article[] } }) => response.data,
+    getArticles: builder.query<
+      Page<Article>,
+      { page: number; status?: "Draft" | "Published"; search?: string }
+    >({
+      query: (params) => ({ url: "/blog/manage/page", params }),
+      transformResponse: getPage<Page<Article>>,
+      providesTags: ["Blog"],
+    }),
+    getArticle: builder.query<Article, string>({
+      query: (id) => `/blog/manage/${id}`,
+      transformResponse: getPage<Article>,
       providesTags: ["Blog"],
     }),
     getPostBySlug: builder.query<Article, string>({
@@ -50,7 +55,8 @@ const blogApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetAllPostsQuery,
+  useGetArticlesQuery,
+  useGetArticleQuery,
   useGetPostBySlugQuery,
   useCreatePostMutation,
   useUpdatePostMutation,

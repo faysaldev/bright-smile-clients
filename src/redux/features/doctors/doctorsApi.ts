@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { DoctorInput } from "@/src/lib/adminTypes";
 import type { PublicDoctor } from "@/src/lib/publicData";
 import type { DoctorSchedule } from "@/src/lib/doctorSchedule";
@@ -11,6 +12,11 @@ const doctorsApi = baseApi.injectEndpoints({
         method: "GET",
       }),
       transformResponse: (response: { data: PublicDoctor[] }) => response.data,
+      providesTags: ["Doctor"],
+    }),
+    getDoctorPage: builder.query<Page<PublicDoctor>, number>({
+      query: (page) => ({ url: "/doctors", params: { page } }),
+      transformResponse: getPage<Page<PublicDoctor>>,
       providesTags: ["Doctor"],
     }),
     getDoctorById: builder.query<PublicDoctor, string>({
@@ -63,6 +69,7 @@ const doctorsApi = baseApi.injectEndpoints({
 
 export const {
   useGetAllDoctorsQuery,
+  useGetDoctorPageQuery,
   useGetDoctorByIdQuery,
   useCreateDoctorMutation,
   useUpdateDoctorMutation,

@@ -113,11 +113,11 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                       <AllergyChip {...current.care} />
                       <div className="flex flex-wrap gap-2">
                         {current.care.prescriptionId ? (
-                          <Link href={`/admin-access/prescriptions/${current.care.prescriptionId}`} className="site-button bg-foreground text-white">Open prescription</Link>
+                          <Link href={`/dashboard/prescriptions/${current.care.prescriptionId}`} className="site-button bg-foreground text-white">Open prescription</Link>
                         ) : (
-                          isDoctor && <Link href={`/admin-access/prescriptions/new/${current._id}`} className="site-button bg-foreground text-white">Write prescription</Link>
+                          isDoctor && <Link href={`/dashboard/prescriptions/new/${current._id}`} className="site-button bg-foreground text-white">Write prescription</Link>
                         )}
-                        <Link href={`/admin-access/patients/${current.care.patientId}`} className="site-button bg-white">Patient record</Link>
+                        <Link href={`/dashboard/patients/${current.care.patientId}`} className="site-button bg-white">Patient record</Link>
                       </div>
                     </div>
                   )}
@@ -227,7 +227,7 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                     <td className="min-w-0">
                       {care ? (
                         <Link
-                          href={`/admin-access/patients/${care.patientId}`}
+                          href={`/dashboard/patients/${care.patientId}`}
                           aria-label={`Open the record of ${patientInfo.name}`}
                           className="inline-flex min-h-6 items-center font-semibold underline decoration-line-strong underline-offset-4 hover:decoration-current"
                         >
@@ -272,11 +272,11 @@ export default function QueueBoard({ doctorId }: { doctorId: string }) {
                           Copy link
                         </button>
                         {care?.prescriptionId ? (
-                          <Link href={`/admin-access/prescriptions/${care.prescriptionId}`} aria-label={`Open the prescription of ${patientInfo.name}`} className="text-button">
+                          <Link href={`/dashboard/prescriptions/${care.prescriptionId}`} aria-label={`Open the prescription of ${patientInfo.name}`} className="text-button">
                             Prescription
                           </Link>
                         ) : isDoctor && ["in_progress", "done"].includes(queueStatus) ? (
-                          <Link href={`/admin-access/prescriptions/new/${_id}`} aria-label={`Write a prescription for ${patientInfo.name}`} className="text-button">
+                          <Link href={`/dashboard/prescriptions/new/${_id}`} aria-label={`Write a prescription for ${patientInfo.name}`} className="text-button">
                             Write prescription
                           </Link>
                         ) : null}

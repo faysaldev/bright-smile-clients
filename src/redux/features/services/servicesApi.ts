@@ -1,15 +1,17 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { Treatment, TreatmentInput } from "@/src/lib/adminTypes";
 
 const servicesApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAllServices: builder.query<Treatment[], { includeHidden?: boolean } | void>({
-      query: (params) => ({
-        url: "/services",
-        method: "GET",
-        params: params || undefined,
-      }),
+    getAllServices: builder.query<Treatment[], void>({
+      query: () => "/services",
       transformResponse: (response: { data: Treatment[] }) => response.data,
+      providesTags: ["Service"],
+    }),
+    getTreatments: builder.query<Page<Treatment>, number>({
+      query: (page) => ({ url: "/services", params: { includeHidden: true, page } }),
+      transformResponse: getPage<Page<Treatment>>,
       providesTags: ["Service"],
     }),
     getServiceBySlug: builder.query<Treatment, string>({
@@ -51,6 +53,7 @@ const servicesApi = baseApi.injectEndpoints({
 
 export const {
   useGetAllServicesQuery,
+  useGetTreatmentsQuery,
   useGetServiceBySlugQuery,
   useCreateServiceMutation,
   useUpdateServiceMutation,

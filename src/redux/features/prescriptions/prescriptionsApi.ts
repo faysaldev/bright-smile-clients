@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { Page } from "@/src/lib/page";
 import type {
   Dose,
   DoseSet,
@@ -78,6 +79,11 @@ const prescriptionsApi = baseApi.injectEndpoints({
       transformResponse: getData<DoseSet[]>,
       providesTags: ["DoseSet"],
     }),
+    getDoseSetPage: builder.query<Page<DoseSet>, number>({
+      query: (page) => ({ url: "/dose-sets", params: { page } }),
+      transformResponse: getData<Page<DoseSet>>,
+      providesTags: ["DoseSet"],
+    }),
     saveDoseSet: builder.mutation<unknown, { id?: string; name: string; medicines: Dose[] }>({
       query: ({ id, ...body }) => ({
         url: id ? `/dose-sets/${id}` : "/dose-sets",
@@ -103,6 +109,7 @@ export const {
   useEmailPrescriptionMutation,
   useUnlockPrescriptionMutation,
   useGetDoseSetsQuery,
+  useGetDoseSetPageQuery,
   useSaveDoseSetMutation,
   useDeleteDoseSetMutation,
 } = prescriptionsApi;

@@ -1,15 +1,12 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { Story, StoryInput } from "@/src/lib/adminTypes";
 
 const testimonialsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getTestimonials: builder.query<Story[], { includeHidden?: boolean } | void>({
-      query: (params) => ({
-        url: "/testimonials",
-        method: "GET",
-        params: params || undefined,
-      }),
-      transformResponse: (response: { data: Story[] }) => response.data,
+    getStories: builder.query<Page<Story>, number>({
+      query: (page) => ({ url: "/testimonials", params: { includeHidden: true, page } }),
+      transformResponse: getPage<Page<Story>>,
       providesTags: ["Testimonial"],
     }),
     addTestimonial: builder.mutation<unknown, StoryInput>({
@@ -42,7 +39,7 @@ const testimonialsApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetTestimonialsQuery,
+  useGetStoriesQuery,
   useAddTestimonialMutation,
   useUpdateTestimonialMutation,
   useDeleteTestimonialMutation,

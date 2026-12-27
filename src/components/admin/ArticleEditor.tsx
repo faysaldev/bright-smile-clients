@@ -109,7 +109,7 @@ export default function ArticleEditor({ article }: { article?: Article }) {
             ? "The changes are saved"
             : "The article is published",
       );
-      router.push("/admin-access/blog");
+      router.push("/dashboard/blog");
     } catch (failure) {
       setError(getErrorMessage(failure, "The article was not saved. Please try again."));
     }
@@ -120,7 +120,7 @@ export default function ArticleEditor({ article }: { article?: Article }) {
     try {
       await deleteArticle(article._id).unwrap();
       toast.success("The article is deleted");
-      router.push("/admin-access/blog");
+      router.push("/dashboard/blog");
     } catch (failure) {
       setError(getErrorMessage(failure, "The article was not deleted. Please try again."));
     }

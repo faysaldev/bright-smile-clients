@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 
 export interface StaffMember {
   _id: string;
@@ -19,9 +20,9 @@ export interface NewStaff {
 
 const staffApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getAllStaff: builder.query<StaffMember[], void>({
-      query: () => "/staff",
-      transformResponse: (response: { data: StaffMember[] }) => response.data,
+    getStaff: builder.query<Page<StaffMember>, number>({
+      query: (page) => ({ url: "/staff", params: { page } }),
+      transformResponse: getPage<Page<StaffMember>>,
       providesTags: ["Staff"],
     }),
     createStaff: builder.mutation<unknown, NewStaff>({
@@ -39,7 +40,7 @@ const staffApi = baseApi.injectEndpoints({
 });
 
 export const {
-  useGetAllStaffQuery,
+  useGetStaffQuery,
   useCreateStaffMutation,
   useUpdateStaffMutation,
 } = staffApi;

@@ -14,7 +14,7 @@ const links = [
 const smallLinks = [
   { label: "Privacy policy", href: "/privacy" },
   { label: "Terms of service", href: "/terms" },
-  { label: "Staff login", href: "/admin-access/login" },
+  { label: "Staff login", href: "/dashboard/login" },
 ];
 const linkClass = "inline-block py-1 underline-offset-4 hover:underline";
 

@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { Booking, BookingStatus, NewBooking } from "@/src/lib/adminTypes";
 
 const appointmentsApi = baseApi.injectEndpoints({
@@ -21,13 +22,16 @@ const appointmentsApi = baseApi.injectEndpoints({
       transformResponse: (response: { data: { serial: number; trackingToken: string } }) => response.data,
       invalidatesTags: ["Appointment", "Queue", "Dashboard"],
     }),
-    getAllAppointments: builder.query<Booking[], { status?: BookingStatus }>({
+    getBookings: builder.query<
+      Page<Booking> & { pending: number },
+      { page: number; status?: BookingStatus; search?: string }
+    >({
       query: (params) => ({
         url: "/appointments",
         method: "GET",
         params,
       }),
-      transformResponse: (response: { data: Booking[] }) => response.data,
+      transformResponse: getPage<Page<Booking> & { pending: number }>,
       providesTags: ["Appointment"],
     }),
     updateAppointmentStatus: builder.mutation<unknown, { id: string; status: BookingStatus }>({
@@ -53,7 +57,7 @@ const appointmentsApi = baseApi.injectEndpoints({
 export const {
   useCheckAvailabilityQuery,
   useCreateAppointmentMutation,
-  useGetAllAppointmentsQuery,
+  useGetBookingsQuery,
   useUpdateAppointmentStatusMutation,
   useDeleteAppointmentMutation,
 } = appointmentsApi;

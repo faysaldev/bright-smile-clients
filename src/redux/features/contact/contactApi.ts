@@ -1,4 +1,5 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import { getPage, type Page } from "@/src/lib/page";
 import type { Message } from "@/src/lib/adminTypes";
 
 const contactApi = baseApi.injectEndpoints({
@@ -12,12 +13,17 @@ const contactApi = baseApi.injectEndpoints({
       transformResponse: (response: any) => response.data,
       invalidatesTags: ["Contact"],
     }),
-    viewInquiries: builder.query<Message[], void>({
-      query: () => ({
-        url: "/contact",
-        method: "GET",
-      }),
-      transformResponse: (response: { data: Message[] }) => response.data,
+    getMessages: builder.query<
+      Page<Message> & { unread: number },
+      { page: number; status?: "open" }
+    >({
+      query: (params) => ({ url: "/contact", params }),
+      transformResponse: getPage<Page<Message> & { unread: number }>,
+      providesTags: ["Contact"],
+    }),
+    getMessage: builder.query<Message, string>({
+      query: (id) => `/contact/${id}`,
+      transformResponse: getPage<Message>,
       providesTags: ["Contact"],
     }),
     updateInquiryStatus: builder.mutation<unknown, { id: string; status: Message["status"] }>({
@@ -47,7 +53,8 @@ const contactApi = baseApi.injectEndpoints({
 
 export const {
   useSubmitContactFormMutation,
-  useViewInquiriesQuery,
+  useGetMessagesQuery,
+  useGetMessageQuery,
   useUpdateInquiryStatusMutation,
   useReplyToInquiryMutation,
   useDeleteInquiryMutation,

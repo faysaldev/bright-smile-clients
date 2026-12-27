@@ -1,13 +1,14 @@
 import { baseApi } from "@/src/redux/baseApi/baseApi";
+import type { Page } from "@/src/lib/page";
 import type { Health, Patient, PatientRecord, PatientRow } from "@/src/lib/careTypes";
 
 const getData = <T,>(response: { data: T }) => response.data;
 
 const patientsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getPatients: builder.query<{ patients: PatientRow[]; hasMore: boolean }, string>({
-      query: (search) => ({ url: "/patients", params: search ? { search } : undefined }),
-      transformResponse: getData<{ patients: PatientRow[]; hasMore: boolean }>,
+    getPatients: builder.query<Page<PatientRow>, { page: number; search?: string }>({
+      query: (params) => ({ url: "/patients", params }),
+      transformResponse: getData<Page<PatientRow>>,
       providesTags: ["Patient"],
     }),
     getPatient: builder.query<PatientRecord, string>({
