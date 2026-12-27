@@ -135,8 +135,10 @@ The site runs as the Worker `bright-smile-clients`, set up in `wrangler.jsonc` a
 
 | Setting | Value |
 |---|---|
-| Build command | `pnpm run build:cloudflare` |
+| Build command | `pnpm run build` |
 | Deploy command | `npx wrangler deploy` |
 | Build variable | `NEXT_PUBLIC_BASE_URL`, the address of the backend, ending in `/api/v1` |
+
+On Cloudflare, which sets `WORKERS_CI`, `pnpm run build` makes the Worker. Everywhere else it is a normal Next.js build.
 
 The backend address becomes part of the site while it is built, so build again after changing it. `pnpm run preview:cloudflare` runs the same thing on your computer.
