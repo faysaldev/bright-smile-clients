@@ -38,8 +38,8 @@ export default function TreatmentsPage() {
             const { _id, slug, title, priceRange, duration, status } = treatment;
             const isHidden = status === "inactive";
             return (
-              <li key={_id} className="admin-panel flex gap-5 p-4">
-                <div className="flex w-28 shrink-0 items-center rounded-xl bg-accent p-2 sm:w-38">
+              <li key={_id} className="admin-panel flex gap-4 p-4 sm:gap-5">
+                <div className="flex w-26 shrink-0 items-center rounded-xl bg-accent p-2 sm:w-38">
                   <Image src={getTeethImage(`${slug} ${title}`)} alt="" sizes="150px" className="h-auto w-full" />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">

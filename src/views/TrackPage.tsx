@@ -181,7 +181,7 @@ export default function TrackPage({
           {facts.map(([label, value]) => (
             <div key={label}>
               <dt className="text-mute">{label}</dt>
-              <dd className="mt-1 text-[1.75rem] leading-tight font-semibold tabular-nums sm:text-[2rem]">
+              <dd className="mt-1 text-[1.75rem] leading-tight font-medium tabular-nums sm:text-[2rem]">
                 {value}
               </dd>
             </div>

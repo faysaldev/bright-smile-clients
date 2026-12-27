@@ -1,4 +1,4 @@
-import { getServices, getTestimonials } from "@/src/lib/publicData";
+import { getDoctors, getPosts, getServices, getTestimonials } from "@/src/lib/publicData";
 import { sortTreatments } from "@/src/lib/treatments";
 import { buildPageMetadata } from "@/src/lib/metadata";
 import HomePage from "@/src/views/HomePage";
@@ -13,14 +13,18 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function Page() {
-  const [services, testimonials] = await Promise.all([
+  const [services, testimonials, doctors, posts] = await Promise.all([
     getServices(),
     getTestimonials(),
+    getDoctors(),
+    getPosts(),
   ]);
   return (
     <HomePage
       treatments={sortTreatments(services).slice(0, 5)}
       testimonials={testimonials}
+      doctors={doctors}
+      posts={posts.slice(0, 2)}
     />
   );
 }

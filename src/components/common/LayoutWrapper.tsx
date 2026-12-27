@@ -29,7 +29,7 @@ export default function LayoutWrapper({
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar clinic={clinic} />
       <main id="content" className="flex-1">{children}</main>
       <Footer clinic={clinic} />
     </div>

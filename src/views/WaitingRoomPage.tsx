@@ -36,7 +36,7 @@ export default function WaitingRoomPage() {
 
   return (
     <div className="flex min-h-svh flex-col gap-[clamp(1rem,1.7vw,2rem)] bg-foreground p-[clamp(1rem,2.4vw,3rem)]">
-      <header className="flex items-center justify-between gap-4 text-[clamp(1.75rem,3.1vw,3.75rem)] leading-tight font-semibold tracking-[-0.035em] text-white">
+      <header className="flex items-center justify-between gap-4 text-[clamp(1.75rem,3.1vw,3.75rem)] leading-tight font-medium tracking-[-0.035em] text-white">
         <h1>Now serving</h1>
         <p className="tabular-nums">{time}</p>
       </header>
@@ -58,7 +58,7 @@ export default function WaitingRoomPage() {
               )}
             >
               <div>
-                <h2 className="text-[clamp(1.5rem,2.3vw,2.75rem)] leading-tight font-semibold tracking-[-0.03em]">
+                <h2 className="text-[clamp(1.5rem,2.3vw,2.75rem)] leading-tight font-medium tracking-[-0.03em]">
                   {doctor.doctorName}
                 </h2>
                 {doctor.delayMinutes > 0 && (
@@ -75,7 +75,7 @@ export default function WaitingRoomPage() {
                   {doctor.nowServing}
                 </p>
               ) : (
-                <p className="text-center text-[clamp(2rem,3.4vw,4rem)] leading-tight font-semibold tracking-[-0.03em]">
+                <p className="text-center text-[clamp(2rem,3.4vw,4rem)] leading-tight font-medium tracking-[-0.03em]">
                   Starting soon
                 </p>
               )}

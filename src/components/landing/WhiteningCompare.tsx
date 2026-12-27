@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Eyebrow } from "@/src/components/site/icons";
 import after from "@/src/assets/results/teeth-after.png";
 import before from "@/src/assets/results/teeth-before.png";
 import { useInView } from "@/src/hooks/useInView";
@@ -24,7 +25,12 @@ export default function WhiteningCompare() {
   }, [isInView, isTouched]);
 
   return (
-    <section className="gutter pb-16 lg:pb-22">
+    <section className="section">
+      <Eyebrow className="justify-center">Teeth whitening</Eyebrow>
+      <h2 className="headline text-center">Drag to see the change</h2>
+      <p className="mt-4 mb-12 text-center text-mute">
+        Before is on the left, after on the right. Your result depends on your own teeth.
+      </p>
       <div
         ref={frameRef}
         className="compare panel group relative aspect-4/5 sm:aspect-[2.2/1] overflow-hidden select-none"
@@ -59,12 +65,6 @@ export default function WhiteningCompare() {
           }}
           className="compare-input absolute inset-0 size-full cursor-ew-resize opacity-0"
         />
-      </div>
-      <div className="mt-5 flex flex-wrap justify-between gap-x-10 gap-y-3">
-        <h2 className="subhead">Before and after whitening</h2>
-        <p className="text-mute">
-          Drag across the photo. Your result depends on your own teeth.
-        </p>
       </div>
     </section>
   );

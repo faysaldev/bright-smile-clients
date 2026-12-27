@@ -50,7 +50,7 @@ export default function AboutPage({ doctors }: { doctors: PublicDoctor[] }) {
         <div className="mt-10">
           {PROMISES.map(({ title, text }) => (
             <div key={title} className="two-columns gap-y-3! border-t border-line py-8">
-              <h3 className="text-3xl leading-tight font-semibold tracking-tight">{title}</h3>
+              <h3 className="text-3xl leading-tight font-medium tracking-tight">{title}</h3>
               <p className="lead text-mute">{text}</p>
             </div>
           ))}

@@ -19,32 +19,32 @@
   .display {
     font-size: clamp(2.5rem, 5.4vw, 5rem);
     line-height: 1;
-    letter-spacing: -0.035em;
-    font-weight: 600;
+    letter-spacing: -0.045em;
+    font-weight: 450;
   }
   .display-lg {
     font-size: clamp(2.625rem, 7.4vw, 7rem);
     line-height: 1;
-    letter-spacing: -0.035em;
-    font-weight: 600;
+    letter-spacing: -0.045em;
+    font-weight: 450;
   }
   .headline {
     font-size: clamp(2rem, 3.6vw, 3.25rem);
     line-height: 1.05;
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-weight: 450;
   }
   .headline-sm {
     font-size: clamp(1.75rem, 3vw, 2.75rem);
     line-height: 1.08;
-    letter-spacing: -0.03em;
-    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-weight: 450;
   }
   .subhead {
     font-size: 1.5rem;
     line-height: 1.2;
     letter-spacing: -0.015em;
-    font-weight: 600;
+    font-weight: 500;
   }
   .lead {
     font-size: 1.25rem;
@@ -54,15 +54,15 @@
   .gutter, .section, .page-top { padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
   .section { @apply py-16 lg:py-22; }
   /* The first section of a page starts behind the menu bar */
-  .page-top { @apply pt-32 pb-16 lg:pt-37 lg:pb-22; }
+  .page-top { @apply pt-28 pb-16 lg:pt-44 lg:pb-22; }
   .two-columns { @apply grid gap-x-18 gap-y-8 lg:grid-cols-2; }
-  .panel { border-radius: 1.75rem; }
+  .panel { border-radius: 1.25rem; }
 
   .site-button {
-    @apply inline-flex min-h-12 shrink-0 items-center justify-center rounded-[10px] px-6 text-center text-base font-semibold;
+    @apply inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full px-4.5 sm:px-6 text-center text-base font-medium;
     transition: scale 0.5s var(--ease-out-quint), opacity 0.3s;
   }
-  .site-button-sm { @apply min-h-11 rounded-lg px-4 text-sm; }
+  .site-button-sm { @apply min-h-11 px-5 text-sm; }
   .site-button:hover { opacity: 0.88; }
   .site-button:active { scale: 0.98; }
   .site-button:disabled { cursor: not-allowed; opacity: 0.45; scale: 1; }
@@ -135,12 +135,6 @@
     border-radius: 0 0 44% 44% / 0 0 32% 32%;
   }
 
-  .tagline > span {
-    opacity: 0.28;
-    transition: opacity 0.7s var(--ease-out-quint);
-  }
-  .tagline > span[data-lit] { opacity: 1; }
-
   .compare { --move: 0s; }
   .compare[data-moving="true"] { --move: 1.6s; }
   .compare-before {
@@ -177,43 +171,65 @@
   .plus::after { rotate: 90deg; }
   .plus-open { rotate: 45deg; }
 
-  /* The home page story. --open goes from 0 to 1 while the page opens,
-     --along from 0 to 1 while the dot rides the smile. */
+  .main-nav {
+    left: clamp(0.75rem, 5vw, 4.5rem);
+    right: clamp(0.75rem, 5vw, 4.5rem);
+    transition: background-color 0.3s, box-shadow 0.3s, translate 0.5s var(--ease-out-quint);
+  }
+  .nav-link {
+    @apply relative rounded-full px-3.5 py-2.5 text-[0.9375rem] font-medium underline-offset-4 hover:underline;
+  }
+  .nav-link[aria-current]::before {
+    content: "";
+    @apply absolute top-1/2 left-0.5 size-1.5 -translate-y-1/2 rounded-full bg-lagoon;
+  }
+
+  .photo-card { @apply relative flex w-full overflow-hidden rounded-[1.25rem] text-white; }
+  .photo-card-picture {
+    @apply object-cover;
+    transition: scale 0.7s var(--ease-out-quint);
+  }
+  .photo-card:hover .photo-card-picture { scale: 1.03; }
+  .photo-card-text {
+    @apply relative mt-auto flex w-full items-end justify-between gap-4 p-5 pt-24;
+    background: linear-gradient(to top, rgb(10 54 59 / 0.94) 20%, rgb(10 54 59 / 0.7) 55%, transparent);
+  }
+
+  /* The home page story. --open goes from 0 to 1 while the panel behind the
+     teeth grows to the whole screen, --along while the dot rides the smile. */
   .story-stage {
     --open: 0;
     --along: 0;
-    @apply sticky top-0 h-svh overflow-hidden bg-lagoon;
+    --shut: calc(1 - var(--open));
+    @apply sticky top-0 h-svh overflow-hidden bg-background;
   }
-  .story-still {
-    --open: 0;
-    @apply relative overflow-hidden bg-lagoon;
+  .story-panel {
+    @apply absolute inset-0 bg-lagoon;
+    clip-path: inset(calc(54% * var(--shut)) calc(1.25rem * var(--shut)) calc(1rem * var(--shut)) round calc(1.25rem * var(--shut)));
   }
-  .story-deep, .story-band, .story-cream { @apply absolute inset-0; }
   .story-deep {
-    @apply bg-foreground;
-    opacity: clamp(0, var(--open) * 2.2 - 0.9, 1);
-  }
-  .story-band {
-    @apply bg-foam;
-    clip-path: ellipse(122% 68% at calc(38% - var(--open) * 30%) calc(8% - var(--open) * 86%));
-  }
-  .story-cream {
-    @apply bg-background;
-    clip-path: ellipse(112% 61% at calc(38% - var(--open) * 40%) calc(8% - var(--open) * 100%));
+    @apply absolute inset-0 bg-foreground;
+    opacity: clamp(0, var(--open) * 1.8 - 0.8, 1);
   }
   .story-hero {
-    @apply relative flex flex-col items-start gap-5;
-    padding-bottom: 0;
+    @apply absolute inset-0 pt-24;
     & > * {
-      opacity: calc(1 - var(--open) * 2.6);
-      translate: 0 calc(var(--open) * -9rem);
+      opacity: calc(1 - var(--open) * 3);
+      translate: 0 calc(var(--open) * -8rem);
     }
   }
+  .story-hero, .story-still { padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
+  .story-photo, .story-hint { display: none; }
+  .story-intro { @apply mt-4 mb-5; }
+  .story-still {
+    @apply relative pt-24 pb-10;
+  }
+  .story-still-teeth { @apply rounded-[1.25rem] mt-8 bg-lagoon p-[8%]; }
   .story-treatments {
     @apply absolute inset-x-0 bottom-20 text-white;
     opacity: clamp(0, var(--open) * 5 - 4, 1);
   }
-  .story-title { @apply mb-4 text-lg font-semibold text-seafoam lg:mb-8 lg:text-2xl; }
+  .story-title { @apply mb-4 text-lg font-medium text-seafoam lg:mb-8 lg:text-xl; }
   .story-treatment {
     @apply flex max-w-140 flex-col items-start gap-4 lg:gap-6;
     grid-area: 1 / 1;
@@ -260,11 +276,42 @@
   /* On short phones the teeth need the room. The text is one tap away. */
   @media (width < 64rem) and (max-height: 47rem) {
     .story-stage .story-summary { display: none; }
+    .story-stage .story-title { @apply mb-2 text-base; }
   }
   @media (min-width: 64rem) {
-    .story-band { clip-path: ellipse(55% 104% at calc(17% - var(--open) * 78%) calc(26% - var(--open) * 24%)); }
-    .story-cream { clip-path: ellipse(50% 96% at calc(17% - var(--open) * 96%) calc(26% - var(--open) * 30%)); }
-    .story-hero { @apply h-full justify-center gap-7 pt-24; }
+    .main-nav-top { translate: 0 2.75rem; }
+    .story-panel {
+      clip-path: inset(calc(8.5rem * var(--shut)) calc(clamp(1.25rem, 5vw, 4.5rem) * var(--shut)) calc(2.5rem * var(--shut)) calc(65% * var(--shut)) round calc(1.25rem * var(--shut)));
+    }
+    .story-hero, .story-still { padding: 0; }
+    .story-hero > *, .story-still > * { @apply absolute; }
+    .story-still { @apply h-200; }
+    .story-headline {
+      @apply top-34 z-1;
+      left: clamp(1.25rem, 5vw, 4.5rem);
+      font-size: clamp(4rem, 6.2vw, 6.5rem);
+    }
+    /* The photo starts beside the second line of the headline */
+    .story-photo {
+      @apply block overflow-hidden rounded-[1.25rem];
+      top: calc(8.5rem + clamp(4rem, 6.2vw, 6.5rem) * 1.12);
+      left: 31.5%;
+      width: 31.5%;
+      bottom: 38%;
+    }
+    .story-intro {
+      @apply bottom-10 mb-0 w-[23%];
+      left: clamp(1.25rem, 5vw, 4.5rem);
+    }
+    .story-actions { @apply bottom-10 left-[31.5%] w-[32%]; }
+    .story-hint, .story-still-teeth { right: calc(clamp(1.25rem, 5vw, 4.5rem) + 0.75rem); }
+    .story-hint {
+      @apply bottom-13 flex w-[calc(35%-clamp(1.25rem,5vw,4.5rem)-1.5rem)] items-center gap-4 rounded-2xl bg-white px-5 py-3 text-sm;
+    }
+    .story-still-teeth {
+      @apply top-34 bottom-10 left-[65%] mt-0 flex items-center p-6;
+      right: clamp(1.25rem, 5vw, 4.5rem);
+    }
     .story-treatments { @apply top-0 bottom-0 flex w-1/2 flex-col justify-center pt-20; }
     .story-smile { @apply right-[6%] bottom-[7%] left-auto w-[40%]; }
     .story-picture { @apply top-1/4 right-[5%] bottom-auto left-auto w-[45%]; }
@@ -335,7 +382,6 @@
       transition-duration: 0.01ms !important;
       transition-delay: 0s !important;
     }
-    .tagline > span { opacity: 1; }
   }
 }
 
