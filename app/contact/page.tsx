@@ -1,5 +1,6 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
 import { getClinic } from "@/src/lib/publicData";
+import ReduxProvider from "@/src/Provider/ReduxProvider";
 import ContactPage from "@/src/views/ContactPage";
 
 export const revalidate = 300;
@@ -12,5 +13,9 @@ export const metadata = buildPageMetadata({
 });
 
 export default async function Page() {
-  return <ContactPage clinic={await getClinic()} />;
+  return (
+    <ReduxProvider>
+      <ContactPage clinic={await getClinic()} />
+    </ReduxProvider>
+  );
 }

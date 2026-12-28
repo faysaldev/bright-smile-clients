@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ReduxProvider from "@/src/Provider/ReduxProvider";
 import WaitingRoomPage from "@/src/views/WaitingRoomPage";
 
 export const metadata: Metadata = {
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <WaitingRoomPage />;
+  return (
+    <ReduxProvider>
+      <WaitingRoomPage />
+    </ReduxProvider>
+  );
 }

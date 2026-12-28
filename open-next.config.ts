@@ -1,9 +1,14 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import pageCache from "./cloudflare/pageCache";
+import refreshQueue from "./cloudflare/refreshQueue";
 
-// Pages are made for each visit. To keep them for a few minutes instead, add
-// an R2 bucket: https://opennext.js.org/cloudflare/caching
 export default {
-  ...defineCloudflareConfig(),
+  ...defineCloudflareConfig({
+    incrementalCache: pageCache,
+    queue: refreshQueue,
+    // Sends a kept page without starting the whole of Next.js
+    enableCacheInterception: true,
+  }),
   // "pnpm run build" starts OpenNext on Cloudflare, so OpenNext itself must not
   // use it to build the pages
   buildCommand: "pnpm exec next build",

@@ -7,8 +7,9 @@ import BlogPostPage from "@/src/views/BlogPostPage";
 
 export const revalidate = 300;
 
-// Each page is made on its first visit and then kept
-export const generateStaticParams = () => [];
+// Made during the build, so the first visitor does not wait. Later ones are made when asked for.
+export const generateStaticParams = async () =>
+  (await getPosts()).map(({ slug }) => ({ "blog-slug": slug }));
 
 type Props = { params: Promise<{ "blog-slug": string }> };
 

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { SmileScene, SmileView } from "./smileScene";
 import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 
+export const loadScene = () => import("./smileScene");
+
 export interface TeethFrame {
   view: SmileView;
   rotation?: number;
@@ -53,6 +55,9 @@ export default function TeethScene({
     let lastInput = 0;
     let startedAt: number | undefined;
     let revealed = false;
+    // Kept from the last resize, so drawing never has to measure the page
+    let width = 0;
+    let height = 0;
     // Only render continuously during movement or playback. Give
     // the damped camera and the delayed teeth time to settle after input.
     const wake = () => {
@@ -66,7 +71,6 @@ export default function TeethScene({
     const draw = (time: number) => {
       frame = 0;
       if (!scene || !isVisible || document.hidden) return;
-      const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
 
       const { view, progress, rotation, playing } = getFrame(time);
@@ -86,8 +90,10 @@ export default function TeethScene({
       if (!frame && !isStopped) frame = requestAnimationFrame(draw);
     };
     const resize = () => {
-      if (!canvas.clientHeight) return;
-      scene?.resize(canvas.clientWidth, canvas.clientHeight);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!height) return;
+      scene?.resize(width, height);
       wake();
     };
     const onPointer = (event: PointerEvent) => {
@@ -109,10 +115,12 @@ export default function TeethScene({
     const sizes = new ResizeObserver(resize);
 
     // The 3D code loads after the text is on screen
-    import("./smileScene")
-      .then(({ createSmileScene }) => {
+    loadScene()
+      .then(async ({ createSmileScene }) => {
         if (isStopped) return;
-        scene = createSmileScene(canvas, { still: reducedMotion });
+        const created = await createSmileScene(canvas, { still: reducedMotion });
+        if (isStopped) return created.dispose();
+        scene = created;
         visibility.observe(canvas);
         sizes.observe(canvas);
         canvas.addEventListener("webglcontextlost", lost);

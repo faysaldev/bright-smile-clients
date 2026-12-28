@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import LayoutWrapper from "@/src/components/common/LayoutWrapper";
-import ReduxProvider from "@/src/Provider/ReduxProvider";
-import { Toaster } from "sonner";
 import { sharedMetadata } from "@/src/lib/metadata";
 import { getDentalClinicJsonLd, toJsonLd } from "@/src/lib/jsonLd";
 import { getClinic } from "@/src/lib/publicData";
@@ -40,10 +38,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <ReduxProvider>
-          <LayoutWrapper clinic={clinic}>{children}</LayoutWrapper>
-          <Toaster position="top-center" richColors style={{ fontFamily: "inherit" }} />
-        </ReduxProvider>
+        <LayoutWrapper clinic={clinic}>{children}</LayoutWrapper>
       </body>
     </html>
   );

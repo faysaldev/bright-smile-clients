@@ -5,11 +5,11 @@
   "packageManager": "pnpm@10.23.0",
   "scripts": {
     "dev": "next dev",
-    "build": "if [ -n \"$WORKERS_CI\" ]; then opennextjs-cloudflare build; else next build; fi",
+    "build": "if [ -n \"$WORKERS_CI\" ]; then pnpm run build:cloudflare; else next build; fi",
     "start": "next start",
     "lint": "eslint",
-    "build:cloudflare": "opennextjs-cloudflare build",
-    "preview:cloudflare": "opennextjs-cloudflare build && opennextjs-cloudflare preview"
+    "build:cloudflare": "opennextjs-cloudflare build && node cloudflare/addBuiltPages.mjs",
+    "preview:cloudflare": "pnpm run build:cloudflare && wrangler dev"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.5.1",

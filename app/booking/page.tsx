@@ -1,6 +1,8 @@
 import { buildPageMetadata } from "@/src/lib/metadata";
 import { getClinic, getDoctors, getServices } from "@/src/lib/publicData";
 import { sortTreatments } from "@/src/lib/treatments";
+import BookingChoice from "@/src/Provider/BookingChoice";
+import ReduxProvider from "@/src/Provider/ReduxProvider";
 import BookingPage from "@/src/views/BookingPage";
 
 export const revalidate = 300;
@@ -19,6 +21,10 @@ export default async function Page() {
     getClinic(),
   ]);
   return (
-    <BookingPage services={sortTreatments(services)} doctors={doctors} clinic={clinic} />
+    <ReduxProvider>
+      <BookingChoice>
+        <BookingPage services={sortTreatments(services)} doctors={doctors} clinic={clinic} />
+      </BookingChoice>
+    </ReduxProvider>
   );
 }

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildPageMetadata } from "@/src/lib/metadata";
-import { getService } from "@/src/lib/publicData";
+import { getService, getServices } from "@/src/lib/publicData";
 import { getSummary } from "@/src/lib/treatments";
 import ServiceDetailPage from "@/src/views/ServiceDetailPage";
 
 export const revalidate = 300;
 
-// Each page is made on its first visit and then kept
-export const generateStaticParams = () => [];
+// Made during the build, so the first visitor does not wait. Later ones are made when asked for.
+export const generateStaticParams = async () =>
+  (await getServices()).map(({ slug }) => ({ slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 

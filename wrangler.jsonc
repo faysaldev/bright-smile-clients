@@ -9,6 +9,8 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Lets the Worker ask itself to make a page again when it is out of date
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "bright-smile-clients" }],
   // Makes smaller versions of the pictures for next/image
   "images": { "binding": "IMAGES" },
   // Shows errors and logs under Observability in the dashboard

@@ -13,7 +13,15 @@ import { useMediaQuery } from "@/src/hooks/useMediaQuery";
 import { useScrollFrame } from "@/src/hooks/useScrollFrame";
 import type { PublicService, PublicTestimonial } from "@/src/lib/publicData";
 import { getSummary, getTeethImage, getView } from "@/src/lib/treatments";
-import TeethScene, { type CanvasSize, type TeethFrame } from "./TeethScene";
+import TeethScene, { type CanvasSize, loadScene, type TeethFrame } from "./TeethScene";
+
+// Start with the download while React is still getting the page ready
+if (
+  typeof window !== "undefined" &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+) {
+  loadScene().catch(() => {}); // Tried again, and handled, in TeethScene
+}
 
 interface Props {
   treatments: PublicService[];
@@ -152,7 +160,7 @@ export default function SmileStory({ treatments, stories }: Props) {
               src={active < 0 ? teeth : getTeethImage(getTreatmentView(treatments[active]))}
               alt=""
               priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1024px) 39vw, 82vw"
               className="story-picture"
             />
           }

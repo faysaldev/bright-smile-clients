@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Arrow, Eyebrow } from "@/src/components/site/icons";
-import after from "@/src/assets/results/teeth-after.png";
-import before from "@/src/assets/results/teeth-before.png";
+import after from "@/src/assets/results/teeth-after.webp";
+import before from "@/src/assets/results/teeth-before.webp";
 import { useReducedMotion } from "@/src/hooks/useReducedMotion";
 import { useInView } from "@/src/hooks/useInView";
 

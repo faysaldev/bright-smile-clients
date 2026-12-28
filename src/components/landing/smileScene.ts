@@ -12,6 +12,7 @@ import {
   Scene,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
@@ -181,10 +182,14 @@ export interface SmileScene {
   dispose: () => void;
 }
 
-export const createSmileScene = (
+/** Lets the page answer taps and scrolling between two pieces of work. */
+const takeBreak = () => new Promise((resolve) => setTimeout(resolve));
+
+/** Built in short steps, with the shaders prepared in the background. */
+export const createSmileScene = async (
   canvas: HTMLCanvasElement,
   { still = false }: { still?: boolean } = {},
-): SmileScene => {
+): Promise<SmileScene> => {
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -198,10 +203,23 @@ export const createSmileScene = (
 
   const scene = new Scene();
   const generator = new PMREMGenerator(renderer);
-  const environment = generator.fromScene(new RoomEnvironment(), 0.03).texture;
+  const room = new RoomEnvironment();
+  // The room is drawn into a texture, which needs its own version of the shaders
+  const target = new WebGLRenderTarget(1, 1);
+  renderer.setRenderTarget(target);
+  const roomShaders = renderer.compileAsync(room, new PerspectiveCamera());
+  renderer.setRenderTarget(null);
+  await roomShaders;
+  target.dispose();
+  const environment = generator.fromScene(room, 0.03, 0.1, 100, {
+    // The reflections are soft, so a quarter of the default pixels is enough
+    size: 128,
+  }).texture;
+  room.dispose();
   generator.dispose();
   scene.environment = environment;
   scene.environmentIntensity = 0.5;
+  await takeBreak();
 
   const key = new DirectionalLight("#ffffff", 1.15);
   key.position.set(-30, 45, 70);
@@ -294,6 +312,7 @@ export const createSmileScene = (
   };
 
   const upperGum = buildJaw(upper, UPPER, 29, 40, true);
+  await takeBreak();
   const lowerGum = buildJaw(lower, LOWER, 26.5, 37, false);
   const upperGumMaterial = upperGum.material as MeshPhysicalMaterial;
   const lowerGumMaterial = lowerGum.material as MeshPhysicalMaterial;
@@ -331,7 +350,10 @@ export const createSmileScene = (
   nerve.renderOrder = -2;
   rootTooth.group.add(nerve);
 
-  let target: Pose = REST;
+  await takeBreak();
+  await renderer.compileAsync(scene, camera);
+
+  let goal: Pose = REST;
   const pose: Pose = { ...REST };
   const pointer = { x: 0, y: 0, currentX: 0, currentY: 0 };
   const layout = { x: 0, y: 0, scale: 1 };
@@ -380,11 +402,15 @@ export const createSmileScene = (
     material.color.lerpColors(COLORS.enamel, COLORS.stained, pose.stain);
     const seen = isRoot ? 1 - pose.xray * 0.62 : 1;
     material.opacity =
-      seen * Math.min(1, raw * 4) * (isImplant ? Math.min(1, (1 - lift) * 4) : 1);
+      seen *
+      Math.min(1, raw * 4) *
+      (isImplant ? Math.min(1, (1 - lift) * 4) : 1) *
+      (isUpper ? 1 : pose.lower);
+    // Solid teeth hide what is behind them, which is much less work to draw
+    material.transparent = material.opacity < 1;
     // Only the see-through root canal tooth may show what is behind it
     material.depthWrite = !(isRoot && pose.xray > 0.05);
-    group.visible = material.opacity > 0.01 && (isUpper || pose.lower > 0.01);
-    if (!isUpper) material.opacity *= pose.lower;
+    group.visible = material.opacity > 0.01;
 
     // Roots only matter once the gum is see-through
     if (tooth.root) tooth.root.visible = pose.gum < 0.99 && !(isImplant && lift > 0.02);
@@ -399,7 +425,8 @@ export const createSmileScene = (
     const interval = time - previousTime;
     // Ignore pauses between interactions. Only scale down after sustained
     // slow frames, and never resize back and forth during a gesture.
-    if (quality === 1 && !still) {
+    // The page is still loading during the first moments, so those do not count.
+    if (quality === 1 && !still && elapsed > 0.5) {
       slowFrames = interval > 36 && interval < 250 ? slowFrames + 1 : 0;
       if (slowFrames >= 5) {
         quality = 0.72;
@@ -412,7 +439,7 @@ export const createSmileScene = (
     const ease = still ? 1 : 1 - Math.exp(-delta * 8);
 
     for (const key of Object.keys(pose) as (keyof Pose)[]) {
-      pose[key] += (target[key] - pose[key]) * ease;
+      pose[key] += (goal[key] - pose[key]) * ease;
     }
     pointer.currentX += (pointer.x - pointer.currentX) * ease * 0.7;
     pointer.currentY += (pointer.y - pointer.currentY) * ease * 0.7;
@@ -432,6 +459,10 @@ export const createSmileScene = (
     const intro = still ? 1 : 1 - (1 - MathUtils.clamp(elapsed / 0.7, 0, 1)) ** 4;
     upperGumMaterial.opacity = pose.gum * intro;
     lowerGumMaterial.opacity = pose.lower * intro;
+
+    for (const material of [upperGumMaterial, lowerGumMaterial]) {
+      material.transparent = material.opacity < 1;
+    }
 
     trayMaterial.opacity = pose.tray * 0.5;
     postHolder.visible = pose.post > 0.005 && pose.missing > 0.005;
@@ -472,8 +503,8 @@ export const createSmileScene = (
 
   return {
     setTarget: (view, progress, rotation = 0) => {
-      target = getPose(view, progress);
-      target.turn += rotation;
+      goal = getPose(view, progress);
+      goal.turn += rotation;
     },
     setPointer: (x, y) => {
       pointer.x = x;
