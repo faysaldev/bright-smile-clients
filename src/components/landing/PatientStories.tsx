@@ -12,7 +12,7 @@ export default function PatientStories({ stories }: { stories: PublicTestimonial
   const { name, role, text, avatar, _id } = stories[index];
 
   return (
-    <section id="stories" aria-label="Patient stories" className="section scroll-mt-16 bg-pale">
+    <section id="stories" aria-label="Patient stories" className="section bg-pale">
       <div className="mx-auto grid max-w-320 items-center gap-8 md:grid-cols-[0.7fr_1.3fr] md:gap-[7vw]">
         <div className="relative aspect-square w-28 overflow-hidden rounded-full bg-foam md:aspect-4/5 md:w-full md:rounded-[45%_45%_1.5rem_1.5rem]">
           {avatar ? (

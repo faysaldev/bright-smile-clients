@@ -23,7 +23,7 @@ export default function LegalPage({
       </div>
       <div className="page-enter max-w-165 divide-y divide-foreground/20">
         {sections.map((section, i) => (
-          <section key={section.title} id={`section-${i}`} className="scroll-mt-28 space-y-3 py-7 first:pt-0">
+          <section key={section.title} id={`section-${i}`} className="space-y-3 py-7 first:pt-0">
             <h2 className="text-3xl font-medium tracking-tight">{section.title}</h2>
             <p className="text-lg leading-relaxed text-mute">{section.text}</p>
           </section>

@@ -123,8 +123,8 @@ export default function ImportPage() {
         </div>
         <p className="text-[15px] text-mute">
           A row that is already in the list is updated, never added twice. Starting a new list? Download the empty file for{" "}
-          <a href="/lists/medicines.csv" download className="font-semibold text-accent underline underline-offset-4">medicines</a> or{" "}
-          <a href="/lists/tests.csv" download className="font-semibold text-accent underline underline-offset-4">tests</a>.
+          <a href="/lists/medicines.csv" download className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">medicines</a> or{" "}
+          <a href="/lists/tests.csv" download className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">tests</a>.
         </p>
       </div>
     </>

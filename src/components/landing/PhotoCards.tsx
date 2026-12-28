@@ -6,7 +6,7 @@ import { Arrow, Eyebrow } from "@/src/components/site/icons";
 
 export default function PhotoCards() {
   return (
-    <section id="visit" className="section grid scroll-mt-14 items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-[8vw]">
+    <section id="visit" className="section grid items-center gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-[8vw]">
       <div className="visit-photos">
         <div className="visit-main">
           <Image src={patient} fill sizes="(min-width: 1024px) 40vw, 85vw"

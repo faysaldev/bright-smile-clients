@@ -38,16 +38,21 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const getTreatmentView = ({ slug, title }: PublicService) => getView(`${slug} ${title}`);
 
 /** Where the teeth sit in the opening, and beside the treatment text. */
-const getPlaces = ({ width, ratio }: CanvasSize) =>
-  width >= 1024
-    ? [
-        { x: 0.245, y: 0, scale: Math.min(0.87, ratio * 0.462) },
-        { x: 0.225, y: -0.012, scale: Math.min(0.82, ratio * 0.422) },
-      ]
-    : [
-        { x: 0.025, y: 0.202, scale: Math.min(0.43, ratio * 0.89) },
-        { x: 0, y: -0.219, scale: Math.min(0.355, ratio * 0.82) },
-      ];
+const getPlaces = ({ width, ratio }: CanvasSize) => {
+  if (width >= 1024) return [
+    { x: 0.245, y: 0, scale: Math.min(0.87, ratio * 0.462) },
+    { x: 0.225, y: -0.012, scale: Math.min(0.82, ratio * 0.422) },
+  ];
+  // Match the two-column layout on short landscape screens.
+  if (width >= 568 && width / ratio < 640) return [
+    { x: 0.245, y: 0.075, scale: Math.min(0.71, ratio * 0.423) },
+    { x: 0.235, y: 0.025, scale: Math.min(0.62, ratio * 0.4) },
+  ];
+  return [
+    { x: 0, y: 0.21, scale: Math.min(0.4, ratio * 0.88) },
+    { x: 0, y: -0.208, scale: Math.min(0.35, ratio * 0.8) },
+  ];
+};
 
 /**
  * The first part of the home page. Scrolling opens the panel behind the 3D teeth
@@ -56,15 +61,17 @@ const getPlaces = ({ width, ratio }: CanvasSize) =>
 export default function SmileStory({ treatments, stories }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLHeadingElement>(null);
+  const smileRef = useRef<HTMLElement>(null);
   const scene = useRef<TeethFrame & { index: number }>({ index: -1, view: "hero", progress: 0 });
   const rotation = useRef(0);
-  const drag = useRef({ x: 0, angle: 0 });
+  const drag = useRef({ x: 0, y: 0, angle: 0, moved: false });
   const [active, setActive] = useState(-1);
   const count = treatments.length;
   const travel = count ? OPENING + count : 0;
   // Reduced motion and very small windows get the same content without the pinning
   const isStill = useMediaQuery(
-    "(prefers-reduced-motion: reduce), (max-height: 539px), (max-width: 1023px) and (max-height: 639px), (max-width: 359px)",
+    "(prefers-reduced-motion: reduce), (width < 320px), (height < 320px), (width < 568px) and (height < 560px), (width >= 1024px) and (height < 540px)",
   );
 
   const onScroll = useCallback(
@@ -78,11 +85,14 @@ export default function SmileStory({ treatments, stories }: Props) {
       const index = place < 0 ? -1 : Math.min(treatments.length - 1, Math.floor(place));
       const progress = index < 0 ? clamp(offset / OPENING) : clamp(place - index);
       const previous = scene.current;
-      if (previous.progress === progress && previous.index === index) return;
+      const title = progressRef.current;
+      const smile = smileRef.current;
+      if (!title || !smile) return;
+      if (previous.progress === progress && previous.index === index && title.style.getPropertyValue("--progress")) return;
 
       const along = clamp((place - 0.5) / Math.max(1, treatments.length - 1));
-      stage.style.setProperty("--along", along.toFixed(4));
-      stage.style.setProperty("--progress", progress.toFixed(4));
+      smile.style.setProperty("--along", along.toFixed(4));
+      title.style.setProperty("--progress", progress.toFixed(4));
       scene.current = {
         index,
         view: index < 0 ? "hero" : getTreatmentView(treatments[index]),
@@ -154,12 +164,17 @@ export default function SmileStory({ treatments, stories }: Props) {
             className="story-drag"
             aria-label="Rotate the 3D teeth. Drag sideways or use the left and right arrow keys."
             onPointerDown={(e) => {
-              drag.current = { x: e.clientX, angle: rotation.current };
+              if (!e.isPrimary || e.button !== 0) return;
+              drag.current = { x: e.clientX, y: e.clientY, angle: rotation.current, moved: false };
               e.currentTarget.setPointerCapture(e.pointerId);
             }}
             onPointerMove={(e) => {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                const delta = (e.clientX - drag.current.x) / e.currentTarget.clientWidth;
+              if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId)) {
+                const dx = e.clientX - drag.current.x;
+                const dy = e.clientY - drag.current.y;
+                if (!drag.current.moved && (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy))) return;
+                drag.current.moved = true;
+                const delta = dx / e.currentTarget.clientWidth;
                 rotation.current = Math.max(-1.8, Math.min(1.1, drag.current.angle + delta * 3));
               }
             }}
@@ -170,7 +185,7 @@ export default function SmileStory({ treatments, stories }: Props) {
               }
             }}
             onClick={(e) => {
-              if (!e.detail || Math.abs(e.clientX - drag.current.x) < 4) {
+              if (!e.detail || !drag.current.moved) {
                 rotation.current = rotation.current < -0.5 ? 0 : -1.05;
               }
             }}
@@ -193,7 +208,7 @@ export default function SmileStory({ treatments, stories }: Props) {
         </div>
         {treatments.length > 0 && (
           <div className="gutter story-treatments" inert={active < 0}>
-            <h2 className="story-title">
+            <h2 ref={progressRef} className="story-title">
               <span>Our treatments</span>
               {String(Math.max(1, active + 1)).padStart(2, "0")} / {String(treatments.length).padStart(2, "0")}
             </h2>
@@ -217,7 +232,7 @@ export default function SmileStory({ treatments, stories }: Props) {
           </div>
         )}
         {treatments.length > 1 && (
-          <nav aria-label="Treatments" className="story-smile" inert={active < 0}>
+          <nav ref={smileRef} aria-label="Treatments" className="story-smile" inert={active < 0}>
             <svg viewBox="0 0 1000 120" fill="none" aria-hidden="true">
               <path d="M20 14Q500 200 980 14" />
               <path d="M20 14Q500 200 980 14" pathLength={1} className="story-smile-done" />

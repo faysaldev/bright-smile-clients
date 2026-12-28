@@ -22,11 +22,11 @@ export default function ToothChart({
 
   return (
     <div className="@container min-w-0">
-      <p className="mb-2 flex items-center gap-2 text-sm text-mute @min-[620px]:hidden">
+      <p className="mb-2 flex items-center gap-2 text-sm text-mute @min-[800px]:hidden">
         <MoveHorizontal size={18} aria-hidden="true" /> Scroll sideways to see all teeth
       </p>
-      <div className="overflow-x-auto rounded-[18px]" role="group" aria-label="Teeth">
-        <div className="flex min-w-184 flex-col @min-[620px]:min-w-0 gap-2 bg-foam p-4.5">
+      <div className="overflow-x-auto overscroll-x-contain rounded-[18px]" role="group" aria-label="Teeth">
+        <div className="flex min-w-200 flex-col @min-[800px]:min-w-0 gap-2 bg-foam p-4.5">
           <div aria-hidden="true" className="h-4.5 rounded-t-[10px] bg-seafoam" />
           <Row teeth={UPPER} chosen={value} onToggle={toggle} isUpper />
           <Row teeth={LOWER} chosen={value} onToggle={toggle} />
@@ -60,7 +60,7 @@ function Row({
             aria-pressed={chosen.includes(tooth)}
             onClick={() => onToggle(tooth)}
             className={cn(
-              "min-w-0 basis-0 bg-white text-sm font-medium tabular-nums transition-[height,background-color,color] duration-500 ease-out-quint hover:bg-pale aria-pressed:h-16.5 aria-pressed:bg-foreground aria-pressed:text-white",
+              "min-w-11 basis-0 bg-white text-sm font-medium tabular-nums transition-[height,background-color,color] duration-500 ease-out-quint hover:bg-pale aria-pressed:h-16.5 aria-pressed:bg-foreground aria-pressed:text-white",
               place > 5 ? "h-12.5 grow-[1.35]" : place === 3 ? "h-14.5 grow" : "h-13.5 grow",
               isUpper
                 ? "rounded-[4px_4px_46%_46%/4px_4px_34%_34%]"

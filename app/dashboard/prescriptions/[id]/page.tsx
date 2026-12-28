@@ -58,13 +58,13 @@ export default function PrescriptionPage({ params }: { params: Promise<{ id: str
         {canCorrect && (
           <p>
             Something wrong? A signed prescription cannot be edited.{" "}
-            <Link href={`/dashboard/prescriptions/${id}/correct`} className="font-semibold text-accent underline underline-offset-4">Make a corrected copy</Link>
+            <Link href={`/dashboard/prescriptions/${id}/correct`} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">Make a corrected copy</Link>
           </p>
         )}
         {corrects && (
           <p>
             This is a corrected copy. {correctionReason.replace(/[.\s]*$/, ".")}{" "}
-            <Link href={`/dashboard/prescriptions/${corrects}`} className="font-semibold text-accent underline underline-offset-4">See what it said before</Link>
+            <Link href={`/dashboard/prescriptions/${corrects}`} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">See what it said before</Link>
           </p>
         )}
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -27,6 +27,7 @@ const isCurrent = (pathname: string, href: string) =>
 
 export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinicInfo> }) {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [isAtTop, setIsAtTop] = useState(true);
   const pathname = usePathname();
   const close = () => setOpen(false);
@@ -41,11 +42,21 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
 
   useEffect(() => {
     if (!open) return;
+    const desktop = matchMedia("(min-width: 64rem)");
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key === "Escape") {
+        close();
+        toggle.current?.focus({ preventScroll: true });
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", close);
+      desktop.removeEventListener("change", close);
+    };
   }, [open]);
 
   return (
@@ -66,10 +77,13 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
       </div>
       {/* Tapping anywhere outside the open menu closes it */}
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden" onClick={close} aria-hidden="true" />
+        <div className="fixed inset-0 z-40 touch-none bg-foreground/20 lg:hidden" onClick={close} aria-hidden="true" />
       )}
       <nav
         aria-label="Main"
+        onBlur={(event) => {
+          if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
+        }}
         className={cn(
           "main-nav fixed top-3 z-50 flex min-h-15 items-center justify-between gap-4 rounded-full pr-2 pl-5",
           isAtTop && !open
@@ -102,6 +116,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
         </Link>
         <button
           type="button"
+          ref={toggle}
           aria-expanded={open}
           aria-controls="menu"
           onClick={() => setOpen(!open)}
@@ -114,7 +129,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
           id="menu"
           inert={!open}
           className={cn(
-            "menu-panel absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[calc(100svh-6rem)] overflow-y-auto rounded-3xl bg-white px-6 py-4 shadow-[0_24px_60px_rgb(10_54_59/0.28)] lg:hidden",
+            "menu-panel absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white px-6 py-4 shadow-[0_24px_60px_rgb(10_54_59/0.28)] lg:hidden",
             open ? "menu-panel-open" : "invisible opacity-0",
           )}
         >
@@ -124,7 +139,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
                 href={href}
                 onClick={close}
                 aria-current={isCurrent(pathname, href) ? "page" : undefined}
-                className="block py-2 text-[1.75rem] leading-tight font-medium tracking-tight aria-[current=page]:text-accent"
+                className="flex min-h-11 items-center py-2 text-[clamp(1.25rem,4svh,1.75rem)] leading-tight font-medium tracking-tight aria-[current=page]:text-accent"
               >
                 {label}
               </Link>

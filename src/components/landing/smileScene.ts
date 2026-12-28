@@ -482,6 +482,8 @@ export const createSmileScene = (
     setLayout: (next) => Object.assign(layout, next),
     resize: (width, height) => {
       if (!width || !height || (size.width === width && size.height === height)) return;
+      // Do not glide across the text when rotating between portrait and landscape.
+      isFirstLayout = true;
       size = { width, height };
       resizeBuffer();
       camera.aspect = width / height;

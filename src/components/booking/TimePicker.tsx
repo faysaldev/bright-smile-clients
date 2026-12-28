@@ -39,9 +39,18 @@ export default function TimePicker({
 }) {
   // Until a day is chosen, show the first one with a free time
   const openings = useOpenings(doctor);
-  const day = date || openings.day;
   const [chosenPage, setPage] = useState<number | null>(null);
+  const day = chosenPage === null ? date || openings.day : date;
   const page = chosenPage ?? (day ? getPage(day) : 0);
+
+  // A time must always belong to a visible day, even after paging back.
+  const changeWeek = (next: number) => {
+    const start = addDays(new Date(), next * DAYS_SHOWN);
+    const workingDay = Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(start, i))
+      .find((item) => !isDayUnavailable(item, doctor.schedule));
+    setPage(next);
+    onChange(workingDay ? toDayString(workingDay) : "", "");
+  };
 
   const { currentData, isError, refetch } = useCheckAvailabilityQuery(
     { doctorId: doctor._id, date: day },
@@ -53,25 +62,25 @@ export default function TimePicker({
   const firstDay = addDays(new Date(), page * DAYS_SHOWN);
 
   return (
-    <div className="booking-time flex flex-col gap-6">
+    <div className="booking-time @container flex flex-col gap-4 lg:gap-6">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
           disabled={page === 0}
-          onClick={() => setPage(page - 1)}
+          onClick={() => changeWeek(page - 1)}
           className="site-button site-button-sm bg-pale max-sm:px-3"
         >
           Earlier days
         </button>
         <button
           type="button"
-          onClick={() => setPage(page + 1)}
+          onClick={() => changeWeek(page + 1)}
           className="site-button site-button-sm bg-pale max-sm:px-3"
         >
           Later days
         </button>
       </div>
-      <div key={page} role="group" aria-label="Day" className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+      <div key={page} role="group" aria-label="Day" className="grid grid-cols-4 gap-1.5 @min-[22rem]:grid-cols-7">
         {Array.from({ length: DAYS_SHOWN }, (_, index) => {
           const item = addDays(firstDay, index);
           const value = toDayString(item);
@@ -86,7 +95,7 @@ export default function TimePicker({
               aria-label={`${formatAppointmentDay(value)}${isClosed ? ", closed" : ""}`}
               onClick={() => onChange(value, "")}
               className={cn(
-                "min-h-21 rounded-[14px] disabled:cursor-not-allowed",
+                "min-h-18 rounded-xl lg:min-h-21 disabled:cursor-not-allowed",
                 isChosen
                   ? "bg-accent text-white"
                   : isClosed
@@ -97,7 +106,7 @@ export default function TimePicker({
               <span className="block text-sm">
                 {item.toLocaleDateString("en-US", { weekday: "short" })}
               </span>
-              <span className="block text-[1.625rem] leading-tight font-semibold">{item.getDate()}</span>
+              <span className="block text-xl lg:text-[1.625rem] leading-tight font-semibold">{item.getDate()}</span>
               <span className="block text-xs">
                 {isClosed ? "Closed" : item.toLocaleDateString("en-US", { month: "short" })}
               </span>
@@ -106,7 +115,9 @@ export default function TimePicker({
         })}
       </div>
       <div aria-live="polite" className="min-h-60">
-        {isError ? (
+        {!day && chosenPage !== null ? (
+          <p>There are no working days this week. Choose another week.</p>
+        ) : isError ? (
           <div className="flex flex-col items-start gap-4">
             <p>The free times did not load. Check your connection and try again.</p>
             <button type="button" onClick={refetch} className="site-button site-button-sm bg-pale max-sm:px-3">
@@ -123,7 +134,7 @@ export default function TimePicker({
                 No free time is left on this day. Choose another day.
               </p>
             ) : (
-              <div key={day} className="booking-slots mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2">
+              <div key={day} className="booking-slots mt-3.5 grid grid-cols-[repeat(auto-fill,minmax(5.25rem,1fr))] gap-2 text-sm lg:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] lg:text-base">
                 {currentData
                   ? allSlots.map((slot) => {
                       const isFull = !openSlots.includes(slot);

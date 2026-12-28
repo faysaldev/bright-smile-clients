@@ -8,7 +8,7 @@
     background: radial-gradient(ellipse 55% 76% at 76% 48%, #b0eee3, #e3f7ef 56%, transparent 100%), var(--background);
     overflow: hidden;
   }
-  .story-stage { @apply sticky top-0 h-svh; }
+  .story-stage { @apply sticky top-0 h-svh; overflow:clip; overflow-anchor:none; }
   .story-stage canvas { pointer-events: none; }
   .story-panel {
     @apply absolute inset-0 bg-foreground;
@@ -209,65 +209,105 @@
   }
   @media (width < 64rem) {
     .story-stage, .story-still {
+      --margin: clamp(1rem, 5vw, 2.5rem);
       background: radial-gradient(ellipse 90% 46% at 50% 72%, #afece1, #e4f8ef 55%, transparent 100%), var(--background);
     }
     .story-copy {
-      inset: 4.5rem 1.25rem 53%;
+      inset: 5rem var(--margin) 52%;
       text-align:center;
       align-items:center;
-      gap: min(2.5svh, 1.6rem);
+      gap:clamp(.75rem, 2.35svh, 1.5rem);
     }
     .story-headline { font-size:min(15.6vw,8.4svh,6rem); }
-    .story-intro { font-size:min(4vw,2svh,1.125rem); line-height:1.4; }
+    .story-intro { font-size:clamp(.9rem,2svh,1.125rem); line-height:1.4; }
     .story-actions { gap:.5rem; }
-    .story-actions a { min-height:2.85rem; padding-inline:min(4vw,1.25rem); font-size:min(3.65vw,1rem); }
+    .story-actions a { min-height:2.875rem; padding-inline:min(3.5vw,1.25rem); font-size:clamp(.85rem,3.75vw,1rem); }
     .story-patients, .story-index .story-jump { display:none; }
-    .story-index { justify-content:center; height:8%; border:0; }
+    .story-index { justify-content:center; height:max(3rem,8%); border:0; }
     .story-index .story-scroll svg { width: 1.6rem; height: 1.6rem; padding: 3px; }
-    .story-drag { inset:49% 6% 11%; }
+    .story-drag { inset:50% 5% 10%; width:auto; touch-action:pan-y pinch-zoom; }
     .story-drag span { display:none; }
-    .story-orbit { left:50%; top:70%; width:min(96vw,49svh); }
-    .story-picture { left:50%; top:70%; width:min(82vw,43svh); }
-    .story-stage:has(.story-hero[inert]) .story-picture { top:27%; }
-    .story-treatment h3 { font-size:min(9vw,5svh); }
-    .story-treatment { gap: .75rem; max-width:none; }
-    .story-treatment .site-button { font-size: .9rem; padding-inline: min(3.9vw,1rem); }
-    .story-treatment .lead { font-size:1rem; }
-    .story-controls { position:absolute; top:-.8rem; right:var(--margin); margin:0; }
-    .story-controls button:not(:last-child) { display:none; }
-    .story-treatments { bottom: 27%; translate: 0 50%; }
+    .story-orbit { left:50%; top:71%; width:min(94vw,48svh); }
+    .story-picture { left:50%; top:71%; width:min(82vw,43svh); }
+    .story-stage[data-touring=true] .story-picture { top:29%; width:min(78vw,36svh); }
+    .story-stage[data-touring=true] .story-orbit { scale:1; }
+
+    /* Keep all treatment panels in the same grid cell. The longest title
+       sets the height so controls stay put as the teeth change. */
+    .story-stage {
+      --tour-bottom:clamp(4.75rem,10svh,7rem);
+      --tour-gutter:max(var(--margin), (100vw - 36rem) / 2);
+    }
     .story-panel { background-image: radial-gradient(ellipse at 50% 25%, #105857, transparent 54%); }
-    .story-treatments ul { display: block; }
-    .story-treatment:not([data-state="active"]) { position: absolute; inset-inline: var(--margin); top: 2.5rem; }
-    .story-summary { max-width:36rem; font-size:1rem; line-height:1.45; }
-    .story-smile { max-width:24rem; margin:auto; bottom:1.2rem; }
-    .story-still { min-height:0; padding:6.5rem 1.25rem 3rem; }
+    .story-treatments { display:grid; bottom:var(--tour-bottom); padding-inline:var(--tour-gutter); }
+    .story-title { gap:.75rem; margin-bottom:clamp(.75rem,2svh,1.5rem); }
+    .story-title span { gap:.75rem; }
+    .story-title span::after { width:clamp(1.5rem,8vw,4rem); }
+    .story-treatment { gap:clamp(.6rem,1.6svh,1.25rem); max-width:none; }
+    .story-treatment[data-state="active"] { transition-delay:0s; }
+    .story-treatment h3 { font-size:min(9vw,5svh,3.6rem); }
+    .story-treatment .lead { font-size:clamp(1rem,2svh,1.25rem); margin-top:auto; }
+    .story-treatment .site-button { font-size:.9rem; padding-inline:min(3.9vw,1rem); }
+    .story-treatment > div { gap:.5rem; }
+    .story-summary { font-size:clamp(.95rem,1.95svh,1.125rem); line-height:1.4; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .story-controls {
+      position:absolute;
+      inset:-.75rem var(--tour-gutter) calc(1rem - var(--tour-bottom));
+      align-items:flex-end;
+      justify-content:space-between;
+      margin:0;
+      pointer-events:none;
+    }
+    .story-controls button { pointer-events:auto; }
+    .story-controls button:last-child { position:absolute; right:0; top:0; padding:0; }
+    .story-smile { inset-inline:max(calc(var(--tour-gutter) + 4.25rem), (100vw - 17rem) / 2); bottom:1.75rem; }
+    .story-still { min-height:0; padding:6.5rem var(--margin) 3rem; }
     .story-still .story-copy { position:static; gap:1.2rem; }
     .story-still .story-headline { font-size:min(15vw,5.5rem); }
     .story-still .story-intro { font-size:1rem; }
+    .story-still .story-actions { flex-wrap:wrap; justify-content:center; }
     .story-still .story-still-teeth { position:static; translate:none; width:80%; margin:3rem auto 0; max-width:25rem; }
   }
-  @media (40rem <= width < 64rem) and (height < 540px) {
+  @media (width < 64rem) and (height < 810px) {
+    .story-stage .story-summary { -webkit-line-clamp:2; }
+  }
+  @media (width < 64rem) and (height < 700px) {
+    .story-stage .story-summary { display:none; }
+    .story-headline { font-size:min(14vw,7.4svh); }
+    .story-copy { gap:.75rem; }
+    .story-treatment .site-button { min-height:2.75rem; }
+  }
+  @media (width < 375px) {
+    .story-stage .story-intro { font-size:.875rem; }
+    .story-actions a, .story-treatment .site-button { font-size:.8125rem; padding-inline:.675rem; gap:.375rem; }
+    .story-title { font-size:.8125rem; }
+    .story-title, .story-title span { gap:.5rem; }
+  }
+  @media (568px <= width < 64rem) and (height < 640px) {
     .story-still { @apply grid grid-cols-[1.15fr_1fr] items-center gap-6; padding:5.5rem 5vw 2rem; }
     .story-still .story-copy { align-items:flex-start; text-align:left; }
     .story-still .story-headline { font-size:min(7.5vw,17svh); }
     .story-still .story-still-teeth { width:100%; margin:0; }
+    .story-stage { background:radial-gradient(ellipse 55% 76% at 76% 55%, #b0eee3, transparent),var(--background); }
+    .story-stage .story-copy { inset:4.5rem 46% 1rem 4vw; text-align:left; align-items:flex-start; }
+    .story-stage .story-headline { font-size:min(7.5vw,13svh); }
+    .story-stage .story-intro { font-size:.9rem; }
+    .story-stage .story-actions a, .story-treatment .site-button { padding-inline:.8rem; font-size:.85rem; min-height:2.75rem; }
+    .story-orbit, .story-picture { left:74%; top:57%; width:min(44vw,75svh); }
+    .story-stage[data-touring=true] .story-picture { top:50%; width:min(40vw,61svh); }
+    .story-drag { inset:20% 3% 15% 54%; }
+    .story-index { left:52%; right:3%; }
+    .story-panel { background-image:radial-gradient(ellipse at 74% 48%, #105857, transparent 54%); }
+    .story-treatments { inset:4.5rem 46% 1rem 4vw; padding:0; align-content:center; }
+    .story-title { margin-bottom:.75rem; }
+    .story-treatment h3 { font-size:min(4.6vw,8svh); }
+    .story-controls { inset:0 -42vw 0 auto; width:39vw; }
+    .story-controls button:last-child { top:-.5rem; right:0; }
+    .story-smile { left:calc(57vw + 3.5rem); right:calc(4vw + 3.5rem); bottom:1.875rem; }
   }
-  @media (width < 720px) {
-    .story-title span { gap:.75rem; }
-    .story-title span::after { width:2rem; }
-    .story-title { gap:.75rem; margin-bottom:1.25rem; }
-    .story-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-  }
-  @media (width < 64rem) and (height < 870px) {
-    .story-treatments { bottom: 28%; }
-    .story-summary { -webkit-line-clamp:2; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; }
-  }
-  @media (width < 370px) {
-    .story-actions a { padding-inline: 3vw; font-size: .8rem; }
-  }
-  @media (width < 64rem) and (height < 770px) {
-    .story-stage .story-summary { display:none; }
+  @media (568px <= width < 640px) and (height < 640px) {
+    .story-stage .story-actions a, .story-treatment .site-button { font-size:.8125rem; padding-inline:.625rem; gap:.25rem; }
+    .story-stop { width:2.125rem; }
   }
 }
 @keyframes cue-line { from { transform: translateY(110%); } }

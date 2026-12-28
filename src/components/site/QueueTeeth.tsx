@@ -41,7 +41,7 @@ export default function QueueTeeth({
             aria-label={`Number ${serial}, ${LABELS[state]}`}
             className={cn("queue-tooth", toothClass)}
           >
-            {serial}
+            <span data-long={serial >= 100 || undefined}>{serial}</span>
           </li>
         ))}
         {Array.from({ length: Math.max(0, fill - teeth.length) }, (_, index) => (

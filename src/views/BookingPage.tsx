@@ -60,6 +60,7 @@ export default function BookingPage({
   const [createAppointment, { isLoading }] = useCreateAppointmentMutation();
   const [booked, setBooked] = useState<BookingDetails | null>(null);
   const [error, setError] = useState("");
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const view = booked ? "booked" : step;
   const shownView = useRef(view);
@@ -74,6 +75,11 @@ export default function BookingPage({
       window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
     }
   }, [view]);
+
+  // A submission error can be a full screen above the submit button.
+  useLayoutEffect(() => {
+    if (error && step === LAST_STEP) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error, step]);
 
   const service = services.find((item) => item._id === serviceId);
   const doctor = doctors.find((item) => item._id === doctorId);
@@ -100,6 +106,7 @@ export default function BookingPage({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (!isReady || isLoading) return;
     if (step < LAST_STEP) {
       setError("");
       dispatch(setNextStep());
@@ -153,17 +160,17 @@ export default function BookingPage({
     <section className="booking-page page-top lagoon-light grid items-start gap-6 lg:min-h-svh lg:grid-cols-[.76fr_1.24fr] lg:gap-[5vw]">
       <aside className="min-w-0 lg:sticky lg:top-25">
         <BookingTransition>
-          <Eyebrow>{booked ? "Appointment booked" : "Book an appointment"}</Eyebrow>
-          <h1 ref={headingRef} tabIndex={-1} className="page-title text-[clamp(2.5rem,4.6vw,5.5rem)] outline-none">
+          <Eyebrow className="max-lg:mb-2">{booked ? "Appointment booked" : "Book an appointment"}</Eyebrow>
+          <h1 ref={headingRef} tabIndex={-1} className="page-title text-[clamp(2.5rem,4.6vw,5.5rem)] max-lg:text-[clamp(2rem,8.5vw,2.5rem)] outline-none">
             <span key={view}>{booked ? "See you soon." : STEPS[step - 1].heading}</span>
           </h1>
-          <div className={cn("lagoon-deep mt-6 rounded-3xl px-5 py-2 sm:px-7 sm:py-3 lg:mt-9",
+          <div className={cn("lagoon-deep mt-4 rounded-2xl px-4 py-1 lg:mt-9 lg:rounded-3xl lg:px-7 lg:py-3",
             !booked && step === 1 && !doctor && "max-lg:hidden")}>
             <dl>
               {summary.map(([label, value], index) => {
                 const Icon = summaryIcons[index];
                 return (
-                  <div key={label} className={cn("flex items-start justify-between gap-4 border-b border-white/20 py-3.5 last:border-0 max-sm:text-sm",
+                  <div key={label} className={cn("flex items-start justify-between gap-3 border-b border-white/20 py-2 last:border-0 max-lg:text-sm lg:py-3.5",
                     !showSummaryRow(index) && "max-lg:hidden")}>
                     <dt className="flex shrink-0 items-center gap-2 text-mist"><Icon size={17} aria-hidden="true" />{label}</dt>
                     <dd key={value} className="booking-value text-right font-medium text-balance">{value || "Not chosen"}</dd>
@@ -180,8 +187,8 @@ export default function BookingPage({
         {booked ? (
           <div role="status" className="booking-success flex flex-1 flex-col items-center justify-center gap-6 text-center">
             <div className="overflow-hidden" aria-hidden="true">
-              <div className="relative z-1 h-9 w-55 sm:w-65 rounded-t-[18px] bg-seafoam" />
-              <div className="drop mx-auto flex h-52.5 w-50 items-center justify-center rounded-[0_0_44%_44%/0_0_34%_34%] bg-accent text-[7rem] leading-none font-semibold tracking-tighter text-white tabular-nums">
+              <div className="relative z-1 h-7 w-46 sm:h-9 sm:w-65 rounded-t-[18px] bg-seafoam" />
+              <div className="drop mx-auto flex h-40 w-40 sm:h-52.5 sm:w-50 items-center justify-center rounded-[0_0_44%_44%/0_0_34%_34%] bg-accent text-[4.75rem] leading-none sm:text-[6rem] font-semibold tracking-tighter text-white tabular-nums">
                 {booked.serial}
               </div>
             </div>
@@ -205,14 +212,14 @@ export default function BookingPage({
             <h2 className="subhead">Online booking is not available right now</h2>
             <p>
               Please try again in a few minutes, or call{" "}
-              <a href={clinic.phoneHref} className="font-semibold underline underline-offset-4">
+              <a href={clinic.phoneHref} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
                 {clinic.phone}
               </a>
               .
             </p>
           </div>
         ) : (
-          <form onSubmit={submit} className="flex flex-1 flex-col gap-7">
+          <form onSubmit={submit} className="flex flex-1 flex-col gap-4 lg:gap-7">
             <ol aria-label="Steps" className="grid grid-cols-[1.32fr_1fr_1fr_1fr] gap-1.5 sm:grid-cols-4">
               {STEPS.map(({ name }, index) => (
                 <li
@@ -227,7 +234,7 @@ export default function BookingPage({
             </ol>
 
             {error && (
-              <p role="alert" className="booking-value rounded-lg bg-rose px-4 py-3 text-wine">{error}</p>
+              <p ref={errorRef} role="alert" className="booking-value rounded-lg bg-rose px-4 py-3 text-wine">{error}</p>
             )}
 
             <BookingTransition step={step}>
@@ -241,7 +248,7 @@ export default function BookingPage({
                       onClick={() => dispatch(setService(item._id))}
                       className={cn(
                         choiceClass,
-                        "flex min-h-22 items-center gap-3 rounded-2xl p-3 sm:gap-5 sm:pr-5",
+                        "flex min-h-19 items-center gap-2 rounded-2xl p-2.5 sm:min-h-22 sm:gap-5 sm:p-3 sm:pr-5",
                         item._id === serviceId ? "border-accent" : "border-line hover:border-line-strong",
                       )}
                     >
@@ -253,12 +260,12 @@ export default function BookingPage({
                           className="max-h-15.5 w-full object-contain"
                         />
                       </span>
-                      <span className="max-[370px]:hidden sm:hidden">
+                      <span className="sm:hidden">
                         <TreatmentIcon view={getView(item.slug + " " + item.title)} />
                       </span>
                       <span className="flex-1">
-                        <span className="block text-base leading-snug font-medium tracking-tight sm:text-xl">{item.title}</span>
-                        <span className="mt-1 flex flex-wrap gap-x-4 text-sm text-mute">
+                        <span className="block text-[.9375rem] leading-snug font-medium tracking-tight sm:text-xl">{item.title}</span>
+                        <span className="mt-1 flex flex-wrap gap-x-2 text-sm text-mute">
                           <span>{item.priceRange}</span>
                           <span>{item.duration}</span>
                         </span>
@@ -372,7 +379,10 @@ export default function BookingPage({
               )}
             </BookingTransition>
 
-            <div className="mt-auto flex flex-wrap justify-between gap-3 border-t border-line pt-5">
+            <div className={cn(
+              "mt-auto flex flex-wrap justify-between gap-2 border-t border-line pt-3 lg:pt-5",
+              step < LAST_STEP && "booking-actions",
+            )}>
               <button
                 type="button"
                 onClick={goBack}
@@ -384,7 +394,7 @@ export default function BookingPage({
               <button
                 type="submit"
                 disabled={!isReady || isLoading}
-                className="booking-next site-button ml-auto bg-accent text-white max-sm:px-3"
+                className="booking-next site-button ml-auto max-lg:grow bg-accent text-white max-sm:px-3"
               >
                 {step < LAST_STEP ? "Continue" : isLoading ? "Booking" : "Confirm booking"}
                 {step < LAST_STEP && <ArrowRight size={18} aria-hidden="true" />}

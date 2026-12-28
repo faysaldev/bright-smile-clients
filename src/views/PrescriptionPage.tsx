@@ -76,7 +76,7 @@ export default function PrescriptionPage({
         </form>
         <p className="text-center text-sm text-mute">
           Need help? Call the clinic on{" "}
-          <a href={clinic.phoneHref} className="font-semibold whitespace-nowrap text-accent underline underline-offset-4">{clinic.phone}</a>
+          <a href={clinic.phoneHref} className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4">{clinic.phone}</a>
         </p>
       </div>
     </div>

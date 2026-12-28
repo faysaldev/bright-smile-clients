@@ -52,6 +52,7 @@ export default function TeethScene({
     let isStopped = false;
     let lastInput = 0;
     let startedAt: number | undefined;
+    let revealed = false;
     // Only render continuously during movement or playback. Give
     // the damped camera and the delayed teeth time to settle after input.
     const wake = () => {
@@ -74,6 +75,11 @@ export default function TeethScene({
       scene.render(time);
       if (playing) lastInput = time;
       startedAt ??= time;
+      // The opening frame is transparent. Keep the image until the teeth arrive.
+      if (!revealed && (reducedMotion || time - startedAt >= 180)) {
+        revealed = true;
+        setStatus("ready");
+      }
       if (!reducedMotion && (time - startedAt < 2000 || time - lastInput < 1200)) schedule();
     };
     const schedule = () => {
@@ -120,7 +126,6 @@ export default function TeethScene({
           window.addEventListener("pointermove", onPointer, { passive: true });
         }
         resize();
-        setStatus("ready");
       })
       .catch(() => setStatus("broken"));
 

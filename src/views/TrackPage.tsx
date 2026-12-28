@@ -206,7 +206,7 @@ export default function TrackPage({
             ? "Connection lost. These numbers may be out of date. "
             : "Updates by itself. Wait times are estimates and can change. ")}
         Questions? Call{" "}
-        <a href={phoneHref} className="font-semibold underline underline-offset-4">{phone}</a>.
+        <a href={phoneHref} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{phone}</a>.
       </p>
     </div>
   );
