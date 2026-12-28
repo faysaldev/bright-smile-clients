@@ -89,10 +89,13 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
           isAtTop && !open
             ? "main-nav-top bg-transparent lg:px-0"
             : "bg-white shadow-[0_2px_16px_rgb(10_54_59/0.14)]",
+          !isAtTop && !open && "main-nav-compact",
         )}
       >
         <Link href="/" onClick={close} className="flex min-h-11 items-center rounded-lg">
-          <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} className="h-auto w-40" priority />
+          <span className="nav-logo">
+            <Image src="/smile-cue.svg" alt="Smile Cue" width={1252} height={256} priority />
+          </span>
         </Link>
 
         <div className="hidden items-center lg:flex">
@@ -129,7 +132,7 @@ export default function Navbar({ clinic }: { clinic: ReturnType<typeof getClinic
           id="menu"
           inert={!open}
           className={cn(
-            "menu-panel absolute inset-x-0 top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white px-6 py-4 shadow-[0_24px_60px_rgb(10_54_59/0.28)] lg:hidden",
+            "menu-panel absolute top-[calc(100%+0.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white px-6 py-4 shadow-[0_24px_60px_rgb(10_54_59/0.28)] lg:hidden",
             open ? "menu-panel-open" : "invisible opacity-0",
           )}
         >
